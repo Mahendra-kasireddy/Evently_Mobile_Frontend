@@ -353,6 +353,44 @@ export function HomeScreen() {
         */}
         <View style={styles.sheet}>
           {/*
+          "Your brief" — the four fields a brief needs, and the button that
+          sends it. Always the first thing on the sheet, above the booked card
+          and "Other events", for new and returning customers alike.
+
+          Always shown, whatever else the customer has. It was gated on having
+          no live event, which sounded reasonable and meant that anyone with a
+          request in flight — most people who use the app twice — never saw it
+          again. Planning a second event is the thing Home is for.
+        */}
+          {banner ? (
+            <Banner
+              heroDraft={heroDraft}
+              onEditField={editField}
+              onPickDate={iso => setHeroField('when', iso)}
+              shareBudget={shareBudget}
+              budget={budget}
+              onToggleBudget={toggleShareBudget}
+              onPressBudgetRange={() => setOpenSheet('budget')}
+              /* Sent → straight to the request: the brief, and the quotes
+                 as they arrive. Not a banner that leaves the customer on a
+                 form they have already filled in. */
+              onSubmit={() =>
+                submitHeroDraft().then(requestId => {
+                  if (!requestId) return;
+                  navigation.navigate('CompareQuotes', {
+                    requestId,
+                    title: heroDraft.occasion || undefined,
+                    justSent: true,
+                  });
+                })
+              }
+              isSubmitting={isRequestingQuotes}
+              quotesRequested={quotesRequested}
+              quotesErrorMessage={quotesErrorMessage}
+              onEditAgain={resetQuotesRequest}
+            />
+          ) : null}
+          {/*
           The customer's own event first — quotes to compare, an advance to
           pay, a day coming up. It is the reason a returning customer opened
           the app, and the step that earns: it used to sit under the form, the
@@ -458,44 +496,6 @@ export function HomeScreen() {
             />
           </FadeInUp>
 
-          {/*
-          "Tell us the basics" — the four fields a brief needs, and the button
-          that sends it. The first thing a new customer sees, and the first
-          thing after their own event for a returning one.
-
-          Always shown, whatever else the customer has. It was gated on having
-          no live event, which sounded reasonable and meant that anyone with a
-          request in flight — most people who use the app twice — never saw it
-          again. Planning a second event is the thing Home is for.
-        */}
-          {banner ? (
-            <Banner
-              heroDraft={heroDraft}
-              onEditField={editField}
-              onPickDate={iso => setHeroField('when', iso)}
-              shareBudget={shareBudget}
-              budget={budget}
-              onToggleBudget={toggleShareBudget}
-              onPressBudgetRange={() => setOpenSheet('budget')}
-              /* Sent → straight to the request: the brief, and the quotes
-                 as they arrive. Not a banner that leaves the customer on a
-                 form they have already filled in. */
-              onSubmit={() =>
-                submitHeroDraft().then(requestId => {
-                  if (!requestId) return;
-                  navigation.navigate('CompareQuotes', {
-                    requestId,
-                    title: heroDraft.occasion || undefined,
-                    justSent: true,
-                  });
-                })
-              }
-              isSubmitting={isRequestingQuotes}
-              quotesRequested={quotesRequested}
-              quotesErrorMessage={quotesErrorMessage}
-              onEditAgain={resetQuotesRequest}
-            />
-          ) : null}
 
           {/*
           The occasions, straight under the button that sends a brief.

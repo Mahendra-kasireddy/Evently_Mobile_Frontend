@@ -9,6 +9,8 @@ export interface EnquiriesContainerResult {
   chips: FilterChip[];
   filter: EnquiryFilter;
   setFilter: (filter: EnquiryFilter) => void;
+  /** The organizer picked a stage (rather than the default one). */
+  filterChosen: boolean;
   query: string;
   setQuery: (query: string) => void;
   /** True when there are enquiries at all, so an empty list is a filter's doing. */
@@ -24,10 +26,14 @@ export interface EnquiriesContainerResult {
  * Fetched again whenever the tab comes back into view — after writing a quote,
  * the enquiry should already have moved to Drafts or Sent.
  */
-export function useEnquiriesContainer(): EnquiriesContainerResult {
+export function useEnquiriesContainer(
+  /** A search typed elsewhere (the Events tab's header) — wins over our own. */
+  externalQuery?: string,
+): EnquiriesContainerResult {
   const incoming = useIncomingRequests();
   const [chosenFilter, setFilter] = useState<EnquiryFilter | null>(null);
-  const [query, setQuery] = useState('');
+  const [ownQuery, setQuery] = useState('');
+  const query = externalQuery ?? ownQuery;
   const [pulling, setPulling] = useState(false);
 
   const all = useMemo(() => mapEnquiries(incoming.data), [incoming.data]);
@@ -54,6 +60,7 @@ export function useEnquiriesContainer(): EnquiriesContainerResult {
     chips: useMemo(() => filterChips(all), [all]),
     filter,
     setFilter,
+    filterChosen: chosenFilter !== null,
     query,
     setQuery,
     hasAny: all.length > 0,

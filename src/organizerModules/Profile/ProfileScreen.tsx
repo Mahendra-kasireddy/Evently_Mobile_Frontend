@@ -54,6 +54,10 @@ export function ProfileScreen() {
         return navigation.navigate('OrganizerCoupons');
       case 'subvendors':
         return navigation.navigate('OrganizerSubVendors');
+      case 'calendar':
+        return navigation.navigate('OrganizerCalendar');
+      case 'tickets':
+        return navigation.navigate('OrganizerPublicEvents');
       case 'notifications':
         return navigation.navigate('Notification');
       case 'switchCustomer':

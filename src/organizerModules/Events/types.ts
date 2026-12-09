@@ -1,3 +1,5 @@
+import type { OccasionArtKey } from '../../Components/OccasionArt';
+
 /*
  * `GET /booking/organizer/mine` as the organizer receives it, then the view
  * models the Events screen draws. Only the fields this screen reads are typed.
@@ -33,11 +35,26 @@ export interface OrganizerBookingDTO {
 }
 
 export type EventsView = 'upcoming' | 'past';
+
+/** The chips under the search bar. */
+export type EventsFilter = 'all' | 'awaiting' | 'upcoming' | 'past';
+
+/** The filter sheet: which occasion, and the order inside each group. */
+export type OccasionFilter = 'any' | OccasionArtKey;
+export type EventsSort = 'date' | 'amountHigh' | 'amountLow';
+export interface EventsRefine {
+  occasion: OccasionFilter;
+  sort: EventsSort;
+}
 export type StatusTone = 'amber' | 'green' | 'blue' | 'grey' | 'red';
 
 export interface EventItem {
   id: string;
   title: string;
+  /** The occasion as written ("Wedding", "Naming ceremony") — '' if none. */
+  occasion: string;
+  /** Which bundled photo the card shows. */
+  art: OccasionArtKey;
   customerName: string;
   location: string;
   /** Date tile: '14' / 'NOV' — '' when the booking has no date yet. */
@@ -47,6 +64,8 @@ export interface EventItem {
   when: string;
   status: { label: string; tone: StatusTone };
   amount: string;
+  /** The booking amount in rupees, for sorting. */
+  amountValue: number;
   /** "Advance paid" / "Paid in full" — '' when nothing has been paid. */
   paid: string;
   tasksDone: number;
@@ -65,4 +84,12 @@ export interface EventsSections {
   awaiting: EventItem[];
   upcoming: EventItem[];
   past: EventItem[];
+}
+
+/** One titled run of cards on the screen. */
+export interface EventsGroup {
+  key: 'awaiting' | 'upcoming' | 'past';
+  /** '' when the group needs no heading (a single-group view). */
+  title: string;
+  items: EventItem[];
 }

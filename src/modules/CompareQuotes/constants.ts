@@ -8,7 +8,7 @@ export const COMPARE_NAVY = '#1a2e5a';
 export const COMPARE_ACCENT_SOFT = '#fdeee7';
 export const COMPARE_GREEN = '#1d9e75';
 export const COMPARE_GREEN_SOFT = '#e8f6ef';
-export const COMPARE_CANVAS = '#faf8f7';
+export const COMPARE_CANVAS = '#ffffff';
 export const COMPARE_NAVY_DEEP = '#0e1a33';
 
 export const COMPARE_COPY = {

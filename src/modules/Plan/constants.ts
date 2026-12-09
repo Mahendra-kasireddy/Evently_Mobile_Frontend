@@ -38,7 +38,9 @@ export const REQUIRE_PLAN_CITY = false;
 // values for literal web-design ports; Plan Event is one too, so it follows
 // suit. Scoped to this module only — the rest of the app keeps its indigo
 // theme untouched.
-export const PLAN_BG = '#f8f8f6'; // --color-bg
+export const PLAN_BG = '#ffffff'; // the page
+/** Recessed fills (nav and close buttons, tags, chips) — grey, so they show on white. */
+export const PLAN_WELL = '#f3f3f6';
 export const PLAN_NAVY = '#1a2e5a'; // --color-navy / --color-text
 export const PLAN_NAVY_DEEP = '#0e1a33'; // --color-navy-deep
 export const PLAN_ACCENT = '#e8633a'; // --color-primary

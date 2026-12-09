@@ -1,10 +1,16 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import { PILL } from '../Shared';
+import {
+  fontWeights,
+  inputTypography,
+  spacing,
+  typography,
+} from '../../theme';
 import {
   ORG_ACCENT,
   ORG_INK,
   ORG_PAPER,
-  SHORTCUT_LOOK,
+  SEARCH_LOOK,
   STATUS_TONE,
 } from './design';
 import type { StatusTone } from './types';
@@ -30,7 +36,8 @@ const card = {
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
-  content: { paddingBottom: spacing.xl },
+  embedded: { flex: 1 },
+  content: { paddingTop: spacing.xs, paddingBottom: spacing.s40 * 2 },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -41,7 +48,7 @@ export const styles = StyleSheet.create({
   title: { color: ORG_INK.ink, ...typography.h3, textAlign: 'center' },
   muted: { color: ORG_INK.inkSoft, ...typography.body, textAlign: 'center' },
   section: {
-    marginTop: spacing.lg,
+    marginTop: spacing.s20,
     paddingHorizontal: spacing.md,
     gap: spacing.s12,
   },
@@ -66,124 +73,182 @@ export const styles = StyleSheet.create({
   sectionHint: { color: ORG_INK.inkSoft, ...typography.caption },
 });
 
-export const shortcutStyles = StyleSheet.create({
+export const headerStyles = StyleSheet.create({
+  /* No gap: the back button's own margins match AppHeader's spacing. */
   row: {
     flexDirection: 'row',
-    gap: spacing.s12,
-    paddingHorizontal: spacing.md,
-  },
-  wrap: { flex: 1 },
-  tile: { ...card, paddingVertical: spacing.s12, alignItems: 'center', gap: 6 },
-  icon: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.s12,
   },
-  label: { color: ORG_INK.ink, ...typography.caption, ...fontWeights.semibold },
-});
-
-export const segmentStyles = StyleSheet.create({
-  wrap: {
-    marginTop: spacing.lg,
-    marginHorizontal: spacing.md,
+  search: {
+    flex: 1,
     flexDirection: 'row',
-    padding: 4,
-    borderRadius: 14,
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 46,
+    paddingHorizontal: spacing.md,
+    borderRadius: 23,
     backgroundColor: ORG_PAPER.well,
   },
-  item: {
-    flex: 1,
-    height: 38,
-    borderRadius: 11,
+  pressed: { opacity: 0.7 },
+  filter: {
+    width: 46,
+    height: 46,
+    marginLeft: spacing.sm,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 6,
+    backgroundColor: ORG_PAPER.well,
   },
-  itemOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
-  text: {
-    color: ORG_INK.inkSoft,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
+  filterOn: {
+    backgroundColor: SEARCH_LOOK.chipOn,
+    borderColor: SEARCH_LOOK.chipOn,
   },
-  textOn: { color: ORG_INK.ink },
+  filterBadge: {
+    position: 'absolute',
+    top: -2,
+    right: -2,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: ORG_ACCENT.sindoor,
+    borderWidth: 2,
+    borderColor: ORG_PAPER.canvas,
+  },
+  filterBadgeText: {
+    color: '#ffffff',
+    fontSize: 10,
+    lineHeight: 12,
+    ...fontWeights.bold,
+  },
+  input: {
+    flex: 1,
+    color: ORG_INK.ink,
+    ...inputTypography.body,
+    paddingVertical: 0,
+  },
 });
 
+const badge = {
+  position: 'absolute' as const,
+  flexDirection: 'row' as const,
+  alignItems: 'center' as const,
+  gap: 4,
+  paddingHorizontal: 10,
+  height: 28,
+  borderRadius: 14,
+};
+
 export const cardStyles = StyleSheet.create({
-  card: { ...card, padding: spacing.md, gap: spacing.s12 },
-  cardUrgent: { borderColor: '#f5c9a8', backgroundColor: '#fffaf4' },
-  cardPast: { opacity: 0.85 },
-  head: { flexDirection: 'row', gap: spacing.s12 },
-  date: {
-    width: 54,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
+  card: {
+    backgroundColor: ORG_PAPER.card,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: ORG_PAPER.hairline,
+    overflow: 'hidden',
+    ...cardShadow,
   },
-  dateMuted: { backgroundColor: ORG_PAPER.well },
-  day: { color: ORG_ACCENT.saffron, ...typography.h2 },
-  month: { color: ORG_ACCENT.saffron, ...typography.label },
-  dateMutedText: { color: ORG_INK.inkSoft },
-  body: { flex: 1, minWidth: 0, gap: 3 },
-  title: { color: ORG_INK.ink, ...typography.h3 },
-  meta: { color: ORG_INK.inkSoft, ...typography.caption },
-  when: {
-    color: ORG_ACCENT.saffron,
+  cardUrgent: { borderWidth: 1.5, borderColor: '#f5c9a8' },
+  media: { height: 176, backgroundColor: ORG_PAPER.well },
+  photo: { width: '100%', height: '100%' },
+  photoPast: { opacity: 0.7 },
+  status: { ...badge, top: spacing.s12, left: spacing.s12 },
+  statusText: { ...typography.label, ...fontWeights.bold },
+  dateBadge: {
+    ...badge,
+    bottom: spacing.s12,
+    left: spacing.s12,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+  },
+  dateBadgeText: {
+    color: ORG_INK.ink,
     ...typography.label,
+    ...fontWeights.bold,
+  },
+  whenBadge: {
+    ...badge,
+    bottom: spacing.s12,
+    right: spacing.s12,
+    backgroundColor: SEARCH_LOOK.badge,
+  },
+  whenBadgeText: {
+    color: '#ffffff',
+    ...typography.label,
+    ...fontWeights.bold,
+  },
+  progressTrack: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 4,
+    backgroundColor: 'rgba(255,255,255,0.35)',
+  },
+  progressFill: { height: '100%', backgroundColor: ORG_ACCENT.jade },
+  body: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.s12,
+    paddingBottom: spacing.md,
+    gap: 6,
+  },
+  title: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap' },
+  metaPart: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    marginHorizontal: 8,
+    backgroundColor: ORG_INK.inkFaint,
+  },
+  meta: { color: ORG_INK.inkSoft, ...typography.bodySmall, flexShrink: 1 },
+  statsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
+  amount: {
+    color: ORG_INK.ink,
+    ...typography.bodySmall,
+    ...fontWeights.bold,
+  },
+  paid: {
+    color: ORG_ACCENT.jade,
+    ...typography.caption,
     ...fontWeights.semibold,
   },
-  chip: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
+  tasks: { color: ORG_INK.inkFaint, ...typography.caption },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
   },
-  chipText: { ...typography.label, ...fontWeights.semibold },
+  flex: { flex: 1 },
   respond: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
+    height: 40,
     paddingHorizontal: spacing.s12,
-    paddingVertical: 8,
-    borderRadius: 12,
+    borderRadius: 20,
     backgroundColor: ORG_ACCENT.marigoldSoft,
   },
   respondUrgent: { backgroundColor: '#fde4df' },
   respondText: {
+    flexShrink: 1,
     color: '#8a5410',
     ...typography.caption,
     ...fontWeights.semibold,
   },
   respondTextUrgent: { color: '#c2361f' },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  track: {
-    flex: 1,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: ORG_PAPER.well,
-    overflow: 'hidden',
-  },
-  fill: { height: '100%', borderRadius: 3, backgroundColor: ORG_ACCENT.jade },
-  tasks: { color: ORG_INK.inkSoft, ...typography.label },
-  foot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    paddingTop: spacing.s12,
-    borderTopWidth: 1,
-    borderTopColor: ORG_PAPER.hairline,
-  },
-  money: { flex: 1, minWidth: 0 },
-  amount: { color: ORG_INK.ink, ...typography.h3 },
-  paid: {
-    color: ORG_ACCENT.jade,
-    ...typography.label,
-    ...fontWeights.semibold,
-  },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -193,17 +258,83 @@ export const cardStyles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  buttonGhost: {
-    borderWidth: 1.5,
-    borderColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.card,
-  },
   buttonText: {
     color: '#ffffff',
     ...typography.bodySmall,
     ...fontWeights.bold,
   },
-  buttonTextGhost: { color: ORG_INK.ink },
+});
+
+export const sheetStyles = StyleSheet.create({
+  overlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(28,19,38,0.4)',
+  },
+  sheet: {
+    backgroundColor: ORG_PAPER.card,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: spacing.s20,
+    paddingBottom: spacing.md,
+  },
+  grabber: {
+    alignSelf: 'center',
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    marginTop: spacing.sm,
+    marginBottom: spacing.s12,
+    backgroundColor: ORG_PAPER.hairline,
+  },
+  headRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  title: { color: ORG_INK.ink, ...typography.h2 },
+  reset: {
+    color: ORG_ACCENT.saffron,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
+  resetOff: { color: ORG_INK.inkFaint },
+  group: { marginTop: spacing.s20, gap: spacing.s12 },
+  label: { color: ORG_INK.ink, ...typography.bodySmall, ...fontWeights.bold },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: PILL.height,
+    paddingHorizontal: spacing.md,
+    borderRadius: PILL.radius,
+    borderWidth: PILL.border,
+    borderColor: 'transparent',
+    backgroundColor: PILL.fill,
+  },
+  optionOn: { borderColor: ORG_ACCENT.saffron, backgroundColor: PILL.fillOn },
+  pressed: { opacity: PILL.pressedOpacity },
+  optionText: {
+    color: ORG_INK.ink,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
+  optionTextOn: { ...fontWeights.bold },
+  done: {
+    height: 50,
+    marginTop: spacing.lg,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  doneText: {
+    color: '#ffffff',
+    ...typography.button,
+    ...fontWeights.bold,
+  },
 });
 
 export const emptyStyles = StyleSheet.create({
@@ -240,13 +371,3 @@ export const statusToneStyles = Object.fromEntries(
     }),
   ]),
 ) as Record<StatusTone, { box: object; text: object }>;
-
-/** Each shortcut tile's icon tint. */
-export const shortcutToneStyles = StyleSheet.create(
-  Object.fromEntries(
-    Object.entries(SHORTCUT_LOOK).map(([key, look]) => [
-      key,
-      { backgroundColor: look.soft },
-    ]),
-  ) as Record<keyof typeof SHORTCUT_LOOK, { backgroundColor: string }>,
-);

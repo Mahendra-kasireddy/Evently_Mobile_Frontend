@@ -1,61 +1,74 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import {
+  AppText,
+  CornerBloom,
+  EventlyIcon,
+  PressableScale,
+} from '../../../Components';
 import { EVENT_COPY } from '../constants';
-import { ORG_ACCENT, ORG_INK } from '../design';
+import { LINK_TINT } from '../design';
 import { linkStyles as s, styles as screen } from '../styles';
 
 const COPY = EVENT_COPY.links;
 
-function LinkCard({
+function LinkTile({
   icon,
-  iconColor,
   tint,
   title,
   count,
   sub,
   onPress,
+  testID,
 }: {
   icon: string;
-  iconColor: string;
-  tint: object;
+  tint: { soft: string; ink: string; petal: string; stem: string };
   title: string;
   count?: string;
   sub: string;
   onPress: () => void;
+  testID: string;
 }) {
   return (
     <PressableScale
-      style={s.card}
+      style={[s.tile, { backgroundColor: tint.soft }]}
+      containerStyle={s.wrap}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={[title, count].filter(Boolean).join(', ')}
+      testID={testID}
     >
-      <View style={[s.icon, tint]}>
-        <EventlyIcon name={icon} size={22} color={iconColor} />
+      <View style={s.bloom} pointerEvents="none">
+        <CornerBloom size={84} flip petal={tint.petal} stem={tint.stem} />
       </View>
-      <View style={s.text}>
-        <View style={s.titleRow}>
-          <AppText variant="body" style={s.title} numberOfLines={1}>
-            {title}
-          </AppText>
-          {count ? (
-            <View style={s.count}>
-              <AppText variant="label" style={s.countText}>
-                {count}
-              </AppText>
-            </View>
-          ) : null}
+      <View style={s.topRow}>
+        <View style={s.icon}>
+          <EventlyIcon name={icon} size={22} color={tint.ink} />
         </View>
-        <AppText variant="caption" style={s.sub} numberOfLines={2}>
-          {sub}
-        </AppText>
+        {count ? (
+          <View style={s.count}>
+            <AppText variant="label" style={[s.countText, { color: tint.ink }]}>
+              {count}
+            </AppText>
+          </View>
+        ) : null}
       </View>
-      <EventlyIcon name="chevron-right" size={22} color={ORG_INK.inkFaint} />
+      <AppText variant="body" style={s.title} numberOfLines={1}>
+        {title}
+      </AppText>
+      <AppText variant="caption" style={s.sub} numberOfLines={2}>
+        {sub}
+      </AppText>
+      <View style={s.openRow}>
+        <AppText variant="label" style={[s.openText, { color: tint.ink }]}>
+          {COPY.open}
+        </AppText>
+        <EventlyIcon name="arrow-right" size={14} color={tint.ink} />
+      </View>
     </PressableScale>
   );
 }
 
-/** The two pages built with the customer — both still web pages for now. */
+/** The two pages built with the customer, as two tiles side by side. */
 export function LinksRow({
   ideasLabel,
   onInvitation,
@@ -71,22 +84,22 @@ export function LinksRow({
         {COPY.title}
       </AppText>
       <View style={s.row}>
-        <LinkCard
-          icon="email-heart-outline"
-          iconColor={ORG_ACCENT.rose}
-          tint={s.invite}
+        <LinkTile
+          icon="email-open-outline"
+          tint={LINK_TINT.invitation}
           title={COPY.invitation}
           sub={COPY.invitationSub}
           onPress={onInvitation}
+          testID="link-invitation"
         />
-        <LinkCard
+        <LinkTile
           icon="lightbulb-on-outline"
-          iconColor={ORG_ACCENT.saffron}
-          tint={s.ideas}
+          tint={LINK_TINT.ideas}
           title={COPY.ideas}
           count={ideasLabel}
           sub={COPY.ideasSub}
           onPress={onIdeas}
+          testID="link-ideas"
         />
       </View>
     </View>

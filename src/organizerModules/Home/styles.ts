@@ -24,7 +24,8 @@ const card = {
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
-  content: { paddingBottom: spacing.xl },
+  /* Clears the floating tab bar. */
+  content: { paddingBottom: spacing.s40 * 2 + spacing.lg },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -34,7 +35,7 @@ export const styles = StyleSheet.create({
   },
   loadingTitle: { color: ORG_INK.ink, marginTop: spacing.sm },
   muted: { color: ORG_INK.inkSoft, textAlign: 'center' },
-  section: { marginTop: spacing.lg, paddingHorizontal: spacing.md },
+  section: { marginTop: spacing.s20, paddingHorizontal: spacing.md },
   /* A section whose content runs edge to edge (a sideways list). */
   sectionWide: { marginTop: spacing.lg },
   sectionPad: { paddingHorizontal: spacing.md },
@@ -99,43 +100,6 @@ export const goLiveStyles = StyleSheet.create({
   percent: { color: ORG_INK.ink, ...typography.caption, ...fontWeights.bold },
 });
 
-export const needsStyles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.s12 },
-  tileWrap: { flex: 1 },
-  tile: {
-    borderRadius: 20,
-    padding: spacing.md,
-    overflow: 'hidden',
-    minHeight: 104,
-    justifyContent: 'space-between',
-  },
-  number: { color: '#ffffff', ...typography.display },
-  label: {
-    color: 'rgba(255,255,255,0.92)',
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  arrow: { position: 'absolute', top: spacing.s12, right: spacing.s12 },
-});
-
-export const statStyles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s12 },
-  tileWrap: { width: '47.9%' },
-  tile: { ...card, padding: spacing.md, gap: 6 },
-  icon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  value: { color: ORG_INK.ink, ...typography.h1 },
-  label: { color: ORG_INK.inkSoft, ...typography.caption },
-  hint: { ...typography.caption, ...fontWeights.semibold },
-  hintUp: { color: ORG_ACCENT.jade },
-  hintDown: { color: ORG_ACCENT.sindoor },
-});
-
 export const taskStyles = StyleSheet.create({
   card: { ...card, paddingVertical: spacing.xs },
   row: {
@@ -159,43 +123,6 @@ export const taskStyles = StyleSheet.create({
   title: { flex: 1, color: ORG_INK.ink, ...typography.body },
   titleDone: { color: ORG_INK.inkFaint, textDecorationLine: 'line-through' },
   count: { color: ORG_INK.inkSoft, ...typography.caption },
-});
-
-export const weekStyles = StyleSheet.create({
-  list: { gap: spacing.s12, paddingHorizontal: spacing.md },
-  card: {
-    ...card,
-    width: 220,
-    padding: spacing.md,
-    flexDirection: 'row',
-    gap: spacing.s12,
-  },
-  date: {
-    width: 52,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  day: { color: ORG_ACCENT.saffron, ...typography.h2 },
-  month: { color: ORG_ACCENT.saffron, ...typography.label },
-  body: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 2 },
-  when: { color: ORG_ACCENT.saffron, ...typography.label },
-  title: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
-  customer: { color: ORG_INK.inkSoft, ...typography.caption },
-  empty: {
-    ...card,
-    marginHorizontal: spacing.md,
-    padding: spacing.lg,
-    alignItems: 'center',
-    gap: 4,
-  },
-  emptyTitle: {
-    color: ORG_INK.ink,
-    ...typography.body,
-    ...fontWeights.semibold,
-  },
 });
 
 export const tierStyles = StyleSheet.create({
@@ -224,4 +151,167 @@ export const tierStyles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { height: '100%', borderRadius: 3 },
+});
+
+export const quickStyles = StyleSheet.create({
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  wrap: { flex: 1 },
+  item: { alignItems: 'center', gap: 6 },
+  circle: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { color: ORG_INK.ink, ...typography.caption, ...fontWeights.semibold },
+});
+
+export const weekStyles = StyleSheet.create({
+  card: { ...card, padding: spacing.s12, gap: spacing.xs },
+  strip: { flexDirection: 'row', gap: 4, marginBottom: spacing.xs },
+  day: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: 14,
+    gap: 2,
+  },
+  dayToday: { backgroundColor: ORG_ACCENT.saffron },
+  weekday: { color: ORG_INK.inkFaint, ...typography.label },
+  date: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  todayText: { color: '#ffffff' },
+  dot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
+  dotOn: { backgroundColor: ORG_ACCENT.saffron },
+  dotToday: { backgroundColor: '#ffffff' },
+  empty: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: ORG_PAPER.hairline,
+  },
+  emptyText: { color: ORG_INK.inkSoft, ...typography.caption },
+  event: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s12,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: ORG_PAPER.hairline,
+  },
+  pressed: { opacity: 0.6 },
+  tile: {
+    width: 44,
+    height: 48,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: ORG_ACCENT.marigoldSoft,
+  },
+  tileDay: { color: ORG_ACCENT.saffron, ...typography.h3, ...fontWeights.bold },
+  tileMonth: { color: ORG_ACCENT.saffron, ...typography.label },
+  eventText: { flex: 1, minWidth: 0, gap: 1 },
+  eventTitle: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
+  eventMeta: { color: ORG_INK.inkSoft, ...typography.caption },
+});
+
+export const overviewStyles = StyleSheet.create({
+  wrap: { gap: spacing.md },
+  top: { gap: 2 },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  eyebrow: { color: ORG_INK.inkSoft, ...typography.overline },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  linkText: {
+    color: ORG_ACCENT.saffron,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  amount: { color: ORG_INK.ink, ...typography.display },
+  change: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    height: 24,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+  },
+  changeUp: { backgroundColor: ORG_ACCENT.jadeSoft },
+  changeDown: { backgroundColor: '#fde4df' },
+  changeText: { ...typography.label, ...fontWeights.bold },
+  upText: { color: ORG_ACCENT.jade },
+  downText: { color: '#c2361f' },
+  hint: { color: ORG_INK.inkFaint, ...typography.caption },
+  stats: {
+    flexDirection: 'row',
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: ORG_PAPER.hairline,
+  },
+  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  statSplit: {
+    paddingLeft: spacing.sm,
+    borderLeftWidth: 1,
+    borderLeftColor: ORG_PAPER.hairline,
+  },
+  pressed: { opacity: 0.6 },
+  statIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statText: { flexShrink: 1, minWidth: 0 },
+  statValue: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  statLabel: { color: ORG_INK.inkSoft, fontSize: 11, lineHeight: 14 },
+});
+
+export const needsStyles = StyleSheet.create({
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.s12,
+  },
+  title: { color: ORG_INK.ink, ...typography.h3 },
+  pulse: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: ORG_ACCENT.sindoor,
+  },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 48,
+    paddingLeft: 6,
+    paddingRight: spacing.s12,
+    borderRadius: 24,
+  },
+  pillIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
+  },
+  pillText: { ...typography.bodySmall, ...fontWeights.semibold },
+  pillCount: { ...typography.bodySmall, ...fontWeights.bold },
 });

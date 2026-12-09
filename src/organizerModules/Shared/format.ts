@@ -54,3 +54,14 @@ export function relativeDay(
     month: 'short',
   });
 }
+
+/**
+ * A booking title without the raw date some titles carry
+ * ("Housewarming · 2026-11-30" → "Housewarming"). The date is shown on its
+ * own, formatted, everywhere a title is.
+ */
+export function cleanTitle(title: string | null | undefined): string {
+  return (title ?? '')
+    .replace(/\s*[·•|\-–—]\s*\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?\s*$/, '')
+    .trim();
+}

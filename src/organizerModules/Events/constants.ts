@@ -34,20 +34,57 @@ export const EVENTS_COPY = {
   error: 'We couldn’t load your events.',
   retry: 'Try again',
 
-  shortcuts: {
-    calendar: 'Calendar',
-    subvendors: 'Sub-vendors',
-    publicEvents: 'Tickets',
-  },
 
   views: { upcoming: 'Upcoming', past: 'Past' },
+
+  back: 'Go back',
+  searchPlaceholder: 'Search events',
+  clearSearch: 'Clear search',
+  filters: {
+    all: 'All',
+    awaiting: 'Needs you',
+    upcoming: 'Upcoming',
+    past: 'Past',
+  },
+  pastTitle: 'Past events',
+
+  filterButton: 'Filter and sort',
+  filterSheet: {
+    title: 'Filters',
+    occasion: 'Occasion',
+    sort: 'Sort by',
+    reset: 'Reset',
+    done: (n: number) => `Show ${n} ${n === 1 ? 'event' : 'events'}`,
+    close: 'Close',
+    occasions: {
+      any: 'All',
+      wedding: 'Wedding',
+      birthday: 'Birthday',
+      naming: 'Naming',
+      housewarming: 'Housewarming',
+      anniversary: 'Anniversary',
+      corporate: 'Corporate',
+    },
+    sorts: {
+      date: 'Event date',
+      amountHigh: 'Highest amount',
+      amountLow: 'Lowest amount',
+    },
+  },
+  noMatch: {
+    title: 'No matching events',
+    body: (q: string) =>
+      q
+        ? `Nothing matches “${q}”. Try a name, place or occasion.`
+        : 'No events match these filters.',
+    action: 'Clear search and filters',
+  },
 
   awaitingTitle: 'Needs your confirmation',
   awaitingHint: (n: number) =>
     `${n} paid ${
       n === 1 ? 'booking is' : 'bookings are'
     } waiting for you to accept or decline.`,
-  upcomingTitle: 'Coming up',
 
   respondIn: (text: string) => `Respond ${text}`,
   respondOverdue: 'Response overdue',

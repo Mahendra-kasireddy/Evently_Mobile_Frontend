@@ -2,7 +2,7 @@ import { StatusBar } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader } from '../../Components';
-import { HOME_PAPER } from '../../modules/Home/design';
+import { ORG_WHITE_PAPER as HOME_PAPER } from '../Shared/paper';
 import type { RootStackParamList } from '../../navigation/types';
 import { EmbeddedWebPage } from './sections/EmbeddedWebPage';
 import { shellStyles as s } from './styles';

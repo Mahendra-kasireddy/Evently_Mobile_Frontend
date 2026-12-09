@@ -656,6 +656,8 @@ export const bookingStateStyles = StyleSheet.create({
     marginBottom: spacing.md,
     padding: 4,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     backgroundColor: colors.background,
     ...Platform.select({
       ios: {

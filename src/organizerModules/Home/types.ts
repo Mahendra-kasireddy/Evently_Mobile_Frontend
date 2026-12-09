@@ -95,6 +95,8 @@ export interface HomeTask {
 
 export interface UpcomingEvent {
   id: string;
+  /** The event date as the server sent it — for the week strip. */
+  iso: string;
   title: string;
   customerName: string;
   day: string;
@@ -116,5 +118,21 @@ export interface HomeStats {
   monthEarnings: string;
   /** "+12% vs last month" — '' when there is nothing to compare. */
   earningsChange: string;
+  /** Up or down on last month — null when there is no change line. */
+  earningsUp: boolean | null;
+  /** Nothing earned yet this month. */
+  earningsZero: boolean;
   rating: string;
+}
+
+/** One day in the week strip. */
+export interface WeekDay {
+  key: string;
+  /** "Mon" */
+  weekday: string;
+  /** "9" */
+  day: string;
+  isToday: boolean;
+  /** Events that day. */
+  count: number;
 }

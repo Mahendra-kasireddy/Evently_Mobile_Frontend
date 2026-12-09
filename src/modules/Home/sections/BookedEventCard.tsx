@@ -11,9 +11,8 @@ import {
   HERO_ACCENT_COLOR,
   HOME_NAVY,
 } from '../constants';
-import { colors } from '../../../theme';
 import { bookedEventStyles as s } from '../styles';
-import type { BookedEventViewModel, BookedStep } from '../types';
+import type { BookedEventViewModel } from '../types';
 
 const CORPORATE_PHOTO = require('../../../assets/images/Corporate.jpeg');
 const FLORAL_PHOTO = require('../../../assets/images/flowers_workspace.png');
@@ -40,111 +39,37 @@ function bundledPhotoFor(title: string): ImageSourcePropType {
     : FLORAL_PHOTO;
 }
 
-/** The milestone's glyph, read off its label — the server names the steps. */
-function stepIcon(label: string): string {
-  if (/organi[sz]er/i.test(label)) return 'account-tie-outline';
-  if (/vendor/i.test(label)) return 'account-group-outline';
-  if (/invit/i.test(label)) return 'email-outline';
-  if (/walk|final|deliver|day/i.test(label)) return 'star-outline';
-  return 'circle-outline';
-}
-
-/** The line at the bottom: the one thing worth saying about the booking now. */
-function statusFor(data: BookedEventViewModel) {
-  if (!data.organizerConfirmed) {
-    return {
-      title: 'Waiting for your organizer',
-      body: `${data.organizerName} will confirm the booking shortly.`,
-      icon: 'timer-sand',
-    };
-  }
-  if (data.steps.length > 0 && data.steps.every(step => step.done)) {
-    return {
-      title: 'All set!',
-      body: 'Every step is done. Enjoy your event!',
-      icon: 'party-popper',
-    };
-  }
-  const days =
-    data.daysToGo > 0
-      ? `${data.daysToGo} ${data.daysToGo === 1 ? 'day' : 'days'} to go`
-      : 'It’s today';
-  return {
-    title: 'Everything is on track!',
-    body: `Your event is well planned. ${days} — keep going!`,
-    icon: 'creation',
-  };
-}
-
-function Fact({
-  icon,
-  text,
-  lines = 1,
-}: {
-  icon: string;
-  text: string;
-  lines?: number;
-}) {
-  if (!text) return null;
-  return (
-    <View style={s.fact}>
-      <EventlyIcon name={icon} size={16} color={HOME_NAVY} />
-      <AppText variant="caption" style={s.factText} numberOfLines={lines}>
-        {text}
-      </AppText>
-    </View>
-  );
-}
-
-function Milestones({ steps }: { steps: BookedStep[] }) {
-  const nextIndex = steps.findIndex(step => !step.done);
-  return (
-    <View style={s.steps}>
-      {steps.map((step, index) => {
-        const isNext = index === nextIndex;
-        const isLast = index === steps.length - 1;
-        return (
-          <View
-            key={step.label}
-            style={s.step}
-            accessibilityLabel={`${step.label}: ${
-              step.done ? 'done' : isNext ? 'in progress' : 'not yet'
-            }`}
-          >
-            {/* The connector to the next step: green once this step is done,
-                grey before. Drawn from this node's centre to the next one's. */}
-            {!isLast ? (
-              <View style={[s.connector, step.done && s.connectorDone]} />
-            ) : null}
-            <View
-              style={[s.node, step.done && s.nodeDone, isNext && s.nodeNext]}
-            >
-              <EventlyIcon
-                name={step.done ? 'check' : stepIcon(step.label)}
-                size={step.done ? 15 : 14}
-                color={step.done || isNext ? colors.onPrimary : HOME_NAVY}
-              />
-            </View>
-            <AppText
-              variant="label"
-              style={[
-                s.stepLabel,
-                step.done && s.stepLabelDone,
-                isNext && s.stepLabelNext,
-              ]}
-              numberOfLines={2}
-            >
-              {step.label}
-            </AppText>
-          </View>
-        );
-      })}
-    </View>
-  );
+/** "4 days to go" / "Tomorrow" / "Today" — '' once it has passed. */
+function countdown(daysToGo: number): string {
+  if (daysToGo > 1) return `${daysToGo} days to go`;
+  if (daysToGo === 1) return 'Tomorrow';
+  if (daysToGo === 0) return 'Today';
+  return '';
 }
 
 /**
- * Home's ongoing-booking card: the booking's photo, facts and milestones.
+ * The one line the customer needs about where things stand: who they are
+ * waiting on, the step in progress, or that it is all done.
+ */
+function nextFor(data: BookedEventViewModel) {
+  if (!data.organizerConfirmed) {
+    return {
+      label: 'Waiting for',
+      text: `${data.organizerName} to confirm`,
+      icon: 'timer-sand',
+    };
+  }
+  const next = data.steps.find(step => !step.done);
+  if (!next) {
+    return { label: 'All set', text: 'Enjoy your event!', icon: 'party-popper' };
+  }
+  return { label: 'Next', text: next.label, icon: 'progress-clock' };
+}
+
+/**
+ * Home's ongoing-booking card, from the customer's side: what it is, when,
+ * who is handling it, and what happens next. Venue, guests, the booking
+ * reference and the step-by-step tracker live in the workspace the card opens.
  *
  * Every value is composed by the backend (BookingService.getActiveForUser) and
  * rendered as given. The four milestones are each resolved from real state —
@@ -162,7 +87,8 @@ export function BookedEventCard({
   photoUrl = '',
 }: BookedEventCardProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const status = statusFor(data);
+  const next = nextFor(data);
+  const doneCount = data.steps.filter(step => step.done).length;
   /* Per card: two on screen would otherwise share one gradient id. */
   const fadeId = `booked-fade-${data.id}`;
 
@@ -219,12 +145,6 @@ export function BookedEventCard({
               {BOOKED_STATUS_LABEL[data.status]}
             </AppText>
           </View>
-          {/* Decoration, and optional: an older booking has no reference. */}
-          {data.ref ? (
-            <AppText variant="caption" style={s.ref} numberOfLines={1}>
-              {data.ref}
-            </AppText>
-          ) : null}
           <View style={s.topSpacer} />
           <TouchableOpacity
             style={s.more}
@@ -241,56 +161,77 @@ export function BookedEventCard({
           {data.title}
         </AppText>
 
-        {/* Each fact is dropped rather than left as an empty line for a
-            booking that came from no brief. */}
+        {/* Only what the customer checks at a glance: when, and who is
+            handling it. Venue and guest count are their own details — they
+            live in the workspace one tap away. */}
         <View style={s.facts}>
-          <Fact icon="calendar-month-outline" text={data.dateLabel} />
-          <Fact icon="map-marker-outline" text={data.location} lines={2} />
-          <Fact icon="account-group-outline" text={data.guestsLabel} />
+          {data.dateLabel ? (
+            <View style={s.fact}>
+              <EventlyIcon
+                name="calendar-month-outline"
+                size={16}
+                color={HOME_NAVY}
+              />
+              <AppText variant="caption" style={s.factText} numberOfLines={1}>
+                {data.dateLabel}
+                {countdown(data.daysToGo) ? (
+                  <AppText variant="caption" style={s.countdown}>
+                    {`  ·  ${countdown(data.daysToGo)}`}
+                  </AppText>
+                ) : null}
+              </AppText>
+            </View>
+          ) : null}
+          {data.organizerName ? (
+            <View style={s.fact}>
+              <EventlyIcon name="account-tie-outline" size={16} color={HOME_NAVY} />
+              <AppText variant="caption" style={s.factText} numberOfLines={1}>
+                {data.organizerName}
+              </AppText>
+            </View>
+          ) : null}
         </View>
       </View>
 
       <View style={s.body}>
-        {data.steps.length > 0 ? (
-          <>
-            <View style={s.progressHead}>
-              <AppText variant="body" weight="medium" style={s.progressTitle}>
-                Event planning progress
-              </AppText>
-              <View style={s.progressCountRow}>
-                <AppText variant="caption" style={s.progressCount}>
-                  {data.stepsDoneLabel}
-                </AppText>
-                <EventlyIcon name="chevron-right" size={16} color={HOME_NAVY} />
-              </View>
-            </View>
-            <Milestones steps={data.steps} />
-          </>
-        ) : null}
-
-        <View style={s.statusRow}>
+        <View style={s.nextRow}>
           <View style={s.statusIcon}>
-            <EventlyIcon
-              name={status.icon}
-              size={18}
-              color={HERO_ACCENT_COLOR}
-            />
+            <EventlyIcon name={next.icon} size={18} color={HERO_ACCENT_COLOR} />
           </View>
           <View style={s.statusTextCol}>
+            <AppText variant="caption" style={s.nextLabel}>
+              {next.label}
+            </AppText>
             <AppText
               variant="body"
               weight="medium"
               style={s.statusTitle}
               numberOfLines={1}
             >
-              {status.title}
-            </AppText>
-            <AppText variant="caption" style={s.statusBody} numberOfLines={2}>
-              {status.body}
+              {next.text}
             </AppText>
           </View>
+          {data.steps.length > 0 ? (
+            <AppText variant="caption" style={s.progressCount}>
+              {`${doneCount}/${data.steps.length}`}
+            </AppText>
+          ) : null}
           <EventlyIcon name="chevron-right" size={20} color={HOME_NAVY} />
         </View>
+        {data.steps.length > 0 ? (
+          <View
+            style={s.bar}
+            accessible
+            accessibilityLabel={data.stepsDoneLabel}
+          >
+            <View
+              style={[
+                s.barFill,
+                { width: `${(doneCount / data.steps.length) * 100}%` },
+              ]}
+            />
+          </View>
+        ) : null}
       </View>
 
       <Modal

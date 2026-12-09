@@ -5,7 +5,7 @@ export const PAYMENTS_NAVY_DEEP = '#0e1a33';
 export const PAYMENTS_ACCENT_SOFT = '#fdeee7';
 export const PAYMENTS_GREEN = '#1d9e75';
 export const PAYMENTS_GREEN_SOFT = '#e8f6ef';
-export const PAYMENTS_CANVAS = '#faf8f7';
+export const PAYMENTS_CANVAS = '#ffffff';
 
 export const PAYMENTS_COPY = {
   title: 'Payments',

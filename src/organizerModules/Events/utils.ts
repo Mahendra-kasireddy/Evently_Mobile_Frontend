@@ -1,6 +1,14 @@
-import { dateParts, formatInr } from '../Shared';
+import { artFor } from '../../Components/OccasionArt';
+import { cleanTitle, dateParts, formatInr } from '../Shared';
 import { AWAITING, EVENTS_COPY as COPY, PAST, STATUS_LOOK } from './constants';
-import type { EventItem, EventsSections, OrganizerBookingDTO } from './types';
+import type {
+  EventItem,
+  EventsFilter,
+  EventsGroup,
+  EventsRefine,
+  EventsSections,
+  OrganizerBookingDTO,
+} from './types';
 
 const DAY = 86_400_000;
 
@@ -44,7 +52,9 @@ export function mapEvent(b: OrganizerBookingDTO, now = new Date()): EventItem {
   const time = b.eventDate ? new Date(b.eventDate).getTime() : NaN;
   return {
     id: b.id,
-    title: b.title || b.occasion || 'Event',
+    title: cleanTitle(b.title) || b.occasion || 'Event',
+    occasion: b.occasion ?? '',
+    art: artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
     customerName: b.customer?.name ?? '',
     location: b.location,
     day: parts?.day ?? '',
@@ -52,6 +62,7 @@ export function mapEvent(b: OrganizerBookingDTO, now = new Date()): EventItem {
     when: whenLabel(b.eventDate, now),
     status: STATUS_LOOK[b.status] ?? { label: b.status, tone: 'grey' },
     amount: formatInr(b.amount),
+    amountValue: Number(b.amount) || 0,
     paid:
       b.paymentStatus === 'paid_in_full'
         ? COPY.paidInFull
@@ -92,4 +103,80 @@ export function groupEvents(
     // Most recent first; an undated one goes last here too.
     past: items.filter(i => i.past).sort((a, b) => pastRank(b) - pastRank(a)),
   };
+}
+
+/** Does this event match what was typed? Title, customer, place or occasion. */
+export function matchesQuery(item: EventItem, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [item.title, item.customerName, item.location, item.occasion].some(
+    field => (field ?? '').toLowerCase().includes(q),
+  );
+}
+
+export const DEFAULT_REFINE: EventsRefine = { occasion: 'any', sort: 'date' };
+
+/** How many filter-sheet choices differ from the default — for the icon's badge. */
+export function refineCount(refine: EventsRefine): number {
+  return (
+    (refine.occasion !== DEFAULT_REFINE.occasion ? 1 : 0) +
+    (refine.sort !== DEFAULT_REFINE.sort ? 1 : 0)
+  );
+}
+
+/** Search and occasion together. */
+function keep(item: EventItem, query: string, refine: EventsRefine): boolean {
+  if (refine.occasion !== 'any' && item.art !== refine.occasion) return false;
+  return matchesQuery(item, query);
+}
+
+/** A group's own order (by date, from groupEvents) unless an amount sort is chosen. */
+function order(items: EventItem[], refine: EventsRefine): EventItem[] {
+  if (refine.sort === 'amountHigh')
+    return [...items].sort((a, b) => b.amountValue - a.amountValue);
+  if (refine.sort === 'amountLow')
+    return [...items].sort((a, b) => a.amountValue - b.amountValue);
+  return items;
+}
+
+/** How many events sit under each chip, after the search and filter. */
+export function filterCounts(
+  sections: EventsSections,
+  query: string,
+  refine: EventsRefine = DEFAULT_REFINE,
+): Record<EventsFilter, number> {
+  const n = (items: EventItem[]) =>
+    items.filter(i => keep(i, query, refine)).length;
+  const awaiting = n(sections.awaiting);
+  const upcoming = n(sections.upcoming);
+  const past = n(sections.past);
+  return { all: awaiting + upcoming + past, awaiting, upcoming, past };
+}
+
+/**
+ * What the list shows for a chip, a search and the filter sheet: the matching
+ * events in their groups, empty groups dropped. "All" keeps the order that
+ * matters — what needs a yes first, then what is coming, then the past — with
+ * headings; a single-group chip needs no heading.
+ */
+export function visibleGroups(
+  sections: EventsSections,
+  filter: EventsFilter,
+  query: string,
+  refine: EventsRefine = DEFAULT_REFINE,
+): EventsGroup[] {
+  const pick = (items: EventItem[]) =>
+    order(
+      items.filter(i => keep(i, query, refine)),
+      refine,
+    );
+  const all: EventsGroup[] = [
+    { key: 'awaiting', title: COPY.awaitingTitle, items: pick(sections.awaiting) },
+    { key: 'upcoming', title: '', items: pick(sections.upcoming) },
+    { key: 'past', title: COPY.pastTitle, items: pick(sections.past) },
+  ];
+  if (filter === 'all') return all.filter(g => g.items.length > 0);
+  return all
+    .filter(g => g.key === filter && g.items.length > 0)
+    .map(g => ({ ...g, title: '' }));
 }

@@ -40,8 +40,10 @@ export type MainTabParamList = {
  */
 export type OrganizerTabParamList = {
   OrgHome: undefined;
-  OrgEnquiries: undefined;
-  OrgEvents: undefined;
+  /** Enquiries and booked events in one tab; `view` picks the side. */
+  OrgEvents: { view?: 'enquiries' | 'events' } | undefined;
+  /** The organizer's sub-vendors (their team). */
+  OrgVendors: undefined;
   OrgEarnings: undefined;
   OrgProfile: undefined;
 };

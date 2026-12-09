@@ -4,8 +4,9 @@ export {
   HOME_ACTION_GRADIENT as ORG_ACTION_GRADIENT,
   HOME_INK as ORG_INK,
   HOME_ORB_COLORS as ORG_ORB_COLORS,
-  HOME_PAPER as ORG_PAPER,
 } from '../../modules/Home/design';
+/** The organizer app's white page (the customer side keeps its ivory). */
+export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 import type { ChipTone } from './types';
 
 export const CHIP_TONE: Record<ChipTone, { ink: string; soft: string }> = {
@@ -26,3 +27,10 @@ export const AVATAR_TINTS: Array<[string, string]> = [
   ['#ffc65c', '#e8902a'],
   ['#f48fb1', '#d35d7e'],
 ];
+
+/** The tinted circle behind each fact on a card. */
+export const FACT_TINT = {
+  date: { ink: '#e2552f', soft: '#fde7dc' },
+  guests: { ink: '#6d4df2', soft: '#efeaff' },
+  budget: { ink: '#0f8a68', soft: '#dff2ea' },
+} as const;

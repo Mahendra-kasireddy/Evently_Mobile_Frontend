@@ -25,14 +25,14 @@ export const HOME_INK = {
 } as const;
 
 export const HOME_PAPER = {
-  /** The page. Warm ivory, not grey-white. */
-  canvas: '#faf6f0',
+  /** The page: white. */
+  canvas: '#ffffff',
   /** Cards. */
   card: '#ffffff',
   /** A recessed well inside a card (selector tiles). */
-  well: '#f7f1e8',
+  well: '#f3f3f6',
   /** Hairlines between and around things. */
-  hairline: '#eee5d8',
+  hairline: '#ebebef',
 } as const;
 
 export const HOME_ACCENT = {

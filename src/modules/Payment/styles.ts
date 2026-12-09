@@ -90,7 +90,7 @@ export const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: PAY_CANVAS,
+    backgroundColor: '#f3f3f6',
     alignItems: 'center',
     justifyContent: 'center',
   },

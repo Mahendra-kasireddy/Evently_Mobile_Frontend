@@ -1,5 +1,6 @@
 import { Platform, StyleSheet } from 'react-native';
-import { HOME_ACCENT, HOME_INK, HOME_PAPER } from '../../modules/Home/design';
+import { HOME_ACCENT, HOME_INK } from '../../modules/Home/design';
+import { ORG_WHITE_PAPER as HOME_PAPER } from '../Shared/paper';
 import { textColor, typography } from '../../theme';
 
 /** The organizer shell, on the customer app's canvas and cards. */
@@ -52,6 +53,9 @@ export const tabBarStyles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: 24,
     backgroundColor: HOME_PAPER.card,
+    /* On a white page the bar needs an edge as well as its shadow. */
+    borderWidth: 1,
+    borderColor: HOME_PAPER.hairline,
     ...Platform.select({
       ios: {
         shadowColor: HOME_INK.night,
@@ -61,8 +65,6 @@ export const tabBarStyles = StyleSheet.create({
       },
       android: {
         elevation: 6,
-        borderWidth: 1,
-        borderColor: HOME_PAPER.hairline,
       },
     }),
   },

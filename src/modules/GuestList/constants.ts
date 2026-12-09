@@ -11,7 +11,7 @@ export const GUEST_ENDPOINT = (bookingId: string, guestId: string) =>
 /* Sampled from the signed-off design. Most are already in `brand`. */
 export const GUEST_NAVY = brand.navy;
 export const GUEST_ACCENT = brand.accent;
-export const GUEST_CANVAS = '#fffcf8';
+export const GUEST_CANVAS = '#ffffff';
 export const GUEST_SURFACE = brand.surface;
 export const GUEST_HAIRLINE = brand.border;
 export const GUEST_MUTED = brand.textMuted;

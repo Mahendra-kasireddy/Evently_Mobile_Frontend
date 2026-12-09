@@ -33,7 +33,24 @@ export const HOME_COPY = {
   next: (title: string) => `Next: ${title}`,
   readyToSubmit: 'Ready — submit for verification',
 
+  overview: {
+    title: 'This month',
+    open: 'Earnings',
+    nothingYet: 'No earnings yet this month',
+    enquiries: 'New enquiries',
+    bookings: 'Active bookings',
+    rating: 'Rating',
+  },
+
   needsTitle: 'Needs you now',
+
+  quickTitle: 'Quick actions',
+  quick: {
+    calendar: 'Calendar',
+    subvendors: 'Team',
+    tickets: 'Tickets',
+    coupons: 'Coupons',
+  },
   toQuote: (n: number) => (n === 1 ? 'enquiry to quote' : 'enquiries to quote'),
   toConfirm: (n: number) =>
     n === 1 ? 'booking to confirm' : 'bookings to confirm',
@@ -48,7 +65,7 @@ export const HOME_COPY = {
   tasksTitle: 'Today’s tasks',
   tasksDone: (done: number, total: number) => `${done}/${total} done`,
 
-  weekTitle: 'Next 7 days',
+  weekTitle: 'This week',
   weekCalendar: 'Calendar',
   weekEmpty: 'No events this week',
   weekEmptyHint: 'Confirmed bookings show up here.',

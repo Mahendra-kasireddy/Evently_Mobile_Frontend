@@ -19,13 +19,16 @@ import { useOrganizerHomeContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
 import { GoLiveCard } from './sections/GoLiveCard';
 import { HomeHeader } from './sections/HomeHeader';
-import { NeedsYouCard } from './sections/NeedsYouCard';
-import { NextSevenDays } from './sections/NextSevenDays';
-import { StatsGrid } from './sections/StatsGrid';
+import { NeedsYouList } from './sections/NeedsYouList';
+import { OverviewCard } from './sections/OverviewCard';
+import { QuickActions, type QuickKey } from './sections/QuickActions';
+import { SectionTitle } from './sections/SectionTitle';
 import { TierCard } from './sections/TierCard';
 import { TodayTasks } from './sections/TodayTasks';
+import { WeekStrip } from './sections/WeekStrip';
 import { styles as s } from './styles';
 import type { UpcomingEvent } from './types';
+import { weekStrip } from './utils';
 
 type Nav = CompositeNavigationProp<
   BottomTabNavigationProp<OrganizerTabParamList, 'OrgHome'>,
@@ -35,9 +38,10 @@ type Nav = CompositeNavigationProp<
 /**
  * The organizer's Home: what needs doing, at a glance.
  *
- * Top to bottom — where they are and the bell; the go-live card while there is setup left;
- * what customers are waiting on; four numbers; today's tasks; the week ahead;
- * the tier. Sections with nothing to show are left out rather than drawn
+ * Top to bottom — where they are and the bell; the go-live card while there
+ * is setup left; this month's earnings and three numbers, drawn flat on the
+ * page; what customers are waiting on, as tinted action pills;
+ * four round quick actions; today's tasks; the week as a day strip; the tier. Sections with nothing to show are left out rather than drawn
  * empty, so a quiet day is a short screen.
  */
 export function HomeScreen() {
@@ -55,10 +59,19 @@ export function HomeScreen() {
   };
 
   const openStat = (key: 'enquiries' | 'bookings' | 'earnings' | 'rating') => {
-    if (key === 'enquiries') navigation.navigate('OrgEnquiries');
-    else if (key === 'bookings') navigation.navigate('OrgEvents');
+    if (key === 'enquiries')
+      navigation.navigate('OrgEvents', { view: 'enquiries' });
+    else if (key === 'bookings')
+      navigation.navigate('OrgEvents', { view: 'events' });
     else if (key === 'earnings') navigation.navigate('OrgEarnings');
     else navigation.navigate('OrganizerBadges');
+  };
+
+  const openQuick = (key: QuickKey) => {
+    if (key === 'calendar') navigation.navigate('OrganizerCalendar');
+    else if (key === 'subvendors') navigation.navigate('OrgVendors');
+    else if (key === 'tickets') navigation.navigate('OrganizerPublicEvents');
+    else navigation.navigate('OrganizerCoupons');
   };
 
   const openEvent = (event: UpcomingEvent) =>
@@ -140,22 +153,31 @@ export function HomeScreen() {
           </FadeInUp>
         ) : null}
 
+        {home.stats ? (
+          <FadeInUp delay={next()} style={s.section}>
+            <OverviewCard stats={home.stats} onOpen={openStat} />
+          </FadeInUp>
+        ) : null}
+
         {showNeeds ? (
           <FadeInUp delay={next()} style={s.section}>
-            <NeedsYouCard
+            <NeedsYouList
               toQuote={home.toQuote}
               toConfirm={home.toConfirm}
-              onQuote={() => navigation.navigate('OrgEnquiries')}
-              onConfirm={() => navigation.navigate('OrgEvents')}
+              onQuote={() =>
+                navigation.navigate('OrgEvents', { view: 'enquiries' })
+              }
+              onConfirm={() =>
+                navigation.navigate('OrgEvents', { view: 'events' })
+              }
             />
           </FadeInUp>
         ) : null}
 
-        {home.stats ? (
-          <FadeInUp delay={next()} style={s.section}>
-            <StatsGrid stats={home.stats} onOpen={openStat} />
-          </FadeInUp>
-        ) : null}
+        <FadeInUp delay={next()} style={s.section}>
+          <SectionTitle title={COPY.quickTitle} />
+          <QuickActions onOpen={openQuick} />
+        </FadeInUp>
 
         {home.tasks.length > 0 ? (
           <FadeInUp delay={next()} style={s.section}>
@@ -163,8 +185,9 @@ export function HomeScreen() {
           </FadeInUp>
         ) : null}
 
-        <FadeInUp delay={next()} style={s.sectionWide}>
-          <NextSevenDays
+        <FadeInUp delay={next()} style={s.section}>
+          <WeekStrip
+            days={weekStrip(home.week)}
             events={home.week}
             onOpenEvent={openEvent}
             onOpenCalendar={() => navigation.navigate('OrganizerCalendar')}

@@ -17,7 +17,7 @@ export const PROFILE_NAVY_DEEP = '#0e1a33';
 export const PROFILE_ACCENT_SOFT = '#fdeee7';
 export const PROFILE_GREEN = '#1d9e75';
 /** The page's own ground, matching Your events. */
-export const PROFILE_CANVAS = '#faf8f7';
+export const PROFILE_CANVAS = '#ffffff';
 
 /** The identity card: coral warming into violet. */
 export const PROFILE_HEADER_GRADIENT: [string, string] = ['#ff8a5c', '#7c5cdb'];

@@ -117,7 +117,7 @@ function InvitationList() {
       <View style={styles.centered}>
         <View style={styles.centeredIcon}>
           <EventlyIcon
-            name="email-heart-outline"
+            name="email-open-outline"
             size={28}
             color={INV_ACCENT}
           />

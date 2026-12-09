@@ -1,3 +1,5 @@
+import type { OccasionArtKey } from '../../Components/OccasionArt';
+
 /*
  * `GET /booking/:id` as the owning organizer receives it (the backend's
  * `detailView`), the request bodies the workspace sends, and the view models
@@ -131,6 +133,14 @@ export interface MoneyLine {
 
 export interface HeaderModel {
   title: string;
+  /** The occasion as written — '' if none. */
+  occasion: string;
+  /** Which bundled photo the hero shows. */
+  art: OccasionArtKey;
+  /** "Sun, 30 Nov 2026" — '' without a date. */
+  longDate: string;
+  /** Share of the total the customer has paid, 0–100. */
+  paidPercent: number;
   customerName: string;
   location: string;
   /** Date tile — '' when the booking has no date yet. */

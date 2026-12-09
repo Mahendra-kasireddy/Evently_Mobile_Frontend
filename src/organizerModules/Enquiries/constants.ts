@@ -19,6 +19,10 @@ export const FILTER_ORDER: EnquiryFilter[] = [
 export const ENQUIRIES_COPY = {
   title: 'Enquiries',
   searchPlaceholder: 'Search by name, occasion or place',
+  sheetTitle: 'Filters',
+  sheetStage: 'Stage',
+  sheetDone: (n: number) =>
+    `Show ${n} ${n === 1 ? 'enquiry' : 'enquiries'}`,
   slaNotice: 'Reply within 24 hours to rank higher in search.',
   loading: 'Loading enquiries…',
   error: 'We couldn’t load your enquiries.',
@@ -71,6 +75,10 @@ export const ENQUIRIES_COPY = {
   },
   quoteTitle: 'Quote',
   yourQuote: 'Your quote',
+  factDate: 'Date',
+  factGuests: 'Guests',
+  factBudget: 'Budget',
+  services: 'Services',
   guests: (n: string) => `${n} guests`,
 
   chip: {

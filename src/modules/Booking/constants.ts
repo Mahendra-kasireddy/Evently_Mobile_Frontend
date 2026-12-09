@@ -18,7 +18,7 @@ export const BOOKING_GREEN_SOFT = '#e8f6ef';
 export const BOOKING_VIOLET = '#6d5bd0';
 export const BOOKING_VIOLET_SOFT = '#eeebfb';
 /** The page's own ground — a touch off white, as in the design. */
-export const BOOKING_CANVAS = '#faf8f7';
+export const BOOKING_CANVAS = '#ffffff';
 
 /**
  * A booking awaiting the organizer's acceptance is not "pending" to the

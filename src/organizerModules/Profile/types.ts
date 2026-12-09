@@ -64,6 +64,8 @@ export type ProfileAction =
   | 'badges'
   | 'academy'
   | 'subvendors'
+  | 'calendar'
+  | 'tickets'
   | 'notifications'
   | 'switchCustomer'
   | 'help'

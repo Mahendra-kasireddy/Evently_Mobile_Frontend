@@ -46,15 +46,12 @@ android {
     }
 
     /**
-     * Generate separate APKs for supported CPU architectures.
-     * No universal APK will be generated.
+     * Build a single universal APK (all CPU architectures in one file).
+     * CPU types included come from reactNativeArchitectures in gradle.properties.
      */
     splits {
         abi {
-            reset()
-            enable true
-            universalApk false
-            include "arm64-v8a", "armeabi-v7a"
+            enable false
         }
     }
 
@@ -65,7 +62,7 @@ android {
 
         release {
             // Replace debug signing with a production keystore
-            // before distributing a production release.
+            // before publishing to the Play Store.
             signingConfig signingConfigs.debug
 
             minifyEnabled enableProguardInReleaseBuilds

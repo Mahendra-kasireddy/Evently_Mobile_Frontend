@@ -4,8 +4,9 @@ export {
   HOME_ACTION_GRADIENT as ORG_ACTION_GRADIENT,
   HOME_INK as ORG_INK,
   HOME_ORB_COLORS as ORG_ORB_COLORS,
-  HOME_PAPER as ORG_PAPER,
 } from '../../modules/Home/design';
+/** The organizer app's white page (the customer side keeps its ivory). */
+export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 
 export const WHITE = '#ffffff';
 export const OVERLAY = 'rgba(28,19,38,0.45)';

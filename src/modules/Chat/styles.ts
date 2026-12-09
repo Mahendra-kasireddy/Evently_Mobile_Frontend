@@ -347,7 +347,7 @@ export const threadStyles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
     borderColor: CHAT_HAIRLINE,
-    backgroundColor: CHAT_CANVAS,
+    backgroundColor: '#f3f3f6',
     paddingHorizontal: 14,
     paddingVertical: 8,
     justifyContent: 'center',

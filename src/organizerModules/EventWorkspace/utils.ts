@@ -1,6 +1,7 @@
 import { absoluteFileUrl } from '../../services/urls';
 import { whenLabel } from '../Events/utils';
-import { dateParts, formatInr, relativeDay } from '../Shared';
+import { artFor } from '../../Components/OccasionArt';
+import { cleanTitle, dateParts, formatInr, relativeDay } from '../Shared';
 import {
   ACTIVE,
   AMOUNT_MAX_DIGITS,
@@ -129,10 +130,35 @@ export function moneyLines(b: BookingDTO): MoneyLine[] {
   ];
 }
 
+/** "Sun, 30 Nov 2026" — '' without a valid date. */
+export function longDate(iso: string | undefined): string {
+  const t = time(iso);
+  if (Number.isNaN(t)) return '';
+  return new Date(t).toLocaleDateString('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+/** How much of the total is paid, 0–100. */
+export function paidPercent(b: BookingDTO): number {
+  if (b.paymentStatus === 'paid_in_full') return 100;
+  if (!b.amount || b.amount <= 0) return 0;
+  const paid =
+    b.paymentStatus === 'advance_paid' ? b.amountPaid || b.advanceAmount : 0;
+  return Math.max(0, Math.min(100, Math.round((paid / b.amount) * 100)));
+}
+
 export function mapHeader(b: BookingDTO, now = new Date()): HeaderModel {
   const parts = dateParts(b.eventDate);
   return {
-    title: b.title || b.occasion || COPY.fallbackTitle,
+    title: cleanTitle(b.title) || b.occasion || COPY.fallbackTitle,
+    occasion: b.occasion ?? '',
+    art: artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
+    longDate: longDate(b.eventDate),
+    paidPercent: paidPercent(b),
     customerName: b.customer?.name ?? '',
     location: b.location ?? '',
     day: parts?.day ?? '',

@@ -113,7 +113,7 @@ export const OCCASION_ICON: Record<string, string> = {
   anniversary: 'star-outline',
   corporate: 'briefcase-outline',
 };
-export const OCCASION_ICON_FALLBACK = 'email-heart-outline';
+export const OCCASION_ICON_FALLBACK = 'email-open-outline';
 
 /**
  * Which renderer draws a block, by its type.

@@ -150,6 +150,21 @@ describe('header and money', () => {
     expect(h.status).toEqual({ label: 'Confirmed', tone: 'green' });
   });
 
+  it('adds the hero details: occasion photo, long date and paid share', () => {
+    const h = mapHeader(booking(), NOW);
+    expect(h.art).toBe('wedding');
+    expect(h.longDate).toMatch(/10 Nov 2026/);
+    expect(h.paidPercent).toBe(30);
+    expect(mapHeader(booking({ paymentStatus: 'paid_in_full' }), NOW).paidPercent).toBe(100);
+    expect(mapHeader(booking({ paymentStatus: 'unpaid' }), NOW).paidPercent).toBe(0);
+  });
+
+  it('drops a raw date from the end of a title', () => {
+    expect(mapHeader(booking({ title: 'Housewarming · 2026-11-30' }), NOW).title).toBe(
+      'Housewarming',
+    );
+  });
+
   it('falls back when the title, customer or date are missing', () => {
     const h = mapHeader(
       booking({ title: '', eventDate: undefined, customer: null }),

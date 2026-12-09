@@ -1,6 +1,10 @@
 import {
+  filterCounts,
   groupEvents,
   mapEvent,
+  matchesQuery,
+  refineCount,
+  visibleGroups,
   respondByLabel,
   whenLabel,
 } from '../src/organizerModules/Events/utils';
@@ -96,5 +100,87 @@ describe('grouping', () => {
 
   it('keeps finished and cancelled events in Past, most recent first', () => {
     expect(sections.past.map(i => i.id)).toEqual(['cancelled', 'done-new', 'done-old']);
+  });
+});
+
+describe('search and chips', () => {
+  const sections = groupEvents(
+    [
+      booking({ id: 'wed', title: 'Priya & Arjun Wedding', location: 'Hyderabad' }),
+      booking({
+        id: 'bday',
+        title: 'Aarav turns 5',
+        occasion: 'Birthday party',
+        location: 'Vizag',
+        customer: { id: 'c2', name: 'Kiran Rao' },
+      }),
+      booking({ id: 'ask', status: 'awaiting_organizer', organizerRespondBy: inHours(10) }),
+      booking({ id: 'old', status: 'completed', eventDate: inDays(-5) }),
+    ],
+    NOW,
+  );
+
+  it('picks the card photo from the occasion', () => {
+    expect(sections.upcoming.find(i => i.id === 'bday')?.art).toBe('birthday');
+    expect(sections.upcoming.find(i => i.id === 'wed')?.art).toBe('wedding');
+  });
+
+  it('searches title, customer, place and occasion, ignoring case', () => {
+    const bday = sections.upcoming.find(i => i.id === 'bday')!;
+    expect(matchesQuery(bday, 'aarav')).toBe(true);
+    expect(matchesQuery(bday, 'KIRAN')).toBe(true);
+    expect(matchesQuery(bday, 'vizag')).toBe(true);
+    expect(matchesQuery(bday, 'birthday')).toBe(true);
+    expect(matchesQuery(bday, 'hyderabad')).toBe(false);
+    expect(matchesQuery(bday, '   ')).toBe(true);
+  });
+
+  it('counts each chip after the search', () => {
+    expect(filterCounts(sections, '')).toEqual({ all: 4, awaiting: 1, upcoming: 2, past: 1 });
+    expect(filterCounts(sections, 'vizag')).toEqual({ all: 1, awaiting: 0, upcoming: 1, past: 0 });
+  });
+
+  it('shows every group under All, needs-you first; upcoming has no heading', () => {
+    const groups = visibleGroups(sections, 'all', '');
+    expect(groups.map(g => g.key)).toEqual(['awaiting', 'upcoming', 'past']);
+    expect(groups.map(g => Boolean(g.title))).toEqual([true, false, true]);
+  });
+
+  it('shows one group without a heading under a single chip, and drops empty groups', () => {
+    const past = visibleGroups(sections, 'past', '');
+    expect(past).toHaveLength(1);
+    expect(past[0]).toMatchObject({ key: 'past', title: '' });
+    expect(visibleGroups(sections, 'all', 'vizag').map(g => g.key)).toEqual(['upcoming']);
+    expect(visibleGroups(sections, 'awaiting', 'nothing-matches')).toEqual([]);
+  });
+});
+
+describe('filter sheet', () => {
+  const sections = groupEvents(
+    [
+      booking({ id: 'wed-big', amount: 900000 }),
+      booking({ id: 'wed-small', amount: 200000, eventDate: inDays(3) }),
+      booking({ id: 'bday', occasion: 'Birthday', title: 'Aarav turns 5', amount: 50000 }),
+    ],
+    NOW,
+  );
+
+  it('keeps only the chosen occasion, in the chips too', () => {
+    const refine = { occasion: 'birthday' as const, sort: 'date' as const };
+    expect(visibleGroups(sections, 'all', '', refine)[0].items.map(i => i.id)).toEqual(['bday']);
+    expect(filterCounts(sections, '', refine).all).toBe(1);
+  });
+
+  it('sorts by amount when asked, by date otherwise', () => {
+    const ids = (sort: 'date' | 'amountHigh' | 'amountLow') =>
+      visibleGroups(sections, 'upcoming', '', { occasion: 'any', sort })[0].items.map(i => i.id);
+    expect(ids('date')).toEqual(['wed-small', 'wed-big', 'bday']);
+    expect(ids('amountHigh')).toEqual(['wed-big', 'wed-small', 'bday']);
+    expect(ids('amountLow')).toEqual(['bday', 'wed-small', 'wed-big']);
+  });
+
+  it('counts the choices that differ from the default, for the badge', () => {
+    expect(refineCount({ occasion: 'any', sort: 'date' })).toBe(0);
+    expect(refineCount({ occasion: 'wedding', sort: 'amountLow' })).toBe(2);
   });
 });

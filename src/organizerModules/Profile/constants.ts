@@ -30,6 +30,8 @@ export const ROW_GRADIENT: Record<ProfileAction, [string, string]> = {
   badges: ['#ffc65c', '#e8902a'],
   academy: ['#5b9bff', '#2554b8'],
   subvendors: ['#2fb894', '#0e7358'],
+  calendar: ['#ff8a5c', '#e2552f'],
+  tickets: ['#a084ff', '#6d4df2'],
   notifications: ['#f472b6', '#be185d'],
   switchCustomer: ['#5b9bff', '#7c5cdb'],
   help: ['#38bdf8', '#0369a1'],
@@ -43,7 +45,7 @@ export const MENU: MenuGroupSpec[] = [
     rows: [
       {
         action: 'editProfile',
-        icon: 'storefront-edit-outline',
+        icon: 'store-edit-outline',
         label: 'Edit business profile',
       },
       {
@@ -61,16 +63,32 @@ export const MENU: MenuGroupSpec[] = [
     ],
   },
   {
+    key: 'events',
+    title: 'Your events',
+    rows: [
+      {
+        action: 'calendar',
+        icon: 'calendar-month-outline',
+        label: 'Calendar',
+      },
+      {
+        action: 'subvendors',
+        icon: 'account-hard-hat',
+        label: 'Sub-vendors',
+      },
+      {
+        action: 'tickets',
+        icon: 'ticket-confirmation-outline',
+        label: 'Tickets & public events',
+      },
+    ],
+  },
+  {
     key: 'grow',
     title: 'Grow',
     rows: [
       { action: 'badges', icon: 'medal-outline', label: 'Badges & tiers' },
       { action: 'academy', icon: 'school-outline', label: 'Evently Academy' },
-      {
-        action: 'subvendors',
-        icon: 'account-hard-hat-outline',
-        label: 'Sub-vendors',
-      },
     ],
   },
   {

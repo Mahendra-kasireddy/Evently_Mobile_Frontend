@@ -8,7 +8,7 @@ export const CITIES_ENDPOINT = '/plan/cities';
 export const SEARCH_ACCENT = '#e8633a';
 export const SEARCH_NAVY = '#1a2e5a';
 export const SEARCH_NAVY_DEEP = '#0e1a33';
-export const SEARCH_CANVAS = '#faf8f7';
+export const SEARCH_CANVAS = '#ffffff';
 
 export const NO_FILTERS: SearchFilters = {
   occasion: '',

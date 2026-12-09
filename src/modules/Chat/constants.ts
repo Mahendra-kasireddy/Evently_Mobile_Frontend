@@ -14,7 +14,7 @@ export const MIN_REPLY_SAMPLES = 3;
 export const CHAT_ACCENT = '#e8633a';
 export const CHAT_NAVY = '#1a2e5a';
 export const CHAT_NAVY_DEEP = '#0e1a33';
-export const CHAT_CANVAS = '#faf8f7';
+export const CHAT_CANVAS = '#ffffff';
 export const CHAT_HAIRLINE = '#efe9e5';
 export const CHAT_GREEN = '#1d9e75';
 /** The bubble a message from the other side sits in. */

@@ -80,6 +80,17 @@ export const NEXT_MOVE: Record<
 
 export const EVENT_COPY = {
   fallbackTitle: 'Event',
+
+  hero: {
+    back: 'Go back',
+    date: 'Date',
+    customer: 'Customer',
+    venue: 'Venue',
+    payment: 'Payment',
+    paid: (n: number) => `${n}% paid`,
+    noDate: 'Date to be set',
+    notGiven: 'Not added yet',
+  },
   loading: 'Opening your event…',
   error: 'We couldn’t load this event.',
   retry: 'Try again',
@@ -157,6 +168,8 @@ export const EVENT_COPY = {
       done: 'Nothing finished yet.',
     } as Record<TaskStatus, string>,
     firstTitle: 'Plan the event with tasks',
+    addFirst: 'Add your first task',
+    addShort: 'Add',
     firstBody:
       'Catering, decor, photos — add each job, assign it to your team and track it here.',
     add: 'Add task',
@@ -221,7 +234,7 @@ export const EVENT_COPY = {
 
   complete: {
     title: 'All wrapped up?',
-    body: 'Mark the event completed once it’s done. The customer is told and it moves to your past events.',
+    body: 'Once the event is done, close it. The customer is told and it moves to Past.',
     action: 'Mark event completed',
     marking: 'Marking…',
     confirmTitle: 'Mark event completed?',
@@ -258,12 +271,13 @@ export const EVENT_COPY = {
   links: {
     title: 'With your customer',
     invitation: 'Guest invitation',
-    invitationSub: 'Build the invite and send it for approval',
+    invitationSub: 'Design the invite, send for approval',
     invitationPage: 'Guest invitation',
     ideas: 'Ideas board',
     ideasCount: (n: number) => (n === 1 ? '1 idea' : `${n} ideas`),
-    ideasSub: 'Ideas and plans shared with the customer',
+    ideasSub: 'Plans shared with the customer',
     ideasPage: 'Ideas & planning',
+    open: 'Open',
   },
 } as const;
 

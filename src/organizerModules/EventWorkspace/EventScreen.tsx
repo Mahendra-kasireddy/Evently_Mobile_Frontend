@@ -22,13 +22,14 @@ import {
   ThinkingOrbs,
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
+import { cleanTitle } from '../Shared';
 import { EVENT_COPY as COPY } from './constants';
 import { useDeclineSheet, useEventContainer, useTaskSheet } from './container';
 import { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS, ORG_PAPER } from './design';
 import { ClosedCard } from './sections/ClosedCard';
 import { CompleteCard } from './sections/CompleteCard';
 import { DeclineSheet } from './sections/DeclineSheet';
-import { HeaderCard } from './sections/HeaderCard';
+import { EventHero } from './sections/EventHero';
 import { LinksRow } from './sections/LinksRow';
 import { NoticeBar } from './sections/NoticeBar';
 import { LapsedCard, RespondCard } from './sections/RespondCard';
@@ -42,10 +43,10 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 /**
  * One booking, worked from the phone.
  *
- * Top to bottom in the order an organizer needs it: what the event is and
- * the money; the accept/decline gate while the customer waits for an answer;
- * then — once accepted — the task board and, finally, closing the event out.
- * The invitation and ideas board are linked below (still web pages).
+ * Top to bottom in the order an organizer needs it: the event's photo with
+ * its title and status, and a details card (date, customer, venue, money);
+ * the accept/decline gate while the customer waits for an answer; the tasks;
+ * the invitation and ideas board as two tiles; and, last, closing it out.
  */
 export function EventScreen() {
   const navigation = useNavigation<Nav>();
@@ -60,7 +61,9 @@ export function EventScreen() {
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
       <AppHeader
-        title={params.title ?? e.header?.title ?? COPY.fallbackTitle}
+        title={
+          e.header?.title || cleanTitle(params.title) || COPY.fallbackTitle
+        }
       />
       {body}
     </SafeAreaView>
@@ -167,10 +170,19 @@ export function EventScreen() {
 
   const onMove = (task: TaskCardModel) => e.moveTask(task.id, task.next.status);
 
-  return frame(
-    <>
+  const goBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+  };
+
+  return (
+    <View style={s.container}>
+      <StatusBar
+        barStyle="light-content"
+        backgroundColor="transparent"
+        translucent
+      />
       <ScrollView
-        contentContainerStyle={s.content}
+        contentContainerStyle={s.heroContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -181,9 +193,7 @@ export function EventScreen() {
           />
         }
       >
-        <FadeInUp>
-          <HeaderCard header={header} muted={can.closed} />
-        </FadeInUp>
+        <EventHero header={header} muted={can.closed} onBack={goBack} />
 
         {e.notice ? (
           <NoticeBar notice={e.notice} onDismiss={e.dismissNotice} />
@@ -224,6 +234,22 @@ export function EventScreen() {
           />
         ) : null}
 
+
+        <LinksRow
+          ideasLabel={e.ideasLabel}
+          onInvitation={() =>
+            navigation.navigate('OrganizerInvitation', {
+              bookingId,
+              title: header.title,
+            })
+          }
+          onIdeas={() =>
+            navigation.navigate('OrganizerIdeas', {
+              bookingId,
+              title: header.title,
+            })
+          }
+        />
         {can.canComplete ? (
           <CompleteCard
             marking={e.busy === 'complete'}
@@ -231,22 +257,6 @@ export function EventScreen() {
             onComplete={onComplete}
           />
         ) : null}
-
-        <LinksRow
-          ideasLabel={e.ideasLabel}
-          onInvitation={() =>
-            navigation.navigate('OrganizerInvitation', {
-              bookingId,
-              title: params.title ?? e.header?.title,
-            })
-          }
-          onIdeas={() =>
-            navigation.navigate('OrganizerIdeas', {
-              bookingId,
-              title: params.title ?? e.header?.title,
-            })
-          }
-        />
       </ScrollView>
 
       <DeclineSheet
@@ -261,7 +271,7 @@ export function EventScreen() {
           subvendorsFailed={e.subvendorsFailed}
         />
       ) : null}
-    </>,
+    </View>
   );
 }
 

@@ -4,7 +4,7 @@ export const SAVED_PACKAGES_ENDPOINT = '/user/saved-packages';
 export const SAVED_ACCENT = '#e8633a';
 export const SAVED_NAVY = '#1a2e5a';
 export const SAVED_ACCENT_SOFT = '#fdeee7';
-export const SAVED_CANVAS = '#faf8f7';
+export const SAVED_CANVAS = '#ffffff';
 
 export const SAVED_COPY = {
   title: 'Saved packages',

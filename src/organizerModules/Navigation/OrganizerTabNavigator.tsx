@@ -5,12 +5,12 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HOME_PAPER } from '../../modules/Home/design';
+import { ORG_WHITE_PAPER as HOME_PAPER } from '../Shared/paper';
 import { EarningsScreen } from '../Earnings';
-import { EnquiriesScreen } from '../Enquiries';
-import { EventsScreen } from '../Events';
+import { EventsHubScreen } from '../EventsHub';
 import { HomeScreen } from '../Home';
 import { ProfileScreen } from '../Profile';
+import { SubVendorsScreen } from '../SubVendors';
 import type { OrganizerTabParamList } from '../../navigation/types';
 import {
   ORGANIZER_ROUTES,
@@ -54,8 +54,8 @@ function webTab(key: OrganizerRouteKey) {
 const NATIVE_TABS: Partial<Record<keyof OrganizerTabParamList, ComponentType>> =
   {
     OrgHome: HomeScreen,
-    OrgEnquiries: EnquiriesScreen,
-    OrgEvents: EventsScreen,
+    OrgEvents: EventsHubScreen,
+    OrgVendors: SubVendorsScreen,
     OrgEarnings: EarningsScreen,
     OrgProfile: ProfileScreen,
   };

@@ -1,11 +1,12 @@
-import { Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 import { AppText, EventlyIcon } from '../../../Components';
+import { FilterPills } from '../../Shared';
 import { ENQUIRIES_COPY as COPY } from '../constants';
 import { ORG_ACCENT, ORG_INK } from '../design';
 import { toolbarStyles as s } from '../styles';
 import type { EnquiryFilter, FilterChip } from '../types';
 
-/** Search, the stage chips with their counts, and the 24-hour tip. */
+/** Search, the stage chips (the shared pill row), and the 24-hour tip. */
 export function Toolbar({
   chips,
   filter,
@@ -13,6 +14,7 @@ export function Toolbar({
   query,
   onQuery,
   showNotice,
+  hideSearch = false,
 }: {
   chips: FilterChip[];
   filter: EnquiryFilter;
@@ -20,9 +22,12 @@ export function Toolbar({
   query: string;
   onQuery: (query: string) => void;
   showNotice: boolean;
+  /** The search lives in a header above (the Events tab). */
+  hideSearch?: boolean;
 }) {
   return (
     <View style={s.wrap}>
+      {hideSearch ? null : (
       <View style={s.search}>
         <EventlyIcon name="magnify" size={20} color={ORG_INK.inkFaint} />
         <TextInput
@@ -49,42 +54,14 @@ export function Toolbar({
           </Pressable>
         ) : null}
       </View>
+      )}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.chips}
-        accessibilityRole="tablist"
-      >
-        {chips.map(chip => {
-          const on = chip.key === filter;
-          return (
-            <Pressable
-              key={chip.key}
-              style={[s.chip, on && s.chipOn]}
-              onPress={() => onFilter(chip.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              accessibilityLabel={`${chip.label}, ${chip.count}`}
-            >
-              <AppText
-                variant="bodySmall"
-                style={[s.chipText, on && s.chipTextOn]}
-              >
-                {chip.label}
-              </AppText>
-              <View style={[s.count, on && s.countOn]}>
-                <AppText
-                  variant="label"
-                  style={[s.countText, on && s.countTextOn]}
-                >
-                  {chip.count}
-                </AppText>
-              </View>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <FilterPills
+        items={chips.map(chip => ({ key: chip.key, label: chip.label }))}
+        value={filter}
+        onChange={onFilter}
+        testIDPrefix="enquiries-filter"
+      />
 
       {showNotice ? (
         <View style={s.notice}>

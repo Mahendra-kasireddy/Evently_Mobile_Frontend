@@ -461,7 +461,7 @@ export function EventlyTabBar({
               <Path
                 d={barPath(barWidth)}
                 fill="#ffffff"
-                stroke="#eee5d8"
+                stroke="#ebebef"
                 strokeWidth={Platform.OS === 'android' ? 1 : 0}
               />
             </Svg>
@@ -545,7 +545,7 @@ export function EventlyTabBar({
 const s = StyleSheet.create({
   /* The strip under the card matches the app's canvas, so the card floats. */
   wrap: {
-    backgroundColor: '#faf6f0',
+    backgroundColor: '#ffffff',
     paddingHorizontal: 14,
     paddingTop: FAB_RISE + 4,
   },

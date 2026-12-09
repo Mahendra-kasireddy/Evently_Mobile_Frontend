@@ -19,9 +19,9 @@ export function CompleteCard({
 }) {
   return (
     <View style={screen.section}>
-      <View style={s.card}>
+      <View style={s.completeCard}>
         <View style={s.headRow}>
-          <View style={[s.icon, s.iconDone]}>
+          <View style={[s.icon, s.completeIcon]}>
             <EventlyIcon
               name="flag-checkered"
               size={22}

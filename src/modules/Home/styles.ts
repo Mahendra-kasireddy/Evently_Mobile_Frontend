@@ -490,6 +490,8 @@ export const bannerStyles = StyleSheet.create({
     ...globalStyles.row,
     backgroundColor: colors.background,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     padding: spacing.sm,
     marginTop: spacing.lg,
     shadowColor: '#000',
@@ -619,6 +621,8 @@ export const eventSummaryStyles = StyleSheet.create({
   card: {
     backgroundColor: colors.background,
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     padding: spacing.sm,
     shadowColor: '#000',
     shadowOpacity: 0.18,
@@ -796,7 +800,7 @@ export const bookedEventStyles = StyleSheet.create({
 
   /* The photo fills the head and dissolves into cream on the left, where the
      title and facts sit. */
-  head: { padding: spacing.md, paddingBottom: spacing.lg, minHeight: 200 },
+  head: { padding: spacing.md, paddingBottom: spacing.lg, minHeight: 168 },
   photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '72%' },
   photoImage: { width: '100%', height: '100%' },
   photoFade: { position: 'absolute', top: 0, left: 0 },
@@ -904,6 +908,22 @@ export const bookedEventStyles = StyleSheet.create({
   statusTitle: { color: textColor.textPrimary, ...fontWeights.bold },
   statusBody: { color: textColor.textSecondary, marginTop: 1 },
 
+  // The compact footer: what is next, with a thin progress bar under it.
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
+  nextLabel: { color: textColor.textSecondary },
+  countdown: { color: HERO_ACCENT_COLOR, ...fontWeights.semibold },
+  bar: {
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: 'rgba(16, 24, 40, 0.08)',
+    marginTop: spacing.s12,
+    overflow: 'hidden',
+  },
+  barFill: {
+    height: '100%',
+    borderRadius: 2,
+    backgroundColor: BOOKED_STEP_DONE_COLOR,
+  },
   menuOverlay: {
     flex: 1,
     backgroundColor: 'rgba(14,26,51,0.45)',
@@ -2252,6 +2272,8 @@ export const packageCardStyles = StyleSheet.create({
       },
       android: { elevation: 3 },
     }),
+    borderWidth: 1,
+    borderColor: '#ebebef',
   },
   pressArea: { flex: 1 },
   press: { flex: 1, borderRadius: 22, overflow: 'hidden' },
@@ -2387,6 +2409,8 @@ export const organizerRowStyles = StyleSheet.create({
   card: {
     width: ORGANIZER_CARD_WIDTH,
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     backgroundColor: colors.background,
     overflow: 'hidden',
     ...Platform.select({

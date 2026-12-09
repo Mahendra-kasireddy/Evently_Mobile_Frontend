@@ -21,7 +21,7 @@ import {
  * The public-events screens, as designed: a cool off-white page, white cards
  * with a soft shadow, coral for every action and navy for every word.
  */
-export const PE_CANVAS = '#f6f7fb';
+export const PE_CANVAS = '#ffffff';
 export const PE_MUTED = '#6b7385';
 export const PE_PURPLE = '#6d4df2';
 export const PE_TICKET_TOP = '#1b1446';
@@ -50,6 +50,8 @@ export const ui = StyleSheet.create({
   card: {
     backgroundColor: colors.background,
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     padding: spacing.md,
     ...shadow,
   },
@@ -228,6 +230,8 @@ export const listUi = StyleSheet.create({
     gap: spacing.sm,
     height: 46,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     paddingHorizontal: 12,
     backgroundColor: colors.background,
     ...shadow,
@@ -242,6 +246,8 @@ export const listUi = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     backgroundColor: colors.background,
     overflow: 'hidden',
     alignItems: 'center',
@@ -315,6 +321,8 @@ export const listUi = StyleSheet.create({
   card: {
     backgroundColor: colors.background,
     borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     overflow: 'hidden',
     ...shadow,
   },
@@ -1161,6 +1169,8 @@ export const homeUi = StyleSheet.create({
   card: {
     width: HOME_EVENT_CARD_WIDTH,
     borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     backgroundColor: colors.background,
     overflow: 'hidden',
     ...shadow,
@@ -1254,7 +1264,7 @@ export const homeUi = StyleSheet.create({
 });
 
 /** 7 — My Tickets, drawn as tickets: a stub torn along a perforation. */
-const MT_CANVAS = '#f6f7fb';
+const MT_CANVAS = '#ffffff';
 const NOTCH = 22;
 
 export const myTicketsUi = StyleSheet.create({
@@ -1267,6 +1277,8 @@ export const myTicketsUi = StyleSheet.create({
     marginHorizontal: spacing.md,
     backgroundColor: '#ffffff',
     borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     padding: 4,
     gap: 4,
     ...shadow,
@@ -1300,6 +1312,8 @@ export const myTicketsUi = StyleSheet.create({
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#ebebef',
     overflow: 'hidden',
     ...shadow,
   },
