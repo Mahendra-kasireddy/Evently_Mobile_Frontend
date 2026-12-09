@@ -1,5 +1,11 @@
 import { colors } from '../../theme';
-import type { CategoryIcon, NextIcon, OrgTier, RecommendationSort, TrustIcon } from './types';
+import type {
+  CategoryIcon,
+  NextIcon,
+  OrgTier,
+  RecommendationSort,
+  TrustIcon,
+} from './types';
 import type { OccasionArtKey } from '../../Components';
 
 export const PLAN_SCREEN_ENDPOINT = '/plan/getPlanScreen';
@@ -9,7 +15,8 @@ export const SAVE_DRAFT_ENDPOINT = '/plan/saveDraft';
 /** PATCH /quote/updateRequest/:id — revising a brief already sent. */
 export const UPDATE_REQUEST_ENDPOINT = '/quote/updateRequest';
 export const CREATE_PLAN_ENDPOINT = '/plan/createPlan';
-export const REQUEST_QUOTE_FROM_ORGANIZER_ENDPOINT = '/quote/requestQuoteFromOrganizer';
+export const REQUEST_QUOTE_FROM_ORGANIZER_ENDPOINT =
+  '/quote/requestQuoteFromOrganizer';
 
 /** Matches web's usePlan.ts debounce window exactly. */
 export const AUTOSAVE_DEBOUNCE_MS = 800;
@@ -146,14 +153,15 @@ export const TIER_COLOR: Record<OrgTier, string> = {
 // strings — `['Sort: Rating', 'Price', 'Most events', '4.5+ ★']` — that don't
 // map to the enum and even mix in a rating-filter value. Web's
 // FindOrganizers.tsx hardcodes this identical list for the same reason.
-export const SORT_OPTIONS: Array<{ label: string; value: RecommendationSort }> = [
-  { label: 'Best match', value: 'best' },
-  { label: 'Highest rating', value: 'rating' },
-  { label: 'Lowest price', value: 'price' },
-  { label: 'Most events', value: 'events' },
-  { label: 'Fastest response', value: 'response' },
-  { label: 'Nearest', value: 'nearest' },
-];
+export const SORT_OPTIONS: Array<{ label: string; value: RecommendationSort }> =
+  [
+    { label: 'Best match', value: 'best' },
+    { label: 'Highest rating', value: 'rating' },
+    { label: 'Lowest price', value: 'price' },
+    { label: 'Most events', value: 'events' },
+    { label: 'Fastest response', value: 'response' },
+    { label: 'Nearest', value: 'nearest' },
+  ];
 
 /**
  * How many organizers one brief may be sent to.

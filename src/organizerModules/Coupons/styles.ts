@@ -1,5 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import {
+  fontWeights,
+  headingWeights,
+  spacing,
+  typography,
+  sectionTitle,
+} from '../../theme';
 import {
   ORG_ACCENT,
   ORG_INK,
@@ -47,7 +53,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.s12,
   },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   notice: {
     marginHorizontal: spacing.md,
     marginTop: spacing.md,
@@ -112,7 +118,7 @@ export const cardStyles = StyleSheet.create({
   code: {
     color: TICKET_INK,
     ...typography.h2,
-    ...fontWeights.bold,
+    ...headingWeights.bold,
     letterSpacing: 1.5,
   },
   spacer: { flex: 1 },
@@ -270,7 +276,7 @@ export const formStyles = StyleSheet.create({
   },
   inputCode: {
     ...typography.h3,
-    ...fontWeights.bold,
+    ...headingWeights.bold,
     letterSpacing: 1.5,
   },
   inputMulti: { minHeight: 96, textAlignVertical: 'top' },

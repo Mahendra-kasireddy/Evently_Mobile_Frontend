@@ -6,6 +6,8 @@ import {
   fontWeights,
   textColor,
   typography,
+  sectionTitle,
+  sectionLink,
 } from '../../theme';
 import { HOME_ACCENT, HOME_INK, HOME_PAPER } from './design';
 import {
@@ -1478,7 +1480,7 @@ export const sectionStyles = StyleSheet.create({
    * larger than the cards' own titles so the page reads in chapters.
    */
   title: {
-    ...typography.h3,
+    ...sectionTitle,
     color: textColor.textPrimary,
     flexShrink: 1,
   },
@@ -1492,22 +1494,14 @@ export const sectionStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  /** The trailing "See all", as a small outlined pill with an arrow. */
+  /** The trailing "See all": plain accent text, like the reference. */
   actionPill: {
     ...globalStyles.row,
     gap: 2,
-    paddingLeft: 11,
-    paddingRight: 7,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: HOME_PAPER.hairline,
-    backgroundColor: HOME_PAPER.card,
   },
   action: {
     color: HOME_ACCENT.sindoor,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
+    ...sectionLink,
   },
   /** A label that is a fact, not a control ("3 live"). */
   actionStatic: { color: HOME_ACCENT.sindoor },

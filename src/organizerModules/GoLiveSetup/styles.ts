@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import { fontWeights, headingWeights, spacing, typography } from '../../theme';
 import { CHANGES_TONE, DANGER, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
 const cardShadow = Platform.select({
@@ -103,7 +103,7 @@ export const heroStyles = StyleSheet.create({
   percent: {
     color: ORG_ACCENT.saffron,
     ...typography.h3,
-    ...fontWeights.bold,
+    ...headingWeights.bold,
   },
   track: {
     height: 10,

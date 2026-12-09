@@ -21,6 +21,10 @@
 		A3889DAB4024440EA6CE1448 /* Inter_500Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 78357D79EE214C15918428CB /* Inter_500Medium.ttf */; };
 		4ED16378A2334C00A2359698 /* Inter_400Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 8AB42E27B15042B1A798AEC9 /* Inter_400Regular.ttf */; };
 		F2F604CF024844448891588E /* Inter_700Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 11DE8676BF534F57B5656200 /* Inter_700Bold.ttf */; };
+		64B7D173EEA6425A99C621C6 /* PlusJakartaSans_600SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5A51C53679E8407894CA242E /* PlusJakartaSans_600SemiBold.ttf */; };
+		F12C6BD0BA71454DA8ADB52C /* PlusJakartaSans_800ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A4B9126CC1EF427FAC90CA58 /* PlusJakartaSans_800ExtraBold.ttf */; };
+		6044AE5F7E834AEEAB4847F2 /* PlusJakartaSans_700Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0E8DB8D6DE8C44D3A5EC64AA /* PlusJakartaSans_700Bold.ttf */; };
+		4C9E733DFF21410ABCE0E8F1 /* PlusJakartaSans_700Bold_Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BFB59D9393D149C2BF35E006 /* PlusJakartaSans_700Bold_Italic.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +47,10 @@
 		78357D79EE214C15918428CB /* Inter_500Medium.ttf */ = {isa = PBXFileReference; name = "Inter_500Medium.ttf"; path = "../assets/fonts/Inter_500Medium.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		8AB42E27B15042B1A798AEC9 /* Inter_400Regular.ttf */ = {isa = PBXFileReference; name = "Inter_400Regular.ttf"; path = "../assets/fonts/Inter_400Regular.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 		11DE8676BF534F57B5656200 /* Inter_700Bold.ttf */ = {isa = PBXFileReference; name = "Inter_700Bold.ttf"; path = "../assets/fonts/Inter_700Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		5A51C53679E8407894CA242E /* PlusJakartaSans_600SemiBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans_600SemiBold.ttf"; path = "../assets/fonts/PlusJakartaSans_600SemiBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		A4B9126CC1EF427FAC90CA58 /* PlusJakartaSans_800ExtraBold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans_800ExtraBold.ttf"; path = "../assets/fonts/PlusJakartaSans_800ExtraBold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		0E8DB8D6DE8C44D3A5EC64AA /* PlusJakartaSans_700Bold.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans_700Bold.ttf"; path = "../assets/fonts/PlusJakartaSans_700Bold.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
+		BFB59D9393D149C2BF35E006 /* PlusJakartaSans_700Bold_Italic.ttf */ = {isa = PBXFileReference; name = "PlusJakartaSans_700Bold_Italic.ttf"; path = "../assets/fonts/PlusJakartaSans_700Bold_Italic.ttf"; sourceTree = "<group>"; fileEncoding = undefined; lastKnownFileType = unknown; explicitFileType = undefined; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,6 +128,10 @@
 				78357D79EE214C15918428CB /* Inter_500Medium.ttf */,
 				8AB42E27B15042B1A798AEC9 /* Inter_400Regular.ttf */,
 				11DE8676BF534F57B5656200 /* Inter_700Bold.ttf */,
+				5A51C53679E8407894CA242E /* PlusJakartaSans_600SemiBold.ttf */,
+				A4B9126CC1EF427FAC90CA58 /* PlusJakartaSans_800ExtraBold.ttf */,
+				0E8DB8D6DE8C44D3A5EC64AA /* PlusJakartaSans_700Bold.ttf */,
+				BFB59D9393D149C2BF35E006 /* PlusJakartaSans_700Bold_Italic.ttf */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -205,6 +217,10 @@
 				A3889DAB4024440EA6CE1448 /* Inter_500Medium.ttf in Resources */,
 				4ED16378A2334C00A2359698 /* Inter_400Regular.ttf in Resources */,
 				F2F604CF024844448891588E /* Inter_700Bold.ttf in Resources */,
+				64B7D173EEA6425A99C621C6 /* PlusJakartaSans_600SemiBold.ttf in Resources */,
+				F12C6BD0BA71454DA8ADB52C /* PlusJakartaSans_800ExtraBold.ttf in Resources */,
+				6044AE5F7E834AEEAB4847F2 /* PlusJakartaSans_700Bold.ttf in Resources */,
+				4C9E733DFF21410ABCE0E8F1 /* PlusJakartaSans_700Bold_Italic.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

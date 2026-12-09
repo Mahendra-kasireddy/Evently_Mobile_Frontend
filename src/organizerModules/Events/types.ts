@@ -21,6 +21,10 @@ export interface OrganizerBookingDTO {
   id: string;
   title: string;
   occasion: string;
+  /** The occasion's illustration, from the admin metadata (server ≥ occasion-look). */
+  occasionArt?: string;
+  /** The admin's photo for the occasion — '' or absent when there is none. */
+  occasionImageUrl?: string;
   location: string;
   eventDate?: string;
   daysToGo: number;
@@ -53,8 +57,10 @@ export interface EventItem {
   title: string;
   /** The occasion as written ("Wedding", "Naming ceremony") — '' if none. */
   occasion: string;
-  /** Which bundled photo the card shows. */
+  /** Which bundled photo the card shows when there is no admin photo. */
   art: OccasionArtKey;
+  /** The admin's photo for this occasion, absolute — '' to use `art`. */
+  photoUri: string;
   customerName: string;
   location: string;
   /** Date tile: '14' / 'NOV' — '' when the booking has no date yet. */

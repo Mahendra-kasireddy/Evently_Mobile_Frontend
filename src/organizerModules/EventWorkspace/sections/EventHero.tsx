@@ -80,7 +80,9 @@ export function EventHero({
     <View>
       <View style={[s.hero, { paddingTop: insets.top }]}>
         <Image
-          source={EVENT_PHOTO[header.art]}
+          source={
+            header.photoUri ? { uri: header.photoUri } : EVENT_PHOTO[header.art]
+          }
           style={[s.photo, muted && s.photoMuted]}
           resizeMode="cover"
         />
@@ -112,7 +114,10 @@ export function EventHero({
           </Pressable>
           <View style={[s.status, { backgroundColor: tone.soft }]}>
             <View style={[s.statusDot, { backgroundColor: tone.ink }]} />
-            <AppText variant="label" style={[s.statusText, { color: tone.ink }]}>
+            <AppText
+              variant="label"
+              style={[s.statusText, { color: tone.ink }]}
+            >
               {header.status.label}
             </AppText>
           </View>
@@ -138,7 +143,11 @@ export function EventHero({
 
       <View style={s.card}>
         <View style={s.bloom} pointerEvents="none">
-          <CornerBloom size={92} petal={ORG_ACCENT.marigold} stem={ORG_ACCENT.jade} />
+          <CornerBloom
+            size={92}
+            petal={ORG_ACCENT.marigold}
+            stem={ORG_ACCENT.jade}
+          />
         </View>
 
         <DetailRow

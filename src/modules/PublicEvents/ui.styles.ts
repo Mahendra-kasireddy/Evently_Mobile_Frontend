@@ -6,6 +6,7 @@ import {
   textColor,
   typography,
   inputTypography,
+  sectionTitle,
 } from '../../theme';
 import {
   PE_ACCENT,
@@ -75,7 +76,7 @@ export const ui = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0 },
   centerText: { textAlign: 'center' },
   gapTop: { marginTop: 8 },
-  sectionTitle: { ...typography.h2, marginTop: 8, marginBottom: 0 },
+  sectionTitle: { ...sectionTitle, marginTop: 8, marginBottom: 0 },
   spacer26: { width: 26 },
   scrollPad: { paddingBottom: 24 },
   whitePill: { backgroundColor: '#ffffff' },
@@ -501,7 +502,7 @@ export const detailUi = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: spacing.sm,
   },
-  sectionTitle: { color: textColor.textPrimary, ...typography.h2 },
+  sectionTitle: { color: textColor.textPrimary, ...sectionTitle },
   link: { color: PE_ACCENT, ...typography.buttonSmall },
   about: { color: textColor.textSecondary, ...typography.bodySmall },
   ticketCard: {

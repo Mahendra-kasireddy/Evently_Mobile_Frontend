@@ -7,12 +7,14 @@ import {
   type TextStyle,
 } from 'react-native';
 import {
+  HEADING_VARIANTS,
   MAX_FONT_SIZE_MULTIPLIER,
   MIN_FONT_SIZE,
   TEXT_APPEARANCE,
   fontFor,
   fontWeights,
   textColors,
+  toHeadingFace,
   typography,
   type FontWeightName,
   type TextColorToken,
@@ -60,7 +62,8 @@ function resolveColor(
 /**
  * The one Text component in the app.
  *
- * Every line of copy goes through here so the type scale, the Inter faces,
+ * Every line of copy goes through here so the type scale, the faces (Plus
+ * Jakarta Sans for headings, Poppins for the rest),
  * the text colours and the font-scaling cap are applied the same way on every
  * screen. Screens pick a `variant` and a `color` token; `style` is for layout
  * (margins, flex) and the occasional deliberate override.
@@ -93,6 +96,13 @@ export function AppText({
     resolved.fontFamily = fontFor(override.fontWeight);
   }
   delete resolved.fontWeight;
+
+  // Headings stay in the heading family even when a style makes them heavier
+  // with a body weight (`...fontWeights.bold`) or a `fontWeight`.
+  if (HEADING_VARIANTS.has(variant)) {
+    const heading = toHeadingFace(resolved.fontFamily as string | undefined);
+    if (heading) resolved.fontFamily = heading;
+  }
 
   if (
     typeof resolved.fontSize === 'number' &&

@@ -70,6 +70,10 @@
 		<string>Inter_500Medium.ttf</string>
 		<string>Inter_400Regular.ttf</string>
 		<string>Inter_700Bold.ttf</string>
+		<string>PlusJakartaSans_600SemiBold.ttf</string>
+		<string>PlusJakartaSans_800ExtraBold.ttf</string>
+		<string>PlusJakartaSans_700Bold.ttf</string>
+		<string>PlusJakartaSans_700Bold_Italic.ttf</string>
 	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>

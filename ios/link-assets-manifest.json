@@ -18,6 +18,22 @@
       "sha1": "e7e19d6fb8cd1eb1c561a223243c556c695d062e"
     },
     {
+      "path": "assets/fonts/PlusJakartaSans_600SemiBold.ttf",
+      "sha1": "576ccf10be11652fc309f3682a327a98847c596e"
+    },
+    {
+      "path": "assets/fonts/PlusJakartaSans_700Bold_Italic.ttf",
+      "sha1": "3c7982159791d551e0dc9b9e0d2e333fe3bbfd0e"
+    },
+    {
+      "path": "assets/fonts/PlusJakartaSans_700Bold.ttf",
+      "sha1": "606f1b32433c9b6902d97c657f9b3a2f89bab582"
+    },
+    {
+      "path": "assets/fonts/PlusJakartaSans_800ExtraBold.ttf",
+      "sha1": "1f1ff730addefdfe324657b5db5056fb05b4b43b"
+    },
+    {
       "path": "assets/fonts/Poppins-Bold.ttf",
       "sha1": "875cf0cecd647bcf22e79d633d868c1b1ec98dfa"
     },

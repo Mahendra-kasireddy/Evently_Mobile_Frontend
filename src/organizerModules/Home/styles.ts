@@ -1,5 +1,14 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, textColor, typography } from '../../theme';
+import {
+  fontWeights,
+  headingWeights,
+  spacing,
+  textColor,
+  typography,
+  sectionTitle,
+  sectionLink,
+  TAG,
+} from '../../theme';
 import { ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
 /** The customer Home's lifted white card. */
@@ -45,12 +54,8 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: spacing.s12,
   },
-  sectionTitle: { color: textColor.textPrimary, ...typography.h3 },
-  sectionAction: {
-    color: ORG_ACCENT.saffron,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
+  sectionTitle: { color: textColor.textPrimary, ...sectionTitle },
+  sectionAction: { color: ORG_ACCENT.saffron, ...sectionLink },
 });
 
 export const headerStyles = StyleSheet.create({
@@ -179,7 +184,7 @@ export const weekStyles = StyleSheet.create({
   },
   dayToday: { backgroundColor: ORG_ACCENT.saffron },
   weekday: { color: ORG_INK.inkFaint, ...typography.label },
-  date: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  date: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
   todayText: { color: '#ffffff' },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 2 },
   dotOn: { backgroundColor: ORG_ACCENT.saffron },
@@ -212,10 +217,18 @@ export const weekStyles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: ORG_ACCENT.marigoldSoft,
   },
-  tileDay: { color: ORG_ACCENT.saffron, ...typography.h3, ...fontWeights.bold },
+  tileDay: {
+    color: ORG_ACCENT.saffron,
+    ...typography.h3,
+    ...headingWeights.bold,
+  },
   tileMonth: { color: ORG_ACCENT.saffron, ...typography.label },
   eventText: { flex: 1, minWidth: 0, gap: 1 },
-  eventTitle: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
+  eventTitle: {
+    color: ORG_INK.ink,
+    ...typography.body,
+    ...fontWeights.semibold,
+  },
   eventMeta: { color: ORG_INK.inkSoft, ...typography.caption },
 });
 
@@ -229,11 +242,7 @@ export const overviewStyles = StyleSheet.create({
   },
   eyebrow: { color: ORG_INK.inkSoft, ...typography.overline },
   link: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  linkText: {
-    color: ORG_ACCENT.saffron,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
+  linkText: { color: ORG_ACCENT.saffron, ...sectionLink },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -245,9 +254,9 @@ export const overviewStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    height: 24,
-    paddingHorizontal: 8,
-    borderRadius: 12,
+    height: TAG.height,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
   },
   changeUp: { backgroundColor: ORG_ACCENT.jadeSoft },
   changeDown: { backgroundColor: '#fde4df' },
@@ -261,7 +270,12 @@ export const overviewStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: ORG_PAPER.hairline,
   },
-  stat: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  stat: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
   statSplit: {
     paddingLeft: spacing.sm,
     borderLeftWidth: 1,
@@ -276,8 +290,14 @@ export const overviewStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   statText: { flexShrink: 1, minWidth: 0 },
-  statValue: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
-  statLabel: { color: ORG_INK.inkSoft, fontSize: 11, lineHeight: 14 },
+  statValue: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
+  statLabel: {
+    color: ORG_INK.inkSoft,
+    ...typography.overline,
+    textTransform: 'none',
+    letterSpacing: 0,
+    fontFamily: typography.caption.fontFamily,
+  },
 });
 
 export const needsStyles = StyleSheet.create({
@@ -287,7 +307,7 @@ export const needsStyles = StyleSheet.create({
     gap: spacing.sm,
     marginBottom: spacing.s12,
   },
-  title: { color: ORG_INK.ink, ...typography.h3 },
+  title: { color: ORG_INK.ink, ...sectionTitle },
   pulse: {
     width: 8,
     height: 8,

@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import { fontWeights, spacing, typography, sectionTitle } from '../../theme';
 import { BAR_IDLE, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
 const cardShadow = Platform.select({
@@ -40,7 +40,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.s12,
   },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   card: { ...card, padding: spacing.md },
 });
 

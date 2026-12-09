@@ -34,7 +34,6 @@ export const EVENTS_COPY = {
   error: 'We couldn’t load your events.',
   retry: 'Try again',
 
-
   views: { upcoming: 'Upcoming', past: 'Past' },
 
   back: 'Go back',

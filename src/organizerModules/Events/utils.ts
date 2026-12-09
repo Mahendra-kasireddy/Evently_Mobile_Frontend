@@ -1,5 +1,6 @@
 import { artFor } from '../../Components/OccasionArt';
-import { cleanTitle, dateParts, formatInr } from '../Shared';
+import { absoluteFileUrl } from '../../services/urls';
+import { cleanTitle, dateParts, formatInr, serverArt } from '../Shared';
 import { AWAITING, EVENTS_COPY as COPY, PAST, STATUS_LOOK } from './constants';
 import type {
   EventItem,
@@ -54,7 +55,10 @@ export function mapEvent(b: OrganizerBookingDTO, now = new Date()): EventItem {
     id: b.id,
     title: cleanTitle(b.title) || b.occasion || 'Event',
     occasion: b.occasion ?? '',
-    art: artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
+    art:
+      serverArt(b.occasionArt) ??
+      artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
+    photoUri: absoluteFileUrl(b.occasionImageUrl),
     customerName: b.customer?.name ?? '',
     location: b.location,
     day: parts?.day ?? '',
@@ -171,7 +175,11 @@ export function visibleGroups(
       refine,
     );
   const all: EventsGroup[] = [
-    { key: 'awaiting', title: COPY.awaitingTitle, items: pick(sections.awaiting) },
+    {
+      key: 'awaiting',
+      title: COPY.awaitingTitle,
+      items: pick(sections.awaiting),
+    },
     { key: 'upcoming', title: '', items: pick(sections.upcoming) },
     { key: 'past', title: COPY.pastTitle, items: pick(sections.past) },
   ];

@@ -1,3 +1,4 @@
+import type { OccasionArtName } from '../Shared';
 /*
  * `GET /quote/incoming` as the organizer receives it, then the view models the
  * Enquiries screen draws. Only the fields this screen reads are typed.
@@ -24,6 +25,10 @@ export interface IncomingRequestDTO {
   /** Shortened by the API for privacy ("Priya R."); '' when the customer has no name. */
   customerName: string;
   occasion: string;
+  /** The occasion's illustration, from the admin metadata (server ≥ occasion-look). */
+  occasionArt?: string;
+  /** The admin's photo for the occasion — '' or absent when there is none. */
+  occasionImageUrl?: string;
   when: string;
   where: string;
   guests: string;
@@ -52,6 +57,10 @@ export interface EnquiryItem {
   title: string;
   /** "Wedding" — shown as a chip when the name leads. */
   occasion: string;
+  /** Which bundled photo the card shows when there is no admin photo. */
+  art: OccasionArtName;
+  /** The admin's photo for this occasion, absolute — '' to use `art`. */
+  photoUri: string;
   where: string;
   when: string;
   guests: string;

@@ -132,7 +132,7 @@ export const styles = StyleSheet.create({
   heading: {
     color: ONBOARDING_INK,
     fontSize: 27,
-    lineHeight: 34,
+    lineHeight: 36,
     fontWeight: '700',
     letterSpacing: -0.4,
     textAlign: 'center',

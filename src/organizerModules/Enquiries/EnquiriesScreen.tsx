@@ -70,11 +70,11 @@ export function EnquiriesScreen({
         />
       </View>
     ) : (
-    <SafeAreaView style={s.container} edges={['top']}>
-      <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <OrganizerTopBar title={COPY.title} />
-      {body}
-    </SafeAreaView>
+      <SafeAreaView style={s.container} edges={['top']}>
+        <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
+        <OrganizerTopBar title={COPY.title} />
+        {body}
+      </SafeAreaView>
     );
 
   if (e.isLoading) {

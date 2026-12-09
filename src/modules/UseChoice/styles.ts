@@ -63,7 +63,7 @@ export const styles = StyleSheet.create({
   brandName: {
     color: CHOICE_NAVY,
     fontSize: 24,
-    lineHeight: 30,
+    lineHeight: 32,
     fontWeight: '700',
   },
   brandSpark: { marginTop: -16, marginLeft: -4 },
@@ -71,7 +71,7 @@ export const styles = StyleSheet.create({
   title: {
     color: CHOICE_NAVY,
     fontSize: 30,
-    lineHeight: 37,
+    lineHeight: 40,
     fontWeight: '700',
     letterSpacing: -0.5,
     marginTop: 18,
@@ -154,7 +154,7 @@ export const styles = StyleSheet.create({
   cardTitle: {
     color: CHOICE_NAVY,
     fontSize: 17,
-    lineHeight: 22,
+    lineHeight: 24,
     fontWeight: '700',
   },
   cardBody: { color: CHOICE_MUTED, fontSize: 13, lineHeight: 19 },

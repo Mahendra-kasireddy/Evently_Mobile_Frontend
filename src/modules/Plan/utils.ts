@@ -1,3 +1,4 @@
+import { absoluteFileUrl } from '../../services/urls';
 import {
   CATEGORY_ICON_NAME,
   DEFAULT_OCCASION_ICON,
@@ -15,30 +16,45 @@ import type {
 
 export interface OccasionOption extends PlanOccasionDTO {
   icon: string;
+  /** The admin's photo, absolute — '' to draw the icon. */
+  photoUri: string;
 }
 
 export interface CategoryOption extends PlanCategoryDTO {
   iconName: string;
+  /** The admin's photo, absolute — '' to draw the icon. */
+  photoUri: string;
 }
 
 export function mapOccasions(dtos: PlanOccasionDTO[]): OccasionOption[] {
-  return dtos.map((o) => ({ ...o, icon: OCCASION_ICON_NAME[o.id] ?? DEFAULT_OCCASION_ICON }));
+  return dtos.map(o => ({
+    ...o,
+    icon: OCCASION_ICON_NAME[o.id] ?? DEFAULT_OCCASION_ICON,
+    photoUri: absoluteFileUrl(o.imageUrl),
+  }));
 }
 
 export function mapCategories(dtos: PlanCategoryDTO[]): CategoryOption[] {
-  return dtos.map((c) => ({ ...c, iconName: CATEGORY_ICON_NAME[c.icon] ?? 'checkbox-blank-circle-outline' }));
+  return dtos.map(c => ({
+    ...c,
+    iconName: CATEGORY_ICON_NAME[c.icon] ?? 'checkbox-blank-circle-outline',
+    photoUri: absoluteFileUrl(c.imageUrl),
+  }));
 }
 
 const REVIEW_FALLBACK: PlanStepDTO = {
   id: 'review',
   label: 'Review',
   heading: 'Review & submit',
-  subtitle: 'Check everything looks right, then submit your plan and request a quote. You can go back and edit any step.',
+  subtitle:
+    'Check everything looks right, then submit your plan and request a quote. You can go back and edit any step.',
 };
 
 /** Guarantees a Review step exists even if the CMS config predates it. */
 export function ensureReviewStep(steps: PlanStepDTO[]): PlanStepDTO[] {
-  return steps.some((s) => s.id === 'review') ? steps : [...steps, REVIEW_FALLBACK];
+  return steps.some(s => s.id === 'review')
+    ? steps
+    : [...steps, REVIEW_FALLBACK];
 }
 
 export interface StepIndices {
@@ -54,9 +70,11 @@ export interface StepIndices {
  * ever reorders steps — we avoid reproducing that).
  */
 export function resolveStepIndices(steps: PlanStepDTO[]): StepIndices {
-  const organizersIndex = steps.findIndex((s) => s.id === 'organizers');
-  const reviewIndex = steps.findIndex((s) => s.id === 'review');
-  const categoriesIndex = steps.findIndex((s, i) => i !== 0 && i !== organizersIndex && i !== reviewIndex);
+  const organizersIndex = steps.findIndex(s => s.id === 'organizers');
+  const reviewIndex = steps.findIndex(s => s.id === 'review');
+  const categoriesIndex = steps.findIndex(
+    (s, i) => i !== 0 && i !== organizersIndex && i !== reviewIndex,
+  );
   return { detailsIndex: 0, categoriesIndex, organizersIndex, reviewIndex };
 }
 
@@ -76,16 +94,28 @@ export function draftToUpsert(draft: PlanDraft): PlanUpsertDTO {
 
 /** True once the user has entered anything worth persisting — gates autosave. */
 export function isMeaningful(draft: PlanDraft): boolean {
-  return Boolean(draft.city || draft.area || draft.guests || draft.budget || draft.ideas || draft.categories.length);
+  return Boolean(
+    draft.city ||
+      draft.area ||
+      draft.guests ||
+      draft.budget ||
+      draft.ideas ||
+      draft.categories.length,
+  );
 }
 
 /** Per-step gate for advancing: returns a reason string when the step is incomplete. */
-export function blockReasonFor(step: number, indices: StepIndices, draft: PlanDraft): string | undefined {
+export function blockReasonFor(
+  step: number,
+  indices: StepIndices,
+  draft: PlanDraft,
+): string | undefined {
   if (step === indices.detailsIndex) {
     /* REQUIRE_PLAN_CITY is temporarily false — see the note on it in
        ./constants. The condition is left intact so restoring the requirement
        is one boolean, not a rewrite of this gate. */
-    if (REQUIRE_PLAN_CITY && !draft.city.trim()) return 'Add your event city to continue.';
+    if (REQUIRE_PLAN_CITY && !draft.city.trim())
+      return 'Add your event city to continue.';
     if (!draft.guests) return 'Choose a guest count to continue.';
   }
   if (step === indices.categoriesIndex && draft.categories.length === 0) {
@@ -100,16 +130,29 @@ export function todayIsoDate(): string {
 
 export function formatEventDate(iso: string): string {
   if (!iso) return '';
-  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 }
 
-export function locationLabel(area: string, city: string, fallback: string): string {
+export function locationLabel(
+  area: string,
+  city: string,
+  fallback: string,
+): string {
   return [area, city].filter(Boolean).join(', ') || fallback;
 }
 
 /** Falls back to the raw id for custom, user-typed categories (which have no matching preset). */
-export function categoryTitles(ids: string[], categories: PlanCategoryDTO[]): string[] {
-  return ids.map((id) => categories.find((c) => c.id === id)?.title ?? id).filter(Boolean);
+export function categoryTitles(
+  ids: string[],
+  categories: PlanCategoryDTO[],
+): string[] {
+  return ids
+    .map(id => categories.find(c => c.id === id)?.title ?? id)
+    .filter(Boolean);
 }
 
 /** Parses a rating filter label like "4.5+" into a numeric threshold. Robust to any CMS-provided ratings list. */
@@ -119,7 +162,10 @@ export function ratingThreshold(label: string): number | undefined {
 }
 
 /** Splits the budget banner into a bold lead sentence + rest, matching web's renderBanner(). */
-export function splitBannerSentence(text: string): { bold: string; rest: string } {
+export function splitBannerSentence(text: string): {
+  bold: string;
+  rest: string;
+} {
   const idx = text.indexOf('. ');
   if (idx === -1) return { bold: '', rest: text };
   return { bold: text.slice(0, idx + 1), rest: text.slice(idx + 1) };

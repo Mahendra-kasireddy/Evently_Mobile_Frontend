@@ -2,9 +2,12 @@ import { Platform, StyleSheet } from 'react-native';
 import { PILL } from '../Shared';
 import {
   fontWeights,
+  headingWeights,
   inputTypography,
   spacing,
   typography,
+  sectionTitle,
+  TAG,
 } from '../../theme';
 import {
   ORG_ACCENT,
@@ -58,7 +61,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   urgentTitle: { color: '#c2361f' },
   countBubble: {
     minWidth: 22,
@@ -123,7 +126,7 @@ export const headerStyles = StyleSheet.create({
   filterBadgeText: {
     color: '#ffffff',
     fontSize: 10,
-    lineHeight: 12,
+    lineHeight: 14,
     ...fontWeights.bold,
   },
   input: {
@@ -139,9 +142,9 @@ const badge = {
   flexDirection: 'row' as const,
   alignItems: 'center' as const,
   gap: 4,
-  paddingHorizontal: 10,
-  height: 28,
-  borderRadius: 14,
+  paddingHorizontal: TAG.padX,
+  height: TAG.height,
+  borderRadius: TAG.radius,
 };
 
 export const cardStyles = StyleSheet.create({
@@ -196,7 +199,7 @@ export const cardStyles = StyleSheet.create({
     paddingBottom: spacing.md,
     gap: 6,
   },
-  title: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  title: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
   metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'nowrap' },
   metaPart: {
     flexDirection: 'row',

@@ -18,7 +18,12 @@ import {
   MIN_FONT_SIZE,
 } from '../src/theme/typography';
 import { spacing, layout } from '../src/theme/spacing';
-import { fontFamilies, fontFor } from '../src/theme/fonts';
+import {
+  fontFamilies,
+  fontFor,
+  headingFamilies,
+  toHeadingFace,
+} from '../src/theme/fonts';
 import { textColors } from '../src/theme/textColors';
 import { AppText } from '../src/Components/AppText';
 
@@ -34,19 +39,19 @@ describe('the type scale', () => {
       letterSpacing: number,
     ) => ({ fontSize, lineHeight, fontFamily, letterSpacing });
     expect(typography).toEqual({
-      display: v(32, 40, fontFamilies.bold, -0.5),
-      h1: v(28, 34, fontFamilies.bold, -0.5),
-      h2: v(20, 26, fontFamilies.semibold, -0.25),
-      h3: v(17, 22, fontFamilies.semibold, 0),
+      display: v(32, 42, headingFamilies.extrabold, -0.5),
+      h1: v(28, 36, headingFamilies.bold, -0.5),
+      h2: v(20, 28, headingFamilies.bold, -0.25),
+      h3: v(17, 24, headingFamilies.bold, 0),
       bodyLarge: v(16, 24, fontFamilies.regular, 0),
-      body: v(14, 20, fontFamilies.regular, 0),
-      bodySmall: v(13, 18, fontFamilies.regular, 0),
-      button: v(16, 20, fontFamilies.medium, 0.2),
-      buttonSmall: v(14, 18, fontFamilies.medium, 0.2),
+      body: v(14, 21, fontFamilies.regular, 0),
+      bodySmall: v(13, 19, fontFamilies.regular, 0),
+      button: v(16, 22, fontFamilies.medium, 0.2),
+      buttonSmall: v(14, 20, fontFamilies.medium, 0.2),
       label: v(12, 16, fontFamilies.medium, 0.5),
       caption: v(12, 16, fontFamilies.regular, 0),
       overline: {
-        ...v(11, 14, fontFamilies.semibold, 1),
+        ...v(11, 16, fontFamilies.semibold, 1),
         textTransform: 'uppercase',
       },
     });
@@ -55,9 +60,14 @@ describe('the type scale', () => {
   it('carries weight as a face, never as fontWeight', () => {
     for (const token of Object.values(typography)) {
       expect(token.fontWeight).toBeUndefined();
-      expect(Object.values(fontFamilies)).toContain(token.fontFamily);
+      expect([
+        ...Object.values(fontFamilies),
+        ...Object.values(headingFamilies),
+      ]).toContain(token.fontFamily);
     }
-    expect(fontFor(typographyWeights.h2)).toBe(typography.h2.fontFamily);
+    expect(toHeadingFace(fontFor(typographyWeights.h2))).toBe(
+      typography.h2.fontFamily,
+    );
     expect(fontFor(typographyWeights.label)).toBe(typography.label.fontFamily);
   });
 
@@ -71,12 +81,12 @@ describe('the type scale', () => {
 });
 
 describe('the font', () => {
-  it('is Inter, one face per weight', () => {
+  it('is Poppins, one face per weight', () => {
     expect(fontFamilies).toEqual({
-      regular: face('Inter-Regular', 'Inter_400Regular'),
-      medium: face('Inter-Medium', 'Inter_500Medium'),
-      semibold: face('Inter-SemiBold', 'Inter_600SemiBold'),
-      bold: face('Inter-Bold', 'Inter_700Bold'),
+      regular: face('Poppins-Regular', 'Poppins-Regular'),
+      medium: face('Poppins-Medium', 'Poppins-Medium'),
+      semibold: face('Poppins-SemiBold', 'Poppins-SemiBold'),
+      bold: face('Poppins-Bold', 'Poppins-Bold'),
     });
   });
 
@@ -138,8 +148,22 @@ describe('AppText', () => {
       fontSize: 17,
       color: textColors.light.textSecondary,
       textAlign: 'center',
-      fontFamily: fontFamilies.bold,
+      // A heading made bold stays in the heading family.
+      fontFamily: headingFamilies.bold,
     });
+  });
+
+  it('keeps body text in Poppins and headings in Plus Jakarta Sans', () => {
+    expect(styleOf(<AppText variant="body">Hi</AppText>).style.fontFamily).toBe(
+      fontFamilies.regular,
+    );
+    expect(
+      styleOf(
+        <AppText variant="h2" style={{ fontWeight: '600' }}>
+          Hi
+        </AppText>,
+      ).style.fontFamily,
+    ).toBe(headingFamilies.semibold);
   });
 
   it('turns a stray fontWeight into a face and floors tiny sizes', () => {

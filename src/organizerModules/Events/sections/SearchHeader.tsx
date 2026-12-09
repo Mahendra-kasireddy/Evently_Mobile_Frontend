@@ -32,22 +32,22 @@ export function SearchHeader({
   return (
     <View style={s.row}>
       {onBack ? (
-      <Pressable
-        onPress={onBack}
-        style={({ pressed }) => [
-          appHeaderStyles.backButton,
-          pressed && appHeaderStyles.backButtonPressed,
-        ]}
-        accessibilityRole="button"
-        accessibilityLabel={COPY.back}
-        testID="events-back"
-      >
-        <EventlyIcon
-          name="chevron-left"
-          size={layout.backIcon}
-          color={colors.text}
-        />
-      </Pressable>
+        <Pressable
+          onPress={onBack}
+          style={({ pressed }) => [
+            appHeaderStyles.backButton,
+            pressed && appHeaderStyles.backButtonPressed,
+          ]}
+          accessibilityRole="button"
+          accessibilityLabel={COPY.back}
+          testID="events-back"
+        >
+          <EventlyIcon
+            name="chevron-left"
+            size={layout.backIcon}
+            color={colors.text}
+          />
+        </Pressable>
       ) : null}
 
       <View style={s.search}>

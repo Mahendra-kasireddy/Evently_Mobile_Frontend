@@ -4,11 +4,15 @@ import {
   EventlyIcon,
   GradientFill,
   PressableScale,
-  artFor,
 } from '../../../Components';
 import { EVENT_PHOTO, PHOTO_SCRIM } from '../../Events/design';
 import { ENQUIRIES_COPY as COPY } from '../constants';
-import { AVATAR_TINTS, FACT_TINT, ORG_ACTION_GRADIENT, ORG_INK } from '../design';
+import {
+  AVATAR_TINTS,
+  FACT_TINT,
+  ORG_ACTION_GRADIENT,
+  ORG_INK,
+} from '../design';
 import { cardStyles as s, chipToneStyles } from '../styles';
 import type { EnquiryItem } from '../types';
 
@@ -36,7 +40,6 @@ export function EnquiryCard({
   const tone = chipToneStyles[item.chip.tone];
   const primary = item.stage === 'new' || item.stage === 'draft';
   const extraTags = item.categories.length - MAX_TAGS;
-  const art = artFor(`${item.occasion} ${item.title}`);
 
   const facts: Array<{
     key: keyof typeof FACT_TINT;
@@ -76,8 +79,18 @@ export function EnquiryCard({
       }. ${item.chip.label}. ${item.action}`}
     >
       <View style={s.media}>
-        <Image source={EVENT_PHOTO[art]} style={s.photo} resizeMode="cover" />
-        <GradientFill colors={PHOTO_SCRIM} opacities={[0.15, 0.8]} direction="down" />
+        <Image
+          source={
+            item.photoUri ? { uri: item.photoUri } : EVENT_PHOTO[item.art]
+          }
+          style={s.photo}
+          resizeMode="cover"
+        />
+        <GradientFill
+          colors={PHOTO_SCRIM}
+          opacities={[0.15, 0.8]}
+          direction="down"
+        />
 
         <View style={s.topRow}>
           {item.occasion ? (
@@ -124,8 +137,16 @@ export function EnquiryCard({
                 accessible
                 accessibilityLabel={`${f.label}: ${f.value}`}
               >
-                <EventlyIcon name={f.icon} size={16} color={FACT_TINT[f.key].ink} />
-                <AppText variant="bodySmall" style={s.factValue} numberOfLines={1}>
+                <EventlyIcon
+                  name={f.icon}
+                  size={16}
+                  color={FACT_TINT[f.key].ink}
+                />
+                <AppText
+                  variant="bodySmall"
+                  style={s.factValue}
+                  numberOfLines={1}
+                >
                   {f.value}
                 </AppText>
               </View>

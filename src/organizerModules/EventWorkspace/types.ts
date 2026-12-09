@@ -50,6 +50,10 @@ export interface BookingDTO {
   ref: string;
   title: string;
   occasion: string;
+  /** The occasion's illustration, from the admin metadata (server ≥ occasion-look). */
+  occasionArt?: string;
+  /** The admin's photo for the occasion — '' or absent when there is none. */
+  occasionImageUrl?: string;
   location: string;
   eventDate?: string;
   daysToGo: number;
@@ -135,8 +139,10 @@ export interface HeaderModel {
   title: string;
   /** The occasion as written — '' if none. */
   occasion: string;
-  /** Which bundled photo the hero shows. */
+  /** Which bundled photo the hero shows when there is no admin photo. */
   art: OccasionArtKey;
+  /** The admin's photo for this occasion, absolute — '' to use `art`. */
+  photoUri: string;
   /** "Sun, 30 Nov 2026" — '' without a date. */
   longDate: string;
   /** Share of the total the customer has paid, 0–100. */

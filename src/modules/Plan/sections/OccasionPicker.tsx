@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EventlyIcon, AppText } from '../../../Components';
 import {
@@ -25,6 +25,8 @@ interface OccasionPickerProps {
 interface TileProps {
   label: string;
   icon: string;
+  /** The admin's photo — drawn in place of the icon when there is one. */
+  photoUri?: string;
   tint: { bg: string; fg: string };
   isSelected: boolean;
   onPress: () => void;
@@ -36,6 +38,7 @@ interface TileProps {
 function Tile({
   label,
   icon,
+  photoUri = '',
   tint,
   isSelected,
   onPress,
@@ -57,9 +60,18 @@ function Tile({
           ) : null}
         </View>
       ) : null}
-      <View style={[s.iconCircle, { backgroundColor: tint.bg }]}>
-        <EventlyIcon name={icon} size={22} color={tint.fg} />
-      </View>
+      {photoUri ? (
+        <Image
+          source={{ uri: photoUri }}
+          style={[s.photoCircle, isSelected && s.photoCircleOn]}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
+      ) : (
+        <View style={[s.iconCircle, { backgroundColor: tint.bg }]}>
+          <EventlyIcon name={icon} size={22} color={tint.fg} />
+        </View>
+      )}
       <AppText
         variant="label"
         style={[s.label, isSelected && s.labelSelected]}
@@ -119,6 +131,7 @@ export function OccasionPicker({
             key={occasion.id}
             label={occasion.label}
             icon={occasion.icon}
+            photoUri={occasion.photoUri}
             tint={tintFor(occasion.id)}
             isSelected={occasion.id === selectedId}
             onPress={() => onSelect(occasion.id)}
@@ -161,6 +174,7 @@ export function OccasionPicker({
                   key={occasion.id}
                   label={occasion.label}
                   icon={occasion.icon}
+                  photoUri={occasion.photoUri}
                   tint={tintFor(occasion.id)}
                   isSelected={occasion.id === selectedId}
                   onPress={() => choose(occasion.id)}

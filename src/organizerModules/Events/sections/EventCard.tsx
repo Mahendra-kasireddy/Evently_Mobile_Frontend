@@ -50,7 +50,9 @@ export function EventCard({
     >
       <View style={s.media}>
         <Image
-          source={EVENT_PHOTO[item.art]}
+          source={
+            item.photoUri ? { uri: item.photoUri } : EVENT_PHOTO[item.art]
+          }
           style={[s.photo, item.past && s.photoPast]}
           resizeMode="cover"
         />
@@ -96,11 +98,7 @@ export function EventCard({
             {meta.map((part, i) => (
               <View key={`${part}-${i}`} style={s.metaPart}>
                 {i > 0 ? <View style={s.dot} /> : null}
-                <AppText
-                  variant="bodySmall"
-                  style={s.meta}
-                  numberOfLines={1}
-                >
+                <AppText variant="bodySmall" style={s.meta} numberOfLines={1}>
                   {part}
                 </AppText>
               </View>

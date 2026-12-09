@@ -25,6 +25,8 @@ interface TileProps {
   title: string;
   subtitle: string;
   iconName: string;
+  /** The admin's photo — a picture across the tile's top instead of the icon. */
+  photoUri?: string;
   iconColor: string;
   isSelected: boolean;
   onPress: () => void;
@@ -35,6 +37,7 @@ function CategoryTile({
   title,
   subtitle,
   iconName,
+  photoUri = '',
   iconColor,
   isSelected,
   onPress,
@@ -51,12 +54,29 @@ function CategoryTile({
       accessibilityState={{ checked: isSelected }}
       accessibilityLabel={`${title}. ${subtitle}`}
     >
-      <View style={categoriesStepStyles.tileTop}>
-        <View
-          style={[categoriesStepStyles.icon, { backgroundColor: iconColor }]}
-        >
-          <EventlyIcon name={iconName} size={18} color={colors.onPrimary} />
-        </View>
+      {photoUri ? (
+        <Image
+          source={{ uri: photoUri }}
+          style={categoriesStepStyles.photo}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
+      ) : null}
+      <View
+        style={[
+          categoriesStepStyles.tileTop,
+          photoUri ? categoriesStepStyles.tileTopOnPhoto : null,
+        ]}
+      >
+        {photoUri ? (
+          <View />
+        ) : (
+          <View
+            style={[categoriesStepStyles.icon, { backgroundColor: iconColor }]}
+          >
+            <EventlyIcon name={iconName} size={18} color={colors.onPrimary} />
+          </View>
+        )}
         <View
           style={[
             categoriesStepStyles.radio,
@@ -182,6 +202,7 @@ export function CategoriesStep({
             title={category.title}
             subtitle={category.subtitle}
             iconName={category.iconName}
+            photoUri={category.photoUri}
             iconColor={CATEGORY_ICON_COLOR[category.icon] ?? colors.text}
             isSelected={selected.includes(category.id)}
             onPress={() => onToggle(category.id)}

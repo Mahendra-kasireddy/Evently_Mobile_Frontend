@@ -4,6 +4,8 @@ export interface PlanOccasionDTO {
   id: string;
   label: string;
   art: OccasionArtKey;
+  /** The admin's photo for this occasion — '' or absent when there is none. */
+  imageUrl?: string;
 }
 
 export type CategoryIcon =
@@ -21,6 +23,8 @@ export interface PlanCategoryDTO {
   title: string;
   subtitle: string;
   icon: CategoryIcon;
+  /** The admin's photo for this service — '' or absent when there is none. */
+  imageUrl?: string;
 }
 
 export type OrgTier = 'Bronze' | 'Silver' | 'Gold' | 'Platinum';

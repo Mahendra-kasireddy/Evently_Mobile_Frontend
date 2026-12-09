@@ -1,5 +1,5 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import { fontWeights, spacing, typography, sectionTitle } from '../../theme';
 import {
   DAY_LOOK,
   ORG_ACCENT,
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
     backgroundColor: '#fde4df',
   },
   noticeText: { color: '#a3301c', ...typography.caption },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
 });
 
 export const monthStyles = StyleSheet.create({

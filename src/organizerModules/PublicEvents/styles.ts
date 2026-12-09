@@ -1,5 +1,11 @@
 import { Platform, StyleSheet, type ViewStyle } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import {
+  fontWeights,
+  headingWeights,
+  spacing,
+  typography,
+  sectionTitle,
+} from '../../theme';
 import {
   DANGER,
   DANGER_SOFT,
@@ -54,7 +60,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     gap: spacing.s12,
   },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   countLine: { color: ORG_INK.inkSoft, ...typography.caption },
   createWrap: { paddingHorizontal: spacing.md, marginTop: spacing.sm, gap: 6 },
   createNote: {
@@ -184,7 +190,7 @@ export const cardStyles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: ORG_ACCENT.marigoldSoft,
   },
-  day: { color: WARN_INK, ...typography.h2, ...fontWeights.bold },
+  day: { color: WARN_INK, ...typography.h2, ...headingWeights.bold },
   month: { color: WARN_INK, ...typography.label, ...fontWeights.semibold },
   text: { flex: 1, minWidth: 0, gap: 2 },
   title: { color: ORG_INK.ink, ...typography.h3 },
@@ -690,7 +696,7 @@ export const checkInStyles = StyleSheet.create({
     color: ORG_INK.ink,
     textAlign: 'center',
     ...typography.h2,
-    ...fontWeights.bold,
+    ...headingWeights.bold,
     letterSpacing: 2,
   },
   inputError: { borderColor: ORG_ACCENT.sindoor },

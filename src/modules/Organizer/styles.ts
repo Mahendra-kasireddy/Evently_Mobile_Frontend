@@ -7,6 +7,7 @@ import {
   fontWeights,
   textColor,
   typography,
+  sectionTitle,
 } from '../../theme';
 import {
   ORG_ACCENT,
@@ -83,7 +84,7 @@ export const styles = StyleSheet.create({
     marginTop: spacing.lg,
     marginBottom: spacing.s12,
   },
-  sectionTitle: { ...typography.h2, color: ORG_NAVY },
+  sectionTitle: { ...sectionTitle, color: ORG_NAVY },
   sectionMeta: { color: textColor.textSecondary },
   note: {
     color: textColor.textSecondary,

@@ -314,8 +314,8 @@ export const verifyHeroStyles = StyleSheet.create({
     color: REG_NAVY,
     ...typography.h1,
     fontSize: 26,
-    lineHeight: 32,
+    lineHeight: 36,
   },
-  titleAccent: { ...typography.h1, fontSize: 26, lineHeight: 32 },
+  titleAccent: { ...typography.h1, fontSize: 26, lineHeight: 36 },
   subtitle: { color: REG_TEXT_MUTED, marginTop: spacing.sm },
 });

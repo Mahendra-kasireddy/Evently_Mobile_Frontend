@@ -1,3 +1,6 @@
+import { artFor } from '../../Components/OccasionArt';
+import { absoluteFileUrl } from '../../services/urls';
+import { serverArt } from '../Shared';
 import { relativeTime } from '../../modules/Notification/utils';
 import { formatInr } from '../Shared';
 import { ENQUIRIES_COPY as COPY, FILTER_ORDER } from './constants';
@@ -79,6 +82,8 @@ export function mapEnquiry(
     title,
     // Only as a chip when the name leads; otherwise the title already says it.
     occasion: r.customerName ? r.occasion : '',
+    art: serverArt(r.occasionArt) ?? artFor(r.occasion ?? ''),
+    photoUri: absoluteFileUrl(r.occasionImageUrl),
     where: r.where,
     when: r.when,
     guests: r.guests,

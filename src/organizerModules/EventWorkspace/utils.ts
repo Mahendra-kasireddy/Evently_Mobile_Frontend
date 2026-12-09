@@ -1,7 +1,13 @@
 import { absoluteFileUrl } from '../../services/urls';
 import { whenLabel } from '../Events/utils';
 import { artFor } from '../../Components/OccasionArt';
-import { cleanTitle, dateParts, formatInr, relativeDay } from '../Shared';
+import {
+  cleanTitle,
+  dateParts,
+  formatInr,
+  relativeDay,
+  serverArt,
+} from '../Shared';
 import {
   ACTIVE,
   AMOUNT_MAX_DIGITS,
@@ -156,7 +162,10 @@ export function mapHeader(b: BookingDTO, now = new Date()): HeaderModel {
   return {
     title: cleanTitle(b.title) || b.occasion || COPY.fallbackTitle,
     occasion: b.occasion ?? '',
-    art: artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
+    art:
+      serverArt(b.occasionArt) ??
+      artFor(`${b.occasion ?? ''} ${b.title ?? ''}`),
+    photoUri: absoluteFileUrl(b.occasionImageUrl),
     longDate: longDate(b.eventDate),
     paidPercent: paidPercent(b),
     customerName: b.customer?.name ?? '',

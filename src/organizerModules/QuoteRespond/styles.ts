@@ -1,5 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, inputTypography, spacing, typography } from '../../theme';
+import {
+  fontWeights,
+  inputTypography,
+  spacing,
+  typography,
+  sectionTitle,
+} from '../../theme';
 import {
   AMBER_INK,
   DANGER,
@@ -60,7 +66,7 @@ export const styles = StyleSheet.create({
   muted: { color: ORG_INK.inkSoft, ...typography.body, textAlign: 'center' },
   section: { gap: spacing.s12 },
   sectionHead: { gap: 2 },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   sectionHint: { color: ORG_INK.inkSoft, ...typography.caption },
   headerAction: {
     flexDirection: 'row',

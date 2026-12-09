@@ -1,5 +1,11 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import {
+  fontWeights,
+  headingWeights,
+  spacing,
+  typography,
+  TAG,
+} from '../../theme';
 import { CHIP_TONE, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 import type { ChipTone } from './types';
 
@@ -113,7 +119,13 @@ export const cardStyles = StyleSheet.create({
     padding: spacing.s12,
     backgroundColor: ORG_PAPER.well,
   },
-  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+  photo: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+  },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,18 +134,22 @@ export const cardStyles = StyleSheet.create({
   },
   occasion: {
     flexShrink: 1,
-    height: 28,
+    height: TAG.height,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 14,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
     backgroundColor: 'rgba(255,255,255,0.94)',
   },
-  occasionText: { color: ORG_INK.ink, ...typography.label, ...fontWeights.bold },
+  occasionText: {
+    color: ORG_INK.ink,
+    ...typography.label,
+    ...fontWeights.bold,
+  },
   chip: {
-    height: 28,
+    height: TAG.height,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 14,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
   },
   chipText: { ...typography.label, ...fontWeights.bold },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
@@ -149,7 +165,7 @@ export const cardStyles = StyleSheet.create({
   },
   initials: { color: '#ffffff', ...typography.bodySmall, ...fontWeights.bold },
   whoText: { flex: 1, minWidth: 0 },
-  title: { color: '#ffffff', ...typography.h3, ...fontWeights.bold },
+  title: { color: '#ffffff', ...typography.h3, ...headingWeights.bold },
   where: { color: 'rgba(255,255,255,0.85)', ...typography.caption },
   body: { padding: spacing.md, gap: spacing.s12 },
   /* The brief's facts inline — icon and text, no boxes. */
@@ -160,21 +176,29 @@ export const cardStyles = StyleSheet.create({
     rowGap: 6,
   },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  factValue: { color: ORG_INK.ink, ...typography.bodySmall, ...fontWeights.semibold },
+  factValue: {
+    color: ORG_INK.ink,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
-    height: 26,
+    height: TAG.height,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 13,
-    borderWidth: 1,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
+    borderWidth: TAG.border,
     borderColor: ORG_PAPER.hairline,
   },
-  tagText: { color: ORG_INK.inkSoft, ...typography.label, ...fontWeights.semibold },
+  tagText: {
+    color: ORG_INK.inkSoft,
+    ...typography.label,
+    ...fontWeights.semibold,
+  },
   foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
   quote: { flex: 1, minWidth: 0 },
   quoteLabel: { color: ORG_INK.inkSoft, ...typography.label },
-  quoteValue: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  quoteValue: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
   button: {
     flexDirection: 'row',
     alignItems: 'center',

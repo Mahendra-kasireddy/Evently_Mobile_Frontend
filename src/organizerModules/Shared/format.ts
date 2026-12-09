@@ -65,3 +65,26 @@ export function cleanTitle(title: string | null | undefined): string {
     .replace(/\s*[·•|\-–—]\s*\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?\s*$/, '')
     .trim();
 }
+
+const ARTS = [
+  'wedding',
+  'birthday',
+  'housewarming',
+  'naming',
+  'anniversary',
+  'corporate',
+] as const;
+export type OccasionArtName = (typeof ARTS)[number];
+
+/**
+ * The occasion art the server resolved from the admin metadata, if it sent a
+ * valid one — else null, and the caller guesses from the words as before.
+ */
+export function serverArt(
+  art: string | null | undefined,
+): OccasionArtName | null {
+  const a = (art ?? '').trim().toLowerCase();
+  return (ARTS as readonly string[]).includes(a)
+    ? (a as OccasionArtName)
+    : null;
+}

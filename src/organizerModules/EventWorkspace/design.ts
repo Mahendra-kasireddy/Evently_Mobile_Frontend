@@ -50,6 +50,11 @@ export const DETAIL_TINT = {
 
 /** The two customer tiles: soft wash, ink, and the blossom in their corner. */
 export const LINK_TINT = {
-  invitation: { soft: '#fbe4ea', ink: '#c2416b', petal: '#e0638d', stem: '#9b3b5c' },
+  invitation: {
+    soft: '#fbe4ea',
+    ink: '#c2416b',
+    petal: '#e0638d',
+    stem: '#9b3b5c',
+  },
   ideas: { soft: '#fdeccf', ink: '#c7741a', petal: '#f2a63b', stem: '#a35d10' },
 } as const;

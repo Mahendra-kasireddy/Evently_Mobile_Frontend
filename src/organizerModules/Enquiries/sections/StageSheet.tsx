@@ -52,10 +52,10 @@ export function StageSheet({
                     <Pressable
                       key={chip.key}
                       style={({ pressed }) => [
-        s.option,
-        on && s.optionOn,
-        pressed && s.pressed,
-      ]}
+                        s.option,
+                        on && s.optionOn,
+                        pressed && s.pressed,
+                      ]}
                       onPress={() => onFilter(chip.key)}
                       accessibilityRole="radio"
                       accessibilityState={{ checked: on }}

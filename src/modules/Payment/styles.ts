@@ -6,6 +6,7 @@ import {
   fontWeights,
   textColor,
   typography,
+  sectionTitle,
 } from '../../theme';
 import {
   PAY_ACCENT,
@@ -70,7 +71,7 @@ export const styles = StyleSheet.create({
 
   sectionTitle: {
     color: textColor.textPrimary,
-    ...typography.h2,
+    ...sectionTitle,
     marginTop: 22,
   },
 

@@ -6,6 +6,8 @@ import {
   fontWeights,
   textColor,
   typography,
+  sectionTitle,
+  sectionLink,
 } from '../../theme';
 import {
   BOOKING_ACCENT,
@@ -366,7 +368,7 @@ export const sectionHeadStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   countText: { ...typography.label },
-  seeAll: { ...typography.bodySmall, ...fontWeights.semibold },
+  seeAll: { ...sectionLink },
 });
 
 /* The event tickets: each a little ticket, with a perforation and a stub. */
@@ -553,7 +555,7 @@ export const ticketSectionStyles = StyleSheet.create({
 export const bookingStateStyles = StyleSheet.create({
   sectionTitle: {
     color: textColor.textPrimary,
-    ...typography.h2,
+    ...sectionTitle,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.s12,
   },

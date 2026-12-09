@@ -7,6 +7,7 @@ import {
   textColor,
   typography,
   inputTypography,
+  sectionTitle,
 } from '../../theme';
 import {
   PLAN_ACCENT,
@@ -241,7 +242,7 @@ export const stepperStyles = StyleSheet.create({
 
 export const occasionPickerStyles = StyleSheet.create({
   section: { marginBottom: spacing.lg },
-  sectionTitle: { ...typography.h2, color: textColor.textPrimary },
+  sectionTitle: { ...sectionTitle, color: textColor.textPrimary },
   sectionSubtitle: { color: textColor.textSecondary, marginTop: 2 },
   /* Three to a row, sized to the screen, so all six fit without scrolling. */
   grid: {
@@ -283,6 +284,16 @@ export const occasionPickerStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  /* The admin's photo in place of the icon: a little larger, ringed. */
+  photoCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 2,
+    borderColor: '#ffffff',
+    backgroundColor: '#f3f3f6',
+  },
+  photoCircleOn: { borderColor: PLAN_ACCENT },
   label: { color: textColor.textPrimary, ...typography.label },
   labelSelected: { ...fontWeights.bold },
   sheetOverlay: {
@@ -334,7 +345,7 @@ export const occasionPickerStyles = StyleSheet.create({
 // padding so controlRow supplies the one visible outline.
 export const eventDetailsStyles = StyleSheet.create({
   section: { marginBottom: spacing.lg, gap: spacing.sm },
-  sectionTitle: { ...typography.h2, color: textColor.textPrimary },
+  sectionTitle: { ...sectionTitle, color: textColor.textPrimary },
   field: { marginBottom: 0 },
   /* Two half-width fields side by side. Date and guest count are both short
      answers, and pairing them buys back a whole field's height. */
@@ -714,7 +725,7 @@ export const categoriesStepStyles = StyleSheet.create({
   bannerScript: {
     color: PLAN_ACCENT_WARM,
     fontSize: 15,
-    lineHeight: 17,
+    lineHeight: 22,
     textAlign: 'center',
     transform: [{ rotate: '-10deg' }],
     marginTop: spacing.md,
@@ -743,6 +754,21 @@ export const categoriesStepStyles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: spacing.sm,
   },
+  /* The admin's photo across the tile's top, the radio sitting on it. */
+  photo: {
+    width: '100%',
+    height: 84,
+    borderRadius: 10,
+    marginBottom: spacing.sm,
+    backgroundColor: '#f3f3f6',
+  },
+  tileTopOnPhoto: {
+    position: 'absolute',
+    top: spacing.s12 + 6,
+    left: spacing.s12 + 6,
+    right: spacing.s12 + 6,
+    marginBottom: 0,
+  },
   icon: {
     width: 32,
     height: 32,
@@ -756,6 +782,8 @@ export const categoriesStepStyles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1.5,
     borderColor: PLAN_BORDER,
+    /* White so it still reads when it sits on a service's photo. */
+    backgroundColor: '#ffffff',
     alignItems: 'center',
     justifyContent: 'center',
   },

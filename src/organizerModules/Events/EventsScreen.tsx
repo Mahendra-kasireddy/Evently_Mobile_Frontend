@@ -67,8 +67,7 @@ export function EventsScreen({
   const e = useEventsContainer(embedded ? query ?? '' : undefined);
   const [ownSheet, setSheetOpen] = useState(false);
   const sheetOpen = embedded ? externalSheet : ownSheet;
-  const closeSheet = () =>
-    embedded ? onSheetClose?.() : setSheetOpen(false);
+  const closeSheet = () => (embedded ? onSheetClose?.() : setSheetOpen(false));
   useEffect(() => {
     onFilterCount?.(e.refineActive);
   }, [e.refineActive, onFilterCount]);
@@ -87,26 +86,26 @@ export function EventsScreen({
     const inner = (
       <>
         {embedded ? null : (
-        <SearchHeader
-        query={e.query}
-        onQuery={e.setQuery}
-        onBack={goBack}
-        onFilter={() => {
-          Keyboard.dismiss();
-          setSheetOpen(true);
-        }}
-        activeFilters={e.refineActive}
-      />
+          <SearchHeader
+            query={e.query}
+            onQuery={e.setQuery}
+            onBack={goBack}
+            onFilter={() => {
+              Keyboard.dismiss();
+              setSheetOpen(true);
+            }}
+            activeFilters={e.refineActive}
+          />
         )}
-      {body}
-      <FilterSheet
-        visible={sheetOpen}
-        filter={e.filter}
-        refine={e.refine}
-        onRefine={e.setRefine}
-        counts={e.counts}
-        onClose={closeSheet}
-      />
+        {body}
+        <FilterSheet
+          visible={sheetOpen}
+          filter={e.filter}
+          refine={e.refine}
+          onRefine={e.setRefine}
+          counts={e.counts}
+          onClose={closeSheet}
+        />
       </>
     );
     return embedded ? (
@@ -182,7 +181,11 @@ export function EventsScreen({
         }
       >
         {e.groups.length === 0 ? (
-          <EmptyState kind={emptyKind} query={e.query} onAction={onEmptyAction} />
+          <EmptyState
+            kind={emptyKind}
+            query={e.query}
+            onAction={onEmptyAction}
+          />
         ) : (
           e.groups.map(group => (
             <View key={group.key} style={s.section}>

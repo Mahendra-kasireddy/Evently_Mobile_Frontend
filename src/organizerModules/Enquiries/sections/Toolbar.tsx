@@ -28,32 +28,32 @@ export function Toolbar({
   return (
     <View style={s.wrap}>
       {hideSearch ? null : (
-      <View style={s.search}>
-        <EventlyIcon name="magnify" size={20} color={ORG_INK.inkFaint} />
-        <TextInput
-          style={s.input}
-          value={query}
-          onChangeText={onQuery}
-          placeholder={COPY.searchPlaceholder}
-          placeholderTextColor={ORG_INK.inkFaint}
-          returnKeyType="search"
-          autoCorrect={false}
-          accessibilityLabel={COPY.searchPlaceholder}
-        />
-        {query ? (
-          <Pressable
-            onPress={() => onQuery('')}
-            hitSlop={8}
-            accessibilityLabel={COPY.clearSearch}
-          >
-            <EventlyIcon
-              name="close-circle"
-              size={18}
-              color={ORG_INK.inkFaint}
-            />
-          </Pressable>
-        ) : null}
-      </View>
+        <View style={s.search}>
+          <EventlyIcon name="magnify" size={20} color={ORG_INK.inkFaint} />
+          <TextInput
+            style={s.input}
+            value={query}
+            onChangeText={onQuery}
+            placeholder={COPY.searchPlaceholder}
+            placeholderTextColor={ORG_INK.inkFaint}
+            returnKeyType="search"
+            autoCorrect={false}
+            accessibilityLabel={COPY.searchPlaceholder}
+          />
+          {query ? (
+            <Pressable
+              onPress={() => onQuery('')}
+              hitSlop={8}
+              accessibilityLabel={COPY.clearSearch}
+            >
+              <EventlyIcon
+                name="close-circle"
+                size={18}
+                color={ORG_INK.inkFaint}
+              />
+            </Pressable>
+          ) : null}
+        </View>
       )}
 
       <FilterPills

@@ -234,7 +234,6 @@ export function EventScreen() {
           />
         ) : null}
 
-
         <LinksRow
           ideasLabel={e.ideasLabel}
           onInvitation={() =>

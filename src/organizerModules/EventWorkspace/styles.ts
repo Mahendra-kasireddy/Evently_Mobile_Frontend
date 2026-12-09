@@ -1,5 +1,12 @@
 import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography } from '../../theme';
+import {
+  fontWeights,
+  headingWeights,
+  spacing,
+  typography,
+  sectionTitle,
+  TAG,
+} from '../../theme';
 import {
   COLUMN_DOT,
   DANGER,
@@ -60,7 +67,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.sm,
   },
-  sectionTitle: { color: ORG_INK.ink, ...typography.h3 },
+  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   sectionMeta: {
     color: ORG_INK.inkSoft,
     ...typography.caption,
@@ -128,9 +135,9 @@ export const heroStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: 30,
-    paddingHorizontal: 12,
-    borderRadius: 15,
+    height: TAG.height,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
   },
   statusDot: { width: 7, height: 7, borderRadius: 4 },
   statusText: { ...typography.label, ...fontWeights.bold },
@@ -145,9 +152,9 @@ export const heroStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    height: 26,
-    paddingHorizontal: 10,
-    borderRadius: 13,
+    height: TAG.height,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
     backgroundColor: ORG_ACCENT.saffron,
   },
   whenText: { color: WHITE, ...typography.label, ...fontWeights.bold },
@@ -215,7 +222,7 @@ export const heroStyles = StyleSheet.create({
   moneyCell: { flex: 1, minWidth: 0, gap: 2, alignItems: 'center' },
   moneyCellSplit: { borderLeftWidth: 1, borderLeftColor: ORG_PAPER.hairline },
   moneyLabel: { color: ORG_INK.inkSoft, ...typography.label },
-  moneyValue: { color: ORG_INK.ink, ...typography.h3, ...fontWeights.bold },
+  moneyValue: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
   moneySettled: { color: ORG_ACCENT.jade },
 });
 
@@ -300,10 +307,10 @@ export const buttonStyles = StyleSheet.create({
 export const boardStyles = StyleSheet.create({
   headLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   headCount: {
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 6,
-    borderRadius: 11,
+    minWidth: TAG.height,
+    height: TAG.height,
+    paddingHorizontal: TAG.padX,
+    borderRadius: TAG.radius,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: ORG_ACCENT.marigoldSoft,
@@ -493,10 +500,10 @@ export const linkStyles = StyleSheet.create({
     backgroundColor: WHITE,
   },
   count: {
-    paddingHorizontal: 8,
-    height: 22,
+    paddingHorizontal: TAG.padX,
+    height: TAG.height,
     justifyContent: 'center',
-    borderRadius: 11,
+    borderRadius: TAG.radius,
     backgroundColor: WHITE,
   },
   countText: { ...typography.label, ...fontWeights.bold },

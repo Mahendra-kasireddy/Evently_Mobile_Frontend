@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
     color: SPLASH_INK,
     fontWeight: '800',
     fontSize: 50,
-    lineHeight: 60,
+    lineHeight: 66,
     letterSpacing: -0.5,
   },
   sparks: { position: 'absolute', top: 0, right: -26, width: 30, height: 34 },

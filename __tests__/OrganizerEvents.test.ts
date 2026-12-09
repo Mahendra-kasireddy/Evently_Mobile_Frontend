@@ -12,9 +12,12 @@ import type { OrganizerBookingDTO } from '../src/organizerModules/Events/types';
 
 const NOW = new Date(2026, 9, 29, 12, 0);
 const inDays = (d: number) => new Date(2026, 9, 29 + d, 0, 0).toISOString();
-const inHours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
+const inHours = (h: number) =>
+  new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
-const booking = (over: Partial<OrganizerBookingDTO> = {}): OrganizerBookingDTO => ({
+const booking = (
+  over: Partial<OrganizerBookingDTO> = {},
+): OrganizerBookingDTO => ({
   id: 'b1',
   title: 'Priya & Arjun Wedding',
   occasion: 'Wedding',
@@ -45,10 +48,22 @@ describe('labels', () => {
   });
 
   it('counts down the time to respond, urgent in the last 12 hours', () => {
-    expect(respondByLabel(inHours(30), NOW.getTime())).toEqual({ text: 'Respond within 30h', urgent: false });
-    expect(respondByLabel(inHours(5), NOW.getTime())).toEqual({ text: 'Respond within 5h', urgent: true });
-    expect(respondByLabel(inHours(72), NOW.getTime())).toEqual({ text: 'Respond within 3 days', urgent: false });
-    expect(respondByLabel(inHours(-1), NOW.getTime())).toEqual({ text: 'Response overdue', urgent: true });
+    expect(respondByLabel(inHours(30), NOW.getTime())).toEqual({
+      text: 'Respond within 30h',
+      urgent: false,
+    });
+    expect(respondByLabel(inHours(5), NOW.getTime())).toEqual({
+      text: 'Respond within 5h',
+      urgent: true,
+    });
+    expect(respondByLabel(inHours(72), NOW.getTime())).toEqual({
+      text: 'Respond within 3 days',
+      urgent: false,
+    });
+    expect(respondByLabel(inHours(-1), NOW.getTime())).toEqual({
+      text: 'Response overdue',
+      urgent: true,
+    });
     expect(respondByLabel(null, NOW.getTime())).toBeNull();
   });
 });
@@ -71,8 +86,18 @@ describe('card', () => {
 
   it('flags a booking waiting for the organizer, with its deadline', () => {
     expect(
-      mapEvent(booking({ status: 'awaiting_organizer', organizerRespondBy: inHours(5) }), NOW),
-    ).toMatchObject({ awaiting: true, respondBy: 'Respond within 5h', respondUrgent: true });
+      mapEvent(
+        booking({
+          status: 'awaiting_organizer',
+          organizerRespondBy: inHours(5),
+        }),
+        NOW,
+      ),
+    ).toMatchObject({
+      awaiting: true,
+      respondBy: 'Respond within 5h',
+      respondUrgent: true,
+    });
   });
 });
 
@@ -82,7 +107,11 @@ describe('grouping', () => {
       booking({ id: 'later', eventDate: inDays(30) }),
       booking({ id: 'soon', eventDate: inDays(2) }),
       booking({ id: 'undated', eventDate: undefined }),
-      booking({ id: 'ask', status: 'awaiting_organizer', organizerRespondBy: inHours(10) }),
+      booking({
+        id: 'ask',
+        status: 'awaiting_organizer',
+        organizerRespondBy: inHours(10),
+      }),
       booking({ id: 'done-old', status: 'completed', eventDate: inDays(-40) }),
       booking({ id: 'done-new', status: 'completed', eventDate: inDays(-2) }),
       booking({ id: 'cancelled', status: 'cancelled', eventDate: inDays(5) }),
@@ -95,18 +124,30 @@ describe('grouping', () => {
   });
 
   it('orders upcoming soonest first, undated last', () => {
-    expect(sections.upcoming.map(i => i.id)).toEqual(['soon', 'later', 'undated']);
+    expect(sections.upcoming.map(i => i.id)).toEqual([
+      'soon',
+      'later',
+      'undated',
+    ]);
   });
 
   it('keeps finished and cancelled events in Past, most recent first', () => {
-    expect(sections.past.map(i => i.id)).toEqual(['cancelled', 'done-new', 'done-old']);
+    expect(sections.past.map(i => i.id)).toEqual([
+      'cancelled',
+      'done-new',
+      'done-old',
+    ]);
   });
 });
 
 describe('search and chips', () => {
   const sections = groupEvents(
     [
-      booking({ id: 'wed', title: 'Priya & Arjun Wedding', location: 'Hyderabad' }),
+      booking({
+        id: 'wed',
+        title: 'Priya & Arjun Wedding',
+        location: 'Hyderabad',
+      }),
       booking({
         id: 'bday',
         title: 'Aarav turns 5',
@@ -114,7 +155,11 @@ describe('search and chips', () => {
         location: 'Vizag',
         customer: { id: 'c2', name: 'Kiran Rao' },
       }),
-      booking({ id: 'ask', status: 'awaiting_organizer', organizerRespondBy: inHours(10) }),
+      booking({
+        id: 'ask',
+        status: 'awaiting_organizer',
+        organizerRespondBy: inHours(10),
+      }),
       booking({ id: 'old', status: 'completed', eventDate: inDays(-5) }),
     ],
     NOW,
@@ -136,8 +181,18 @@ describe('search and chips', () => {
   });
 
   it('counts each chip after the search', () => {
-    expect(filterCounts(sections, '')).toEqual({ all: 4, awaiting: 1, upcoming: 2, past: 1 });
-    expect(filterCounts(sections, 'vizag')).toEqual({ all: 1, awaiting: 0, upcoming: 1, past: 0 });
+    expect(filterCounts(sections, '')).toEqual({
+      all: 4,
+      awaiting: 1,
+      upcoming: 2,
+      past: 1,
+    });
+    expect(filterCounts(sections, 'vizag')).toEqual({
+      all: 1,
+      awaiting: 0,
+      upcoming: 1,
+      past: 0,
+    });
   });
 
   it('shows every group under All, needs-you first; upcoming has no heading', () => {
@@ -150,7 +205,9 @@ describe('search and chips', () => {
     const past = visibleGroups(sections, 'past', '');
     expect(past).toHaveLength(1);
     expect(past[0]).toMatchObject({ key: 'past', title: '' });
-    expect(visibleGroups(sections, 'all', 'vizag').map(g => g.key)).toEqual(['upcoming']);
+    expect(visibleGroups(sections, 'all', 'vizag').map(g => g.key)).toEqual([
+      'upcoming',
+    ]);
     expect(visibleGroups(sections, 'awaiting', 'nothing-matches')).toEqual([]);
   });
 });
@@ -160,20 +217,30 @@ describe('filter sheet', () => {
     [
       booking({ id: 'wed-big', amount: 900000 }),
       booking({ id: 'wed-small', amount: 200000, eventDate: inDays(3) }),
-      booking({ id: 'bday', occasion: 'Birthday', title: 'Aarav turns 5', amount: 50000 }),
+      booking({
+        id: 'bday',
+        occasion: 'Birthday',
+        title: 'Aarav turns 5',
+        amount: 50000,
+      }),
     ],
     NOW,
   );
 
   it('keeps only the chosen occasion, in the chips too', () => {
     const refine = { occasion: 'birthday' as const, sort: 'date' as const };
-    expect(visibleGroups(sections, 'all', '', refine)[0].items.map(i => i.id)).toEqual(['bday']);
+    expect(
+      visibleGroups(sections, 'all', '', refine)[0].items.map(i => i.id),
+    ).toEqual(['bday']);
     expect(filterCounts(sections, '', refine).all).toBe(1);
   });
 
   it('sorts by amount when asked, by date otherwise', () => {
     const ids = (sort: 'date' | 'amountHigh' | 'amountLow') =>
-      visibleGroups(sections, 'upcoming', '', { occasion: 'any', sort })[0].items.map(i => i.id);
+      visibleGroups(sections, 'upcoming', '', {
+        occasion: 'any',
+        sort,
+      })[0].items.map(i => i.id);
     expect(ids('date')).toEqual(['wed-small', 'wed-big', 'bday']);
     expect(ids('amountHigh')).toEqual(['wed-big', 'wed-small', 'bday']);
     expect(ids('amountLow')).toEqual(['bday', 'wed-small', 'wed-big']);
@@ -182,5 +249,43 @@ describe('filter sheet', () => {
   it('counts the choices that differ from the default, for the badge', () => {
     expect(refineCount({ occasion: 'any', sort: 'date' })).toBe(0);
     expect(refineCount({ occasion: 'wedding', sort: 'amountLow' })).toBe(2);
+  });
+});
+
+describe('admin occasion look', () => {
+  it('uses the art and photo the server resolved from the metadata', () => {
+    const item = mapEvent(
+      booking({
+        occasion: 'Sangeet Night',
+        title: 'Sangeet Night',
+        occasionArt: 'anniversary',
+        occasionImageUrl: 'https://cdn.example.com/sangeet.jpg',
+      }),
+      NOW,
+    );
+    expect(item.art).toBe('anniversary');
+    expect(item.photoUri).toBe('https://cdn.example.com/sangeet.jpg');
+  });
+
+  it('falls back to the text guess and no photo on an older server', () => {
+    const item = mapEvent(
+      booking({ occasion: 'Birthday', title: 'Aarav turns 5' }),
+      NOW,
+    );
+    expect(item.art).toBe('birthday');
+    expect(item.photoUri).toBe('');
+  });
+
+  it('ignores an art the app cannot draw', () => {
+    expect(
+      mapEvent(
+        booking({
+          occasionArt: 'confetti',
+          occasion: 'Naming ceremony',
+          title: 'Baby Anvi',
+        }),
+        NOW,
+      ).art,
+    ).toBe('naming');
   });
 });
