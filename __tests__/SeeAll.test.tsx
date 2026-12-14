@@ -235,7 +235,7 @@ describe('the offers section', () => {
 });
 
 describe('opening one', () => {
-  it('routes by which record it is', () => {
+  it('opens a sheet, and the sheet\'s main button routes by which record it is', () => {
     mockFeed.mockReturnValue(
       loaded(
         feed({
@@ -246,13 +246,24 @@ describe('opening one', () => {
       ),
     );
 
-    const row = render().root.findAll(
+    const tree = render();
+    const row = tree.root.findAll(
       node =>
-        node.props?.testID === 'event-row-booking-bk1' &&
+        node.props?.testID === 'deck-card-booking-bk1' &&
         node.props?.accessibilityRole === 'button',
       { deep: true },
     )[0];
     ReactTestRenderer.act(() => row.props.onPress());
+    // Tapping the card only opens its sheet.
+    expect(mockNavigate).not.toHaveBeenCalled();
+
+    const go = tree.root.findAll(
+      node =>
+        node.props?.testID === 'deck-sheet-primary' &&
+        typeof node.props?.onPress === 'function',
+      { deep: true },
+    )[0];
+    ReactTestRenderer.act(() => go.props.onPress());
 
     expect(mockNavigate).toHaveBeenCalledWith('Workspace', {
       bookingId: 'bk1',

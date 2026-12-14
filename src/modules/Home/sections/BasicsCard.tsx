@@ -148,6 +148,11 @@ function QuickDates({
      calendar, or the seeded default — so taking the shortcut back restores
      it rather than leaving When empty. */
   const beforeQuick = useRef<string | null>(null);
+  /* Where the row is scrolled to and how wide it shows, so a chosen chip that
+     sits half off either edge can be scrolled fully into view. */
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollX = useRef(0);
+  const viewWidth = useRef(0);
 
   const chips = QUICK_DATES.map(quick => ({
     ...quick,
@@ -208,14 +213,36 @@ function QuickDates({
     ]).start();
   }, [box, reduced, shown, sx, sy, x]);
 
+  useEffect(() => {
+    const width = viewWidth.current;
+    if (!box || width === 0) return;
+    const margin = 16;
+    const left = box.x - margin;
+    const right = box.x + box.w + margin;
+    let target: number | null = null;
+    if (left < scrollX.current) target = Math.max(0, left);
+    else if (right > scrollX.current + width) target = right - width;
+    if (target !== null) {
+      scrollRef.current?.scrollTo({ x: target, animated: !reduced });
+    }
+  }, [box, reduced]);
+
   return (
     <View style={s.quickRow}>
       <AppText variant="label" style={s.quickLabel} numberOfLines={1}>
         {QUICK_DATES_LABEL}
       </AppText>
       <ScrollView
+        ref={scrollRef}
         horizontal
         showsHorizontalScrollIndicator={false}
+        onLayout={e => {
+          viewWidth.current = e.nativeEvent.layout.width;
+        }}
+        onScroll={e => {
+          scrollX.current = e.nativeEvent.contentOffset.x;
+        }}
+        scrollEventThrottle={32}
         style={s.quickScroll}
         contentContainerStyle={s.quickChips}
       >

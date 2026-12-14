@@ -121,9 +121,7 @@ export function ChatScreen() {
           <TouchableOpacity
             style={s.emptyCta}
             activeOpacity={0.85}
-            onPress={() =>
-              navigation.navigate('Search', { kind: 'organizers' })
-            }
+            onPress={() => navigation.navigate('Search')}
             accessibilityRole="button"
             accessibilityLabel={COPY.emptyCta}
           >

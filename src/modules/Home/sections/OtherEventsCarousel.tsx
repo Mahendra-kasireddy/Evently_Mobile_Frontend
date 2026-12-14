@@ -7,26 +7,32 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   EventlyIcon,
   AppText,
   GradientFill,
-  OccasionArt,
+  artFor,
+  type OccasionArtKey,
 } from '../../../Components';
-import { CATEGORY_GRADIENT, HERO_ACCENT_COLOR } from '../constants';
 import {
   OTHER_EVENT_CARD_BG,
   OTHER_EVENT_GUTTER,
   otherEventCardStyles as s,
 } from '../styles';
-import { eventArtFor } from '../utils';
 import type { CurrentEventViewModel, OccasionTile } from '../types';
 
-const FLORAL_PHOTO = require('../../../assets/images/flowers_workspace.png');
-
-/** Occasions the bundled floral photo suits when no photo was uploaded. */
-const FLORAL_OCCASIONS = new Set(['wedding', 'anniversary', 'engagement']);
+/**
+ * The photo on the right of each card when the admin has not uploaded one
+ * for the occasion — the same bundled pictures the workspace uses.
+ */
+const OCCASION_PHOTO: Record<OccasionArtKey, number> = {
+  wedding: require('../../../assets/images/login_hero.jpg'),
+  birthday: require('../../../assets/images/login_hero_birthday.jpg'),
+  naming: require('../../../assets/images/login_hero_naming.jpg'),
+  anniversary: require('../../../assets/images/MrandMrs.jpg'),
+  corporate: require('../../../assets/images/Corporate.jpeg'),
+  housewarming: require('../../../assets/images/flowers_workspace.png'),
+};
 
 interface OtherEventsCarouselProps {
   events: CurrentEventViewModel[];
@@ -50,18 +56,16 @@ function guestsLabel(guests: string): string {
   return /guest/i.test(g) ? g : `${g} guests`;
 }
 
-const CTA_GRADIENT: [string, string] = ['#f47b4d', '#e2477a'];
-
-/** Each stage's dot and ink — waiting is amber, a decision is coral, booked is green. */
-const STAGE_LOOK: Record<string, { dot: string; ink: string }> = {
-  draft: { dot: '#9a93a8', ink: '#5d5873' },
-  submitted: { dot: '#f0a020', ink: '#a86400' },
-  quotes_received: { dot: '#e8633a', ink: '#c94a24' },
-  quote_accepted: { dot: '#7c5bd6', ink: '#5a35e0' },
-  booking_created: { dot: '#7c5bd6', ink: '#5a35e0' },
-  booking_confirmed: { dot: '#13a06f', ink: '#0e8a68' },
-  in_progress: { dot: '#13a06f', ink: '#0e8a68' },
-  completed: { dot: '#2f6fe0', ink: '#2554b8' },
+/** Each stage's dot — waiting is amber, a decision is coral, booked is green. */
+const STAGE_DOT: Record<string, string> = {
+  draft: '#b9b3c6',
+  submitted: '#f5b544',
+  quotes_received: '#ff8a5c',
+  quote_accepted: '#b49bff',
+  booking_created: '#b49bff',
+  booking_confirmed: '#3fd3a0',
+  in_progress: '#3fd3a0',
+  completed: '#7fb0ff',
 };
 
 /** "Today", "Tomorrow", "In 12 days" — or '' when there is no date or it has passed. */
@@ -76,18 +80,12 @@ function Separator() {
   return <View style={s.separator} />;
 }
 
-function Meta({ icon, label }: { icon: string; label: string }) {
-  if (!label) return null;
-  return (
-    <View style={s.metaItem}>
-      <EventlyIcon name={icon} size={14} color={HERO_ACCENT_COLOR} />
-      <AppText variant="caption" style={s.metaText} numberOfLines={1}>
-        {label}
-      </AppText>
-    </View>
-  );
-}
-
+/**
+ * One other event, as a dark banner: the occasion's photo on the right
+ * dissolving into navy on the left, where the stage, a bold two-line title
+ * and one line of facts sit in white — and a round white arrow in the corner.
+ * The whole card opens the event; the pencil (a brief only) opens the brief.
+ */
 function EventCard({
   event,
   width,
@@ -101,18 +99,16 @@ function EventCard({
   onPress: () => void;
   onEdit?: () => void;
 }) {
-  const art = eventArtFor(event.occasion);
-  const look = STAGE_LOOK[event.stage] ?? STAGE_LOOK.submitted;
+  const art = artFor(event.occasion);
+  const dot = STAGE_DOT[event.stage] ?? STAGE_DOT.submitted;
   const countdown = countdownLabel(event.daysToGo);
   const progressPct = Math.max(
     4,
     Math.min(100, Math.round(event.progress || 0)),
   );
-  const [start, end] = CATEGORY_GRADIENT[art];
-  const useFloral = !photoUrl && FLORAL_OCCASIONS.has(art);
-  /* SVG ids resolve per document, so each card needs its own. */
-  const fadeId = `otherEventFade-${event.source}-${event.refId}`;
-  const artId = `otherEventArt-${event.source}-${event.refId}`;
+  const facts = [shortDate(event.when), event.where, guestsLabel(event.guests)]
+    .filter(Boolean)
+    .join('  ·  ');
 
   return (
     <TouchableOpacity
@@ -125,118 +121,58 @@ function EventCard({
         .join('. ')}
       testID={`other-event-${event.source}-${event.refId}`}
     >
-      {/* The picture fills the right side and dissolves into the card on the
-          left, so the text always sits on a flat, readable ground. */}
       <View style={s.photo} pointerEvents="none">
-        {photoUrl ? (
-          <Image
-            source={{ uri: photoUrl }}
-            style={s.photoImage}
-            resizeMode="cover"
-          />
-        ) : useFloral ? (
-          <Image
-            source={FLORAL_PHOTO}
-            style={s.photoImageFloral}
-            resizeMode="cover"
-          />
-        ) : (
-          <View style={s.photoImage}>
-            <Svg
-              width="100%"
-              height="100%"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-            >
-              <Defs>
-                <LinearGradient id={artId} x1="20%" y1="0%" x2="80%" y2="100%">
-                  <Stop offset="0" stopColor={start} />
-                  <Stop offset="1" stopColor={end} />
-                </LinearGradient>
-              </Defs>
-              <Rect
-                x={0}
-                y={0}
-                width={100}
-                height={100}
-                fill={`url(#${artId})`}
-              />
-            </Svg>
-            <View style={s.artLayer}>
-              <OccasionArt art={art} />
-            </View>
-          </View>
-        )}
-        <Svg style={s.photoFade} width="100%" height="100%">
-          <Defs>
-            <LinearGradient id={fadeId} x1="0" y1="0" x2="1" y2="0">
-              <Stop
-                offset="0"
-                stopColor={OTHER_EVENT_CARD_BG}
-                stopOpacity={1}
-              />
-              <Stop
-                offset="0.55"
-                stopColor={OTHER_EVENT_CARD_BG}
-                stopOpacity={0}
-              />
-            </LinearGradient>
-          </Defs>
-          <Rect
-            x={0}
-            y={0}
-            width="100%"
-            height="100%"
-            fill={`url(#${fadeId})`}
-          />
-        </Svg>
+        <Image
+          source={photoUrl ? { uri: photoUrl } : OCCASION_PHOTO[art]}
+          style={s.photoImage}
+          resizeMode="cover"
+        />
       </View>
+      {/* Navy over the left, clearing to the photo on the right; and a
+          little at the foot so the arrow and facts always read. */}
+      <GradientFill
+        colors={[OTHER_EVENT_CARD_BG, OTHER_EVENT_CARD_BG]}
+        opacities={[1, 0]}
+        direction="across"
+        style={s.fadeAcross}
+      />
+      <GradientFill
+        colors={[OTHER_EVENT_CARD_BG, OTHER_EVENT_CARD_BG]}
+        opacities={[0, 0.55]}
+        direction="down"
+      />
 
       <View style={s.content}>
-        {/* Where it stands, in its own colour, and how soon — the two
-            things that say whether this card needs the customer today. */}
         <View style={s.pillRow}>
           <View style={s.pill}>
-            <View style={[s.pillDot, { backgroundColor: look.dot }]} />
-            <AppText
-              variant="label"
-              style={[s.pillText, { color: look.ink }]}
-              numberOfLines={1}
-            >
+            <View style={[s.pillDot, { backgroundColor: dot }]} />
+            <AppText variant="label" style={s.pillText} numberOfLines={1}>
               {event.stageLabel || 'Upcoming'}
             </AppText>
           </View>
           {countdown ? (
-            <View style={s.countdown}>
-              <AppText variant="label" style={s.countdownText}>
-                {countdown}
-              </AppText>
-            </View>
+            <AppText variant="label" style={s.countdownText}>
+              {countdown}
+            </AppText>
           ) : null}
         </View>
 
-        <AppText variant="h3" style={s.title} numberOfLines={2}>
-          {event.title}
-        </AppText>
-
-        <View style={s.metaRow}>
-          <Meta icon="calendar-month-outline" label={shortDate(event.when)} />
-          <Meta icon="map-marker-outline" label={event.where} />
-          <Meta
-            icon="account-group-outline"
-            label={guestsLabel(event.guests)}
-          />
-        </View>
-
-        {/* Drawn as a button, pressed as part of the card: it opens what the
-            card opens. */}
-        <View style={s.cta}>
-          <GradientFill colors={CTA_GRADIENT} direction="across" />
-          <AppText variant="buttonSmall" style={s.ctaText}>
-            {event.ctaLabel || 'View plan'}
+        <View style={s.textBlock}>
+          <AppText variant="h2" style={s.title} numberOfLines={2}>
+            {event.title}
           </AppText>
-          <EventlyIcon name="arrow-right" size={14} color="#ffffff" />
+          {facts ? (
+            <AppText variant="bodySmall" style={s.facts} numberOfLines={2}>
+              {facts}
+            </AppText>
+          ) : null}
         </View>
+      </View>
+
+      {/* Drawn as a button, pressed as part of the card: it opens what the
+          card opens. */}
+      <View style={s.arrow} accessibilityElementsHidden>
+        <EventlyIcon name="arrow-right" size={20} color={OTHER_EVENT_CARD_BG} />
       </View>
 
       {/* How far along the event is, as a hairline along the foot. */}
@@ -244,12 +180,11 @@ function EventCard({
         <View
           style={[
             s.progressFill,
-            { width: `${progressPct}%`, backgroundColor: look.dot },
+            { width: `${progressPct}%`, backgroundColor: dot },
           ]}
         />
       </View>
 
-      {/* Its own target: the card opens the event, the pencil the brief. */}
       {onEdit ? (
         <TouchableOpacity
           style={s.edit}
@@ -260,11 +195,7 @@ function EventCard({
           accessibilityLabel={`Edit the brief for ${event.title}`}
           testID={`edit-brief-${event.refId}`}
         >
-          <EventlyIcon
-            name="pencil-outline"
-            size={15}
-            color={HERO_ACCENT_COLOR}
-          />
+          <EventlyIcon name="pencil-outline" size={15} color="#ffffff" />
         </TouchableOpacity>
       ) : null}
     </TouchableOpacity>

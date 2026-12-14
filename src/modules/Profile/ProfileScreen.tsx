@@ -16,6 +16,7 @@ import { ProfileIdentity } from './sections/ProfileIdentity';
 import { styles } from './styles';
 import type { ProfileAction } from './types';
 import { useScrollTopOnBlur } from '../../hooks/useScrollTopOnBlur';
+import { useWishlist } from '../Wishlist/store';
 
 type ProfileNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -46,6 +47,7 @@ export function ProfileScreen() {
     refetch,
   } = useProfileContainer();
 
+  const wishlist = useWishlist();
   const openSettings = () => navigation.navigate('Settings');
   // The card's Edit opens the profile editor; the Settings row opens Settings.
   const openEditProfile = () => navigation.navigate('EditProfile');
@@ -55,7 +57,7 @@ export function ProfileScreen() {
       case 'bookings':
         return navigation.navigate('Main', { screen: 'BookingsTab' });
       case 'savedPackages':
-        return navigation.navigate('SavedPackages');
+        return navigation.navigate('Wishlist');
       case 'invitations':
         return navigation.navigate('Invitations');
       /* No booking in hand here, so the screen asks which event first. */
@@ -92,8 +94,11 @@ export function ProfileScreen() {
   };
 
   const badgeFor = (action: ProfileAction): string => {
-    if (action === 'savedPackages' && badges.savedPackages > 0) {
-      return COPY.savedBadge(badges.savedPackages);
+    if (action === 'savedPackages') {
+      // The live count from the shared wishlist, so a heart tapped anywhere
+      // shows here at once; the fetched figure until that has loaded.
+      const n = wishlist.count || badges.savedPackages;
+      return n > 0 ? COPY.savedBadge(n) : '';
     }
     if (action === 'invitations' && badges.invitationsToApprove > 0) {
       return COPY.approveBadge(badges.invitationsToApprove);

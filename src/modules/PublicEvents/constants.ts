@@ -334,6 +334,11 @@ export function weekdayTime(
 export const FEATURED_COPY = {
   eyebrow: 'FEATURED EVENT',
   explore: 'Explore',
+  sectionTitle: 'Popular events',
+  viewAll: 'View all',
+  soldOut: 'Sold out',
+  free: 'Free entry',
+  salesSoon: 'Tickets soon',
 };
 
 /**

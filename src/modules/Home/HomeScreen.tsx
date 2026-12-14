@@ -50,6 +50,7 @@ import {
   styles,
 } from './styles';
 import { useScrollTopOnBlur } from '../../hooks/useScrollTopOnBlur';
+import { useWishlist } from '../Wishlist/store';
 
 type HomeNavigationProp = CompositeNavigationProp<
   BottomTabNavigationProp<MainTabParamList, 'Home'>,
@@ -161,6 +162,7 @@ export function HomeScreen() {
       topOrganizers,
   );
 
+  const wishlist = useWishlist();
   const headerProps = {
     /* Where events, organizers and prices are for — the delivery-app way:
        the city big, the state under it. */
@@ -172,6 +174,8 @@ export function HomeScreen() {
     onPressNotifications: () => navigation.navigate('Notification'),
     /* The same place the search field used to open. */
     onPressSearch: () => navigation.navigate('Search'),
+    onPressWishlist: () => navigation.navigate('Wishlist'),
+    wishlistCount: wishlist.count,
   };
 
   /**
@@ -404,6 +408,22 @@ export function HomeScreen() {
           with a confirmed booking in December and a brief still collecting
           quotes for September has two events, and Home showed only the first.
         */}
+          {bookedEvents.length ? (
+            /* "Your bookings": what is booked and confirmed, ahead of every
+               plan still in the making. See all lists only the bookings. */
+            <View style={sectionStyles.headSpacing}>
+              <SectionHead
+                title="Your bookings"
+                tone={SECTION_TONE_GRADIENT.packages}
+                icon="calendar-check"
+                actionLabel="See all"
+                testID="see-all-bookings"
+                onPressAction={() =>
+                  navigation.navigate('List', { kind: 'bookings' })
+                }
+              />
+            </View>
+          ) : null}
           {bookedEvents.length === 1 ? (
             renderBooked(bookedEvents[0])
           ) : bookedEvents.length > 1 ? (
@@ -454,7 +474,7 @@ export function HomeScreen() {
                 actionLabel="See all"
                 testID="see-all-events"
                 onPressAction={() =>
-                  navigation.navigate('SeeAll', { kind: 'events' })
+                  navigation.navigate('List', { kind: 'yourEvents' })
                 }
               />
 
@@ -496,7 +516,6 @@ export function HomeScreen() {
             />
           </FadeInUp>
 
-
           {/*
           The occasions, straight under the button that sends a brief.
 
@@ -513,6 +532,9 @@ export function HomeScreen() {
                 onPressOccasion={occasionId =>
                   navigation.navigate('Plan', { occasionId })
                 }
+                onPressSeeAll={() =>
+                  navigation.navigate('List', { kind: 'occasions' })
+                }
               />
             </FadeInUp>
           )}
@@ -527,7 +549,7 @@ export function HomeScreen() {
                   navigation.navigate('Plan', { occasionId: item.art })
                 }
                 onPressSeeAll={() =>
-                  navigation.navigate('Search', { kind: 'packages' })
+                  navigation.navigate('List', { kind: 'packages' })
                 }
                 savedIds={savedPackageIds}
                 onToggleSaved={toggleSavedPackage}
@@ -550,7 +572,7 @@ export function HomeScreen() {
                 onPressOffer={setOpenCoupon}
                 /* The row is a carousel, so most of the coupons are off screen. */
                 onPressSeeAll={() =>
-                  navigation.navigate('SeeAll', { kind: 'offers' })
+                  navigation.navigate('List', { kind: 'coupons' })
                 }
               />
             </FadeInUp>
@@ -567,7 +589,7 @@ export function HomeScreen() {
                   navigation.navigate('Organizer', { organizerId })
                 }
                 onPressSeeAll={() =>
-                  navigation.navigate('Search', { kind: 'organizers' })
+                  navigation.navigate('List', { kind: 'organizers' })
                 }
                 onPressChangeCity={() => navigation.navigate('Location')}
               />
@@ -590,6 +612,7 @@ export function HomeScreen() {
           <FadeInUp delay={100}>
             <FeaturedEvents
               style={sectionStyles.block}
+              onViewAll={() => navigation.navigate('List', { kind: 'events' })}
               onOpenEvent={eventId =>
                 navigation.navigate('PublicEventDetail', { eventId })
               }
@@ -609,7 +632,9 @@ export function HomeScreen() {
                   tone={SECTION_TONE_GRADIENT.events}
                   actionLabel={PUBLIC_EVENTS_COPY.seeAll}
                   /* The Events tab, which is where the catalogue lives. */
-                  onPressAction={() => navigation.navigate('Events')}
+                  onPressAction={() =>
+                    navigation.navigate('List', { kind: 'eventsNear' })
+                  }
                   testID="home-events-see-all"
                 />
               }

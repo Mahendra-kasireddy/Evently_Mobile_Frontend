@@ -22,7 +22,7 @@ import { useCustomerContact, useEventDetail } from './hooks';
 import { useTicketPurchase } from './booking';
 import { EventMini } from './sections/ui';
 import { PE_ACCENT } from './styles';
-import { checkoutUi as s, selectUi as sum, ui } from './ui.styles';
+import { checkoutUi as s, ui } from './ui.styles';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'EventCheckout'>;
 type Route = RouteProp<RootStackParamList, 'EventCheckout'>;
@@ -105,15 +105,12 @@ export function EventCheckoutScreen() {
         },
       };
       /*
-       * The purchase is over, so its screens leave the stack: ticket
-       * selection and this checkout are both taken out, and success sits
-       * straight on top of the event. Otherwise Back from the ticket — or
-       * from My Tickets — lands on "Select Tickets" for seats already bought.
+       * The purchase is over, so the checkout leaves the stack and success
+       * sits straight on top of the event. Otherwise Back from the ticket —
+       * or from My Tickets — lands on a checkout for seats already bought.
        */
       navigation.dispatch(state => {
-        const kept = state.routes.filter(
-          r => r.name !== 'EventTicketSelection' && r.name !== 'EventCheckout',
-        );
+        const kept = state.routes.filter(r => r.name !== 'EventCheckout');
         const routes = [...kept, success];
         return CommonActions.reset({
           ...state,
@@ -184,11 +181,11 @@ export function EventCheckoutScreen() {
             v={formatPrice(total)}
           />
           <View style={ui.divider} />
-          <View style={sum.sumRow}>
-            <AppText variant="h3" style={sum.totalLabel}>
+          <View style={s.sumRow}>
+            <AppText variant="h3" style={s.totalLabel}>
               Total Amount
             </AppText>
-            <AppText variant="h3" style={sum.totalValue}>
+            <AppText variant="h3" style={s.totalValue}>
               {formatPrice(total)}
             </AppText>
           </View>

@@ -1,6 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
-import { fetchSavedPackages } from '../SavedPackages/services';
-import { useSaveAction, useUnsaveAction } from '../SavedPackages/hooks';
+import { useCallback } from 'react';
+import { useWishlist } from '../Wishlist/store';
 import { useAsync, type AsyncResult } from '../../hooks/useAsync';
 import {
   useAsyncCallback,
@@ -47,48 +46,19 @@ export function useOrganizerProfile(): AsyncCallbackResult<
 }
 
 /**
- * Which packages this account has saved, and the tap that changes it.
+ * Which packages are on the wishlist, and the tap that changes it.
  *
- * The state is held here rather than read from the feed because saving is not
- * part of the feed: it belongs to the account, and the home response is
- * cached and shared. The heart flips immediately and is put back if the server
- * refuses — a heart that waits for a round trip feels broken, and one that
- * stays filled after a failed save is a lie about what was stored.
- *
- * A failed load leaves every heart empty rather than blocking the carousel;
- * the worst case is a save that turns out to be a no-op, which the next load
- * corrects.
+ * Read from the shared wishlist store, so the heart on a Home package is the
+ * same heart as on the List screen and in the Wishlist itself. The heart
+ * flips at once and is put back if the server refuses.
  */
 export function useSavedPackageIds() {
-  const { data } = useAsync(fetchSavedPackages, []);
-  const save = useSaveAction();
-  const unsave = useUnsaveAction();
-
-  const [overrides, setOverrides] = useState<Record<string, boolean>>({});
-
-  const savedPackageIds = useMemo(() => {
-    const fromServer = (data ?? []).map(item => item.id);
-    const set = new Set(fromServer);
-    Object.entries(overrides).forEach(([id, saved]) => {
-      if (saved) set.add(id);
-      else set.delete(id);
-    });
-    return Array.from(set);
-  }, [data, overrides]);
-
+  const wishlist = useWishlist();
+  const savedPackageIds = wishlist.ids.packages;
+  const { toggle } = wishlist;
   const toggleSavedPackage = useCallback(
-    (packageId: string) => {
-      const nextSaved = !savedPackageIds.includes(packageId);
-      setOverrides(current => ({ ...current, [packageId]: nextSaved }));
-
-      const call = nextSaved ? save : unsave;
-      call.execute(packageId).catch(() => {
-        // Put the heart back the way it was; the server did not accept it.
-        setOverrides(current => ({ ...current, [packageId]: !nextSaved }));
-      });
-    },
-    [save, unsave, savedPackageIds],
+    (packageId: string) => toggle('packages', packageId),
+    [toggle],
   );
-
   return { savedPackageIds, toggleSavedPackage };
 }

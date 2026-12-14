@@ -188,8 +188,9 @@ export function PublicEventLiveScreen() {
             <TouchableOpacity
               style={s.watch}
               onPress={() =>
-                navigation.navigate('EventTicketSelection', {
+                navigation.navigate('PublicEventDetail', {
                   eventId: data.id,
+                  openBooking: true,
                 })
               }
               accessibilityRole="button"

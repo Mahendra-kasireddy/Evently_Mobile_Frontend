@@ -4,7 +4,12 @@ import { clearSession, setActiveView } from '../../store/authSlice';
 import { useAppDispatch } from '../../store/hooks';
 import { useLogoutAction, useProfileBadges, useUserDetails } from './hooks';
 import { groupsFor, mapProfile } from './utils';
-import type { BusinessView, ProfileBadges, ProfileGroupSpec, ProfileViewModel } from './types';
+import type {
+  BusinessView,
+  ProfileBadges,
+  ProfileGroupSpec,
+  ProfileViewModel,
+} from './types';
 
 const NO_BADGES: ProfileBadges = { savedPackages: 0, invitationsToApprove: 0 };
 
@@ -31,7 +36,10 @@ export function useProfileContainer(): ProfileContainerResult {
   const badges = useProfileBadges();
   const logoutAction = useLogoutAction();
 
-  const profile = useMemo<ProfileViewModel | null>(() => (data ? mapProfile(data) : null), [data]);
+  const profile = useMemo<ProfileViewModel | null>(
+    () => (data ? mapProfile(data) : null),
+    [data],
+  );
   const businessViews = profile?.businessViews;
   const groups = useMemo(() => groupsFor(businessViews ?? []), [businessViews]);
   const [switchingTo, setSwitchingTo] = useState<BusinessView | null>(null);

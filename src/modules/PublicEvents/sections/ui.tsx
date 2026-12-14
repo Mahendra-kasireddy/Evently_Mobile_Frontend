@@ -1,25 +1,8 @@
 import { Image, View } from 'react-native';
 import { EventlyIcon, AppText } from '../../../Components';
 import { absoluteFileUrl } from '../../../services/urls';
-import { categoryTint, formatEventWhen } from '../constants';
+import { formatEventWhen } from '../constants';
 import { PE_MUTED, ui } from '../ui.styles';
-
-/** The category on a coloured pill. */
-export function CategoryPill({ category }: { category: string }) {
-  if (!category) return null;
-  const tint = categoryTint(category);
-  return (
-    <View style={[ui.pill, { backgroundColor: tint.bg }]}>
-      <AppText
-        variant="label"
-        style={[ui.pillText, { color: tint.fg }]}
-        numberOfLines={1}
-      >
-        {category}
-      </AppText>
-    </View>
-  );
-}
 
 /** "● LIVE NOW". */
 export function LivePill() {

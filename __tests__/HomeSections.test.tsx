@@ -993,54 +993,42 @@ describe('the occasion grid', () => {
     ).toBe('number');
   });
 
-  it('lays each page out four across, in reading order', () => {
-    /*
-     * It used to chunk column-first — two tiles down, then across — which
-     * with six occasions drew three columns, not the four the design asks
-     * for. Pages of eight filled left-to-right put four on the top row
-     * whatever the count is, and reading order matches the feed order.
-     */
-    const {
-      OCCASION_COLUMNS,
-      OCCASION_ROWS,
-      OCCASIONS_PER_PAGE,
-      occasionGridStyles,
-    } = require('../src/modules/Home/styles');
-    expect(OCCASION_COLUMNS).toBe(4);
-    expect(OCCASIONS_PER_PAGE).toBe(OCCASION_COLUMNS * OCCASION_ROWS);
-
-    const items = Array.from({ length: 11 }, (_, n) => ({
-      id: `occasion-${n}`,
+  it('draws every occasion in one scrolling row, with See all', () => {
+    const { occasionGridStyles } = require('../src/modules/Home/styles');
+    const items = Array.from({ length: 11 }, (_, i) => ({
+      id: `o${i}`,
       icon: 'ring',
       art: 'wedding',
-      label: `Occasion ${n}`,
+      label: `Occasion ${i}`,
       note: '',
       photoUrl: '',
     }));
     const data = {
-      title: 'Plan something new',
+      title: 'Plan any celebration',
+      subtitle: '',
       items,
     } as unknown as React.ComponentProps<typeof OccasionGrid>['data'];
+    const onSeeAll = jest.fn();
+    const tree = render(
+      <OccasionGrid
+        data={data}
+        onPressOccasion={noop}
+        onPressSeeAll={onSeeAll}
+      />,
+    );
 
-    const tree = render(<OccasionGrid data={data} onPressOccasion={noop} />);
-    // Host nodes only: findAll matches the composite View and its host twin.
+    // One row: no pages any more, and the scroller runs sideways.
     const pages = tree.root.findAll(
       n =>
         typeof n.type === 'string' &&
         n.props?.style === occasionGridStyles.page,
     );
-    // Eleven is eight on screen and three a swipe away, never a third row.
-    expect(pages.map(node => node.children.length)).toEqual([
-      OCCASIONS_PER_PAGE,
-      3,
-    ]);
-
-    // Each page wraps at four, so the first four labels are the top row.
+    expect(pages).toHaveLength(0);
     const labels = textOf(tree);
     expect(labels.indexOf('Occasion 0')).toBeLessThan(
-      labels.indexOf('Occasion 1'),
+      labels.indexOf('Occasion 10'),
     );
-    expect(labels).toContain('Occasion 10');
+    expect(labels).toContain('See all');
   });
 
   it('drops the strapline: the tiles are the instruction', () => {

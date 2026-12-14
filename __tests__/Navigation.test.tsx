@@ -236,7 +236,9 @@ describe('where an event opens', () => {
 describe('the bookings header', () => {
   it('has a back arrow, to the previous tab or Home', () => {
     const source = read('modules', 'Booking', 'BookingScreen.tsx');
-    expect(source).toMatch(/<AppHeader[\s\S]{0,60}onBackPress=/);
+    // The search-and-filter header keeps the back arrow, wired to goBack.
+    expect(source).toMatch(/<SearchFilterHeader[\s\S]{0,80}onBack=\{goBack\}/);
+    expect(source).toMatch(/navigate\('Main', \{ screen: 'Home' \}\)/);
     expect(source).not.toMatch(/showBackButton=\{false\}/);
   });
 });

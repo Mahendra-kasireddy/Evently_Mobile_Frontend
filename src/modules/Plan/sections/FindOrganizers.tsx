@@ -8,12 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {
-  EventlyButton,
-  EventlyIcon,
-  AppText,
-  EventlyTextInput,
-} from '../../../Components';
+import { EventlyButton, EventlyIcon, AppText } from '../../../Components';
 import {
   MAX_ORGANIZERS,
   PLAN_ACCENT,
@@ -25,6 +20,8 @@ import {
 import { filterModalStyles, organizersStyles } from '../styles';
 import { colors } from '../../../theme';
 import { ratingThreshold } from '../utils';
+import { absoluteFileUrl } from '../../../services/urls';
+import { useWishlist } from '../../Wishlist/store';
 import type {
   PlanDraft,
   PlanFiltersDTO,
@@ -42,8 +39,8 @@ interface FindOrganizersProps {
   onToggleOrganizer: (id: string) => void;
   /** False once the shortlist is full — the card then says so. */
   canAddOrganizer: boolean;
-  /** Done choosing; moves to the review. Kept for callers; the sticky footer
-      in PlanScreen now carries this action. */
+  /** Done choosing; moves to the review. Used when the search finds a single
+      organizer — picking them is the whole choice, so we go straight on. */
   onReviewShortlist?: () => void;
 }
 
@@ -74,18 +71,28 @@ function OrganizerCard({
   // A full shortlist disables the ones not on it, never the ones that are —
   // otherwise the customer cannot undo the tick that filled it.
   const blocked = unavailable || (!isSelected && !canAdd);
+  // The server may send an upload path ("/api/upload/file/…"); <Image> needs
+  // the full URL or it draws nothing.
+  const photo = absoluteFileUrl(organizer.imageUrl);
 
   return (
-    <View
-      style={[
+    <Pressable
+      testID={`organizer-card-${organizer.id}`}
+      style={({ pressed }) => [
         organizersStyles.card,
         isSelected && organizersStyles.cardSelected,
         unavailable && organizersStyles.cardMuted,
+        pressed && !blocked && organizersStyles.cardPressed,
       ]}
+      onPress={onToggle}
+      disabled={blocked}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: isSelected, disabled: blocked }}
+      accessibilityLabel={`Select ${organizer.name}`}
     >
-      {organizer.imageUrl ? (
+      {photo ? (
         <Image
-          source={{ uri: organizer.imageUrl }}
+          source={{ uri: photo }}
           style={organizersStyles.photo}
           resizeMode="cover"
         />
@@ -182,8 +189,8 @@ function OrganizerCard({
           accessibilityRole="button"
           accessibilityLabel={
             isFavourite
-              ? `Remove ${organizer.name} from favourites`
-              : `Save ${organizer.name}`
+              ? `Remove ${organizer.name} from wishlist`
+              : `Add ${organizer.name} to wishlist`
           }
         >
           <EventlyIcon
@@ -234,7 +241,7 @@ function OrganizerCard({
           </AppText>
         </TouchableOpacity>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -248,6 +255,8 @@ function FilterModal({
   onSelectRating,
   categoryFilters,
   onToggleCategory,
+  sort,
+  onSelectSort,
   onClear,
 }: {
   visible: boolean;
@@ -259,6 +268,8 @@ function FilterModal({
   onSelectRating: (rating: string) => void;
   categoryFilters: string[];
   onToggleCategory: (category: string) => void;
+  sort: RecommendationSort;
+  onSelectSort: (sort: RecommendationSort) => void;
   onClear: () => void;
 }) {
   return (
@@ -283,6 +294,38 @@ function FilterModal({
             </TouchableOpacity>
           </View>
           <ScrollView keyboardShouldPersistTaps="handled">
+            <AppText variant="caption" style={filterModalStyles.groupLabel}>
+              SORT BY
+            </AppText>
+            <View style={filterModalStyles.pillRow}>
+              {SORT_OPTIONS.slice(0, 3).map(option => {
+                const on = option.value === sort;
+                return (
+                  <TouchableOpacity
+                    key={option.value}
+                    style={[
+                      filterModalStyles.pill,
+                      on && filterModalStyles.pillOn,
+                    ]}
+                    onPress={() => onSelectSort(option.value)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <AppText
+                      variant="body"
+                      style={
+                        on
+                          ? filterModalStyles.pillTextOn
+                          : filterModalStyles.pillText
+                      }
+                    >
+                      {option.label}
+                    </AppText>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
             <AppText variant="caption" style={filterModalStyles.groupLabel}>
               BADGE TIER
             </AppText>
@@ -405,19 +448,15 @@ export function FindOrganizers({
   selectedOrganizerIds,
   onToggleOrganizer,
   canAddOrganizer,
+  onReviewShortlist,
 }: FindOrganizersProps) {
   const [tiers, setTiers] = useState<string[]>([]);
   const [rating, setRating] = useState('');
   const [categoryFilters, setCategoryFilters] = useState<string[]>([]);
   const [sort, setSort] = useState<RecommendationSort>('best');
   const [filterModalVisible, setFilterModalVisible] = useState(false);
-  const [search, setSearch] = useState('');
-  // Session-only for now: there is no saved-organizers API yet.
-  const [favourites, setFavourites] = useState<string[]>([]);
-  const toggleFavourite = (id: string) =>
-    setFavourites(prev =>
-      prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id],
-    );
+  // The heart saves to the account's wishlist, shared app-wide.
+  const wishlist = useWishlist();
 
   const [organizers, setOrganizers] = useState<PlanOrganizerDTO[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -488,38 +527,45 @@ export function FindOrganizers({
     );
 
   const activeFilterCount =
-    tiers.length + (rating ? 1 : 0) + categoryFilters.length;
+    tiers.length +
+    (rating ? 1 : 0) +
+    categoryFilters.length +
+    (sort === 'best' ? 0 : 1);
   const selectedCount = selectedOrganizerIds.length;
+  const sortLabel =
+    SORT_OPTIONS.find(o => o.value === sort)?.label ?? 'Best match';
 
-  const query = search.trim().toLowerCase();
-  const visibleOrganizers = query
-    ? organizers.filter(o =>
-        [o.name, o.location, ...o.tags].some(field =>
-          field.toLowerCase().includes(query),
-        ),
-      )
-    : organizers;
+  // With a single organizer to choose from, picking them is the whole
+  // decision — go straight on to the review.
+  const handleToggle = (id: string) => {
+    const adding = !selectedOrganizerIds.includes(id);
+    onToggleOrganizer(id);
+    if (adding && organizers.length === 1 && onReviewShortlist) {
+      onReviewShortlist();
+    }
+  };
 
   return (
     <View style={organizersStyles.section}>
-      <View style={organizersStyles.searchBar}>
-        <EventlyIcon name="magnify" size={20} color={PLAN_TEXT_MUTED} />
-        <EventlyTextInput
-          style={organizersStyles.searchInput}
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Search organizers, services or location"
-          placeholderTextColor={PLAN_TEXT_MUTED}
-          returnKeyType="search"
-        />
+      {/* Sorting and filters live behind one icon; the row just says how
+          many organizers matched and how they are ordered. */}
+      <View style={organizersStyles.toolbar}>
+        <AppText variant="caption" style={organizersStyles.toolbarText}>
+          {isLoading
+            ? 'Searching\u2026'
+            : `${organizers.length} ${
+                organizers.length === 1 ? 'organizer' : 'organizers'
+              } \u00b7 ${sortLabel}`}
+        </AppText>
         <TouchableOpacity
+          testID="organizer-filter-button"
           style={organizersStyles.filterIcon}
           onPress={() => setFilterModalVisible(true)}
           accessibilityRole="button"
           accessibilityLabel={
             activeFilterCount > 0
-              ? `Filters, ${activeFilterCount} on`
-              : 'Filters'
+              ? `Sort and filter, ${activeFilterCount} on`
+              : 'Sort and filter'
           }
         >
           <EventlyIcon
@@ -532,45 +578,6 @@ export function FindOrganizers({
           ) : null}
         </TouchableOpacity>
       </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={organizersStyles.sortRow}
-        contentContainerStyle={organizersStyles.sortRowContent}
-      >
-        {SORT_OPTIONS.map(option => {
-          const on = option.value === sort;
-          return (
-            <TouchableOpacity
-              key={option.value}
-              style={[
-                organizersStyles.sortChip,
-                on && organizersStyles.sortChipActive,
-              ]}
-              onPress={() => setSort(option.value)}
-            >
-              {on ? (
-                <EventlyIcon
-                  name="star-outline"
-                  size={13}
-                  color={colors.onPrimary}
-                />
-              ) : null}
-              <AppText
-                variant="caption"
-                style={
-                  on
-                    ? organizersStyles.sortChipTextActive
-                    : organizersStyles.sortChipText
-                }
-              >
-                {option.label}
-              </AppText>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
 
       {/* Says up front that one brief can go to several organizers — each
           quotes separately, so the customer can compare. */}
@@ -598,22 +605,19 @@ export function FindOrganizers({
             Finding organizers…
           </AppText>
         </View>
-      ) : visibleOrganizers.length === 0 ? (
+      ) : organizers.length === 0 ? (
         <View style={organizersStyles.emptyState}>
           <EventlyIcon name="magnify-close" size={40} color={PLAN_TEXT_MUTED} />
           <AppText variant="h2" style={organizersStyles.emptyTitle}>
-            {query
-              ? `No organizers match \u201c${search.trim()}\u201d`
-              : 'No organizers match your event yet'}
+            No organizers match your event yet
           </AppText>
           <AppText variant="body" style={organizersStyles.emptyMessage}>
-            {query
-              ? 'Try a different name, service or location.'
-              : 'We couldn\u2019t find organizers for these services in your city. Try broadening your categories or checking back soon.'}
+            We couldn&rsquo;t find organizers for these services in your city.
+            Try broadening your categories or checking back soon.
           </AppText>
           <EventlyButton
-            title={query ? 'Clear search' : 'Clear filters'}
-            onPress={query ? () => setSearch('') : clearFilters}
+            title="Clear filters"
+            onPress={clearFilters}
             variant="outline"
             style={organizersStyles.emptyButton}
             accentColor={PLAN_ACCENT}
@@ -621,15 +625,17 @@ export function FindOrganizers({
         </View>
       ) : (
         <View style={organizersStyles.list}>
-          {visibleOrganizers.map(organizer => (
+          {organizers.map(organizer => (
             <OrganizerCard
               key={organizer.id}
               organizer={organizer}
               isSelected={selectedOrganizerIds.includes(organizer.id)}
               canAdd={canAddOrganizer}
-              isFavourite={favourites.includes(organizer.id)}
-              onToggle={() => onToggleOrganizer(organizer.id)}
-              onToggleFavourite={() => toggleFavourite(organizer.id)}
+              isFavourite={wishlist.has('organizers', organizer.id)}
+              onToggle={() => handleToggle(organizer.id)}
+              onToggleFavourite={() =>
+                wishlist.toggle('organizers', organizer.id)
+              }
             />
           ))}
         </View>
@@ -645,6 +651,8 @@ export function FindOrganizers({
         onSelectRating={setRating}
         categoryFilters={categoryFilters}
         onToggleCategory={toggleCategoryFilter}
+        sort={sort}
+        onSelectSort={setSort}
         onClear={clearFilters}
       />
     </View>

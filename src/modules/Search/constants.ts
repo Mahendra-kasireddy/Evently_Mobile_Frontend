@@ -35,8 +35,7 @@ export const BUDGET_CEILINGS: Array<{
 ];
 
 export const SEARCH_COPY = {
-  title: 'Search',
-  placeholder: 'Search packages, organizers, decor',
+  placeholder: 'Search events, experts, packages',
   filters: 'Filters',
   clear: 'Clear',
   apply: 'Show results',
@@ -44,16 +43,20 @@ export const SEARCH_COPY = {
   city: 'City',
   budget: 'Budget',
   any: 'Any',
+  events: 'Events',
+  experts: 'Experts',
   packages: 'Packages',
-  organizers: 'Organizers',
-  resultCount: (n: number) => (n === 1 ? '1 result' : `${n} results`),
+  seeAll: 'See All',
+  clearAll: 'Clear All',
+  recentSearch: 'Recent Search',
+  recentEvents: 'Recently Searched Events',
+  recentExperts: 'Recently Searched Experts',
+  popularEvents: 'Popular Events',
+  topExperts: 'Top Experts',
 
   idleTitle: 'What are you planning?',
   idleBody:
-    'Search by occasion, an organizer’s name, or what you need — decor, catering, photography.',
-  nothingYetTitle: 'Nothing here yet',
-  nothingYetBody:
-    'Packages and organizers will show up here as they join. Check back soon.',
+    'Search for an event, an expert by name, or what you need — decor, catering, photography.',
   emptyTitle: 'Nothing matched',
   emptyBody: 'Try a shorter search, or clear a filter.',
   errorTitle: "We couldn't run that search",

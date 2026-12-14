@@ -6,6 +6,7 @@ import {
   textColor,
   typography,
   inputTypography,
+  sectionLink,
   sectionTitle,
 } from '../../theme';
 import {
@@ -25,8 +26,6 @@ import {
 export const PE_CANVAS = '#ffffff';
 export const PE_MUTED = '#6b7385';
 export const PE_PURPLE = '#6d4df2';
-export const PE_TICKET_TOP = '#1b1446';
-export const PE_TICKET_BOTTOM = '#3a1d6e';
 
 const shadow = Platform.select({
   ios: {
@@ -75,12 +74,7 @@ export const ui = StyleSheet.create({
   flex: { flex: 1 },
   fill: { position: 'absolute', top: 0, left: 0 },
   centerText: { textAlign: 'center' },
-  gapTop: { marginTop: 8 },
   sectionTitle: { ...sectionTitle, marginTop: 8, marginBottom: 0 },
-  spacer26: { width: 26 },
-  scrollPad: { paddingBottom: 24 },
-  whitePill: { backgroundColor: '#ffffff' },
-  soldOutText: { color: '#d93b3b' },
   divider: {
     height: StyleSheet.hairlineWidth,
     backgroundColor: PE_BORDER,
@@ -191,16 +185,6 @@ export const ui = StyleSheet.create({
     ...fontWeights.bold,
     marginBottom: spacing.xs,
   },
-  sheetRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    height: 48,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: PE_BORDER,
-  },
-  sheetRowText: { color: textColor.textPrimary },
-  sheetRowTextOn: { color: PE_ACCENT, ...fontWeights.bold },
 });
 
 /** 1 — the list. */
@@ -427,299 +411,12 @@ export const listUi = StyleSheet.create({
   },
 });
 
-/** 3 — the event. */
-export const detailUi = StyleSheet.create({
-  cover: { height: 280, backgroundColor: '#1b1438' },
-  coverImage: { width: '100%', height: '100%' },
-  topShade: { position: 'absolute', top: 0, left: 0, right: 0 },
-  topButtons: {
-    position: 'absolute',
-    left: spacing.md,
-    right: spacing.md,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  coverPills: {
-    position: 'absolute',
-    left: spacing.md,
-    right: spacing.md,
-    bottom: 34,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sheet: {
-    marginTop: -22,
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: spacing.md,
-    paddingTop: spacing.lg,
-    gap: spacing.md,
-  },
-  title: { color: textColor.textPrimary, ...typography.h2 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
-  factText: { flex: 1 },
-  factValue: {
-    color: textColor.textPrimary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  factNote: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    marginTop: 2,
-  },
-  organizer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    padding: spacing.s12,
-    borderRadius: 16,
-    backgroundColor: '#f7f5fb',
-  },
-  avatar: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: PE_ACCENT,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  organizerName: {
-    color: textColor.textPrimary,
-    ...typography.body,
-    ...fontWeights.semibold,
-  },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  sectionTitle: { color: textColor.textPrimary, ...sectionTitle },
-  link: { color: PE_ACCENT, ...typography.buttonSmall },
-  about: { color: textColor.textSecondary, ...typography.bodySmall },
-  ticketCard: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#ece7f6',
-    backgroundColor: '#ffffff',
-    padding: spacing.md,
-    paddingLeft: spacing.md + 6,
-    gap: 6,
-    overflow: 'hidden',
-  },
-  ticketHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  ticketName: {
-    color: textColor.textPrimary,
-    ...typography.body,
-    ...fontWeights.semibold,
-    flex: 1,
-  },
-  ticketPrice: {
-    color: '#e2552f',
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  ticketNote: { color: textColor.textSecondary, ...typography.caption },
-  feature: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    borderRadius: 16,
-    padding: spacing.s12,
-    backgroundColor: '#ffffff',
-    borderWidth: 1,
-    borderColor: '#eceff4',
-  },
-  featureLive: { backgroundColor: '#fff1f1' },
-  featureOff: { backgroundColor: '#f7f8fa' },
-  going: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    borderRadius: 18,
-    padding: spacing.s12,
-    overflow: 'hidden',
-  },
-  goingButton: {
-    backgroundColor: '#ffffff',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-  },
-  goingButtonText: { color: '#0e8a68', ...typography.buttonSmall },
-  featureText: { flex: 1 },
-  featureTitle: {
-    color: textColor.textPrimary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-    marginBottom: 2,
-  },
-  factLabel: { color: textColor.textSecondary, ...typography.label },
-  iconTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarRing: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  organizerText: { flex: 1 },
-  organizerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    borderRadius: 999,
-    backgroundColor: '#e9f0fd',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  organizerBadgeText: { color: '#2554b8', ...typography.label },
-  ticketStrip: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 5 },
-  ticketPricePill: {
-    borderRadius: 999,
-    backgroundColor: '#fff0e8',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-  },
-  goingIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: '#ffffff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  goingTitle: {
-    color: textColor.textOnPrimary,
-    ...typography.body,
-    ...fontWeights.semibold,
-  },
-  goingBody: { color: 'rgba(255,255,255,0.88)', ...typography.caption },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
-  barPrice: { flexShrink: 0 },
-  barPriceLabel: { color: textColor.textSecondary, ...typography.label },
-  barPriceValue: { color: textColor.textPrimary, ...typography.h3 },
-  bookButton: {
-    flex: 1,
-    height: 50,
-    borderRadius: 16,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-  },
-  bookButtonOff: { opacity: 0.95 },
-  bookText: {
-    color: textColor.textOnPrimary,
-    ...typography.body,
-    ...fontWeights.semibold,
-    flexShrink: 1,
-  },
-});
-
-/** 4 — choosing tickets. */
-export const selectUi = StyleSheet.create({
-  option: {
-    backgroundColor: colors.background,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-    padding: spacing.md,
-    gap: 6,
-    ...shadow,
-  },
-  optionOn: { borderColor: PE_ACCENT, backgroundColor: '#fff8f5' },
-  optionOff: { opacity: 0.6 },
-  head: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  name: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-    flex: 1,
-  },
-  price: { color: PE_ACCENT, ...typography.h3 },
-  note: { color: textColor.textSecondary, ...typography.caption },
-  foot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: spacing.sm,
-  },
-  left: {
-    color: PE_GREEN,
-    ...typography.label,
-    flexShrink: 1,
-  },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
-  stepBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#e1e5ee',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.background,
-  },
-  stepBtnOn: { backgroundColor: PE_NAVY, borderColor: PE_NAVY },
-  count: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-    minWidth: 18,
-    textAlign: 'center',
-  },
-  stateTag: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#f0f2f6',
-  },
-  stateTagText: { color: textColor.textSecondary, ...typography.label },
-  sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  sumLabel: { color: textColor.textSecondary, ...typography.label },
-  sumValue: {
-    color: textColor.textPrimary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  totalLabel: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-  },
-  totalValue: {
-    color: PE_ACCENT,
-    ...typography.h3,
-  },
-});
-
 /** 5 — checkout. */
 export const checkoutUi = StyleSheet.create({
+  /* "Total Amount" and its figure, across the foot. */
+  sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  totalLabel: { color: textColor.textPrimary, ...typography.h3 },
+  totalValue: { color: PE_ACCENT, ...typography.h3 },
   kv: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -821,98 +518,6 @@ export const TICKET_STATE_TINT: Record<string, { bg: string; fg: string }> = {
   cancelled: { bg: '#fdecec', fg: PE_LIVE },
 };
 
-/** 8 — the digital ticket. */
-export const passUi = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: PE_TICKET_TOP },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    height: 52,
-  },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  brandText: { color: textColor.textOnPrimary, ...typography.h3 },
-  content: {
-    padding: spacing.lg,
-    paddingTop: spacing.sm,
-    alignItems: 'center',
-    gap: spacing.s12,
-  },
-  title: {
-    color: textColor.textOnPrimary,
-    ...typography.h2,
-    textAlign: 'center',
-  },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  lineText: { color: 'rgba(255,255,255,0.85)', ...typography.caption },
-  qrCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 22,
-    padding: spacing.lg,
-    alignItems: 'center',
-    gap: spacing.s12,
-    marginTop: spacing.sm,
-    alignSelf: 'stretch',
-  },
-  code: { color: textColor.textPrimary, ...typography.h3 },
-  person: { alignSelf: 'stretch', marginTop: spacing.sm },
-  personName: {
-    color: textColor.textOnPrimary,
-    ...typography.body,
-    ...fontWeights.semibold,
-  },
-  personNote: {
-    color: 'rgba(255,255,255,0.7)',
-    ...typography.caption,
-    marginTop: 2,
-  },
-  facts: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: 'rgba(255,255,255,0.25)',
-    paddingTop: spacing.s12,
-  },
-  factKey: { color: 'rgba(255,255,255,0.65)', ...typography.caption },
-  factVal: {
-    color: textColor.textOnPrimary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-    marginTop: 2,
-  },
-  hint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: spacing.md,
-  },
-  hintText: { color: 'rgba(255,255,255,0.85)', ...typography.caption },
-  checked: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(29,158,117,0.18)',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  checkedText: { color: '#7be0bd', ...typography.label },
-  eventLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: spacing.md,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-  },
-  eventLinkText: { color: textColor.textOnPrimary, ...typography.buttonSmall },
-});
-
 /** 9 — memories. */
 export const memoriesUi = StyleSheet.create({
   tabs: {
@@ -960,7 +565,7 @@ export const memoriesUi = StyleSheet.create({
   videoTile: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: PE_TICKET_BOTTOM,
+    backgroundColor: '#3a1d6e',
   },
   pending: {
     position: 'absolute',
@@ -1132,33 +737,6 @@ export const HOME_EVENT_CARD_WIDTH = 260;
 export const HOME_EVENT_GAP = 12;
 
 export const homeUi = StyleSheet.create({
-  chipRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginTop: 10,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    gap: 4,
-    height: 36,
-    paddingHorizontal: 9,
-    borderRadius: 11,
-    borderWidth: 1,
-    borderColor: '#e6eaf2',
-    backgroundColor: colors.background,
-  },
-  chipOn: { borderColor: PE_ACCENT, backgroundColor: PE_ACCENT_SOFT },
-  chipText: {
-    flex: 1,
-    minWidth: 0,
-    color: textColor.textPrimary,
-    ...typography.label,
-  },
-  chipTextOn: { color: PE_ACCENT },
-
   /* The swipeable row. Vertical padding leaves room for the cards' shadow,
      which a horizontal ScrollView would otherwise clip. */
   row: {
@@ -1177,6 +755,18 @@ export const homeUi = StyleSheet.create({
     ...shadow,
   },
   cover: { width: '100%', aspectRatio: 16 / 10, backgroundColor: '#eef0f6' },
+  /* The wishlist heart, bottom-right of the cover on a soft dark disc. */
+  heart: {
+    position: 'absolute',
+    right: 8,
+    bottom: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+  },
   coverTop: {
     position: 'absolute',
     top: 8,
@@ -1457,14 +1047,27 @@ export const myTicketsUi = StyleSheet.create({
 });
 
 /* The featured banner at the top of Home's events (sections/FeaturedEvents). */
-export const FEATURED_HEIGHT = 178;
+export const FEATURED_HEIGHT = 220;
 export const featuredUi = StyleSheet.create({
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.s12,
+  },
+  headTitle: { color: textColor.textPrimary, ...sectionTitle },
+  headLink: { color: textColor.textSecondary, ...sectionLink },
   row: { paddingHorizontal: spacing.md, gap: spacing.s12 },
+  /* The reference's card: a dark photo edge to edge, a hairline of light
+     round it, the words on the left. */
   card: {
     height: FEATURED_HEIGHT,
-    borderRadius: 18,
+    borderRadius: 26,
     overflow: 'hidden',
-    backgroundColor: '#1b1446',
+    backgroundColor: '#120c34',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   cover: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   body: {
@@ -1473,65 +1076,40 @@ export const featuredUi = StyleSheet.create({
     justifyContent: 'space-between',
   },
   eyebrow: {
-    color: 'rgba(255,255,255,0.85)',
-    ...typography.label,
-  },
-  title: {
-    color: textColor.textOnPrimary,
-    ...typography.h1,
-    marginTop: 2,
-    maxWidth: '72%',
-  },
-  tagline: {
-    color: 'rgba(255,255,255,0.92)',
-    ...typography.caption,
-    marginTop: 4,
-  },
-  place: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    marginTop: 6,
-    maxWidth: '75%',
-  },
-  placeText: {
-    color: 'rgba(255,255,255,0.88)',
-    ...typography.caption,
-    flexShrink: 1,
-  },
-  explore: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingVertical: 7,
-    paddingLeft: 16,
-    paddingRight: 10,
-    borderRadius: 10,
-    backgroundColor: '#ffffff',
-  },
-  exploreText: {
-    color: '#3a2a8c',
+    color: '#f5b544',
     ...typography.bodySmall,
     ...fontWeights.semibold,
   },
-  datePill: {
-    position: 'absolute',
-    top: spacing.md,
-    right: spacing.md,
-    flexDirection: 'row',
+  title: {
+    color: '#ffffff',
+    ...typography.h2,
+    marginTop: spacing.xs,
+    maxWidth: '62%',
+  },
+  tagline: {
+    color: 'rgba(255,255,255,0.75)',
+    ...typography.bodySmall,
+    marginTop: spacing.xs,
+    maxWidth: '58%',
+  },
+  explore: {
+    alignSelf: 'flex-start',
+    height: 38,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 19,
     alignItems: 'center',
-    gap: 5,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 10,
+    justifyContent: 'center',
     backgroundColor: '#ffffff',
   },
-  dateText: { color: textColor.textPrimary, ...typography.label },
+  exploreText: {
+    color: '#120c34',
+    ...typography.buttonSmall,
+    ...fontWeights.semibold,
+  },
   dots: {
     position: 'absolute',
     right: spacing.md,
-    bottom: spacing.md,
+    bottom: spacing.md + 4,
     flexDirection: 'row',
     gap: 5,
   },
@@ -1541,7 +1119,7 @@ export const featuredUi = StyleSheet.create({
     borderRadius: 3,
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
-  dotActive: { backgroundColor: '#ffffff' },
+  dotActive: { width: 16, backgroundColor: '#ffffff' },
 });
 
 /* The "Live Stream" row on Home (sections/LiveStreams). */

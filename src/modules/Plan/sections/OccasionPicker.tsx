@@ -1,20 +1,13 @@
-import { useState } from 'react';
-import { Image, Modal, Pressable, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef } from 'react';
+import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { EventlyIcon, AppText } from '../../../Components';
-import {
-  DEFAULT_OCCASION_TINT,
-  OCCASION_TINT,
-  PLAN_TEXT_MUTED,
-} from '../constants';
+import { DEFAULT_OCCASION_TINT, OCCASION_TINT } from '../constants';
 import { occasionPickerStyles as s } from '../styles';
 import { colors } from '../../../theme';
 import type { OccasionOption } from '../utils';
 
-/** Tiles shown in the grid before the rest move behind "Others". */
-const PRIMARY_COUNT = 5;
-
-const OTHERS_TINT = { bg: '#eef0f4', fg: PLAN_TEXT_MUTED };
+/** Card width plus the row's gap — how far one card moves the scroll. */
+const CARD_STEP = 96 + 8;
 
 interface OccasionPickerProps {
   occasions: OccasionOption[];
@@ -30,11 +23,9 @@ interface TileProps {
   tint: { bg: string; fg: string };
   isSelected: boolean;
   onPress: () => void;
-  /** "Others" opens a sheet rather than choosing, so it has no radio. */
-  showRadio?: boolean;
 }
 
-/** A light tile: tinted round icon, name, and a radio in the corner. */
+/** A light tile: tinted round icon (or photo), name, and a radio. */
 function Tile({
   label,
   icon,
@@ -42,24 +33,21 @@ function Tile({
   tint,
   isSelected,
   onPress,
-  showRadio = true,
 }: TileProps) {
   return (
     <TouchableOpacity
       style={[s.card, isSelected && s.cardSelected]}
       activeOpacity={0.85}
       onPress={onPress}
-      accessibilityRole={showRadio ? 'radio' : 'button'}
-      accessibilityState={showRadio ? { selected: isSelected } : undefined}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: isSelected }}
       accessibilityLabel={label}
     >
-      {showRadio ? (
-        <View style={[s.radio, isSelected && s.radioOn]}>
-          {isSelected ? (
-            <EventlyIcon name="check" size={11} color={colors.onPrimary} />
-          ) : null}
-        </View>
-      ) : null}
+      <View style={[s.radio, isSelected && s.radioOn]}>
+        {isSelected ? (
+          <EventlyIcon name="check" size={11} color={colors.onPrimary} />
+        ) : null}
+      </View>
       {photoUri ? (
         <Image
           source={{ uri: photoUri }}
@@ -88,32 +76,37 @@ function tintFor(id: string) {
 }
 
 /**
- * The occasions, as a 3×2 grid: five of them and "Others".
- *
- * The grid fits the screen width, so the whole choice is visible without a
- * sideways scroll. Everything past the fifth occasion lives in a bottom sheet
- * behind "Others". An occasion picked from the sheet takes the fifth slot, so
- * the current choice is always visible in the grid.
+ * Every occasion, in one row that scrolls sideways. The row snaps tile by
+ * tile, so it never rests on a half-cut tile; picking one (or opening with
+ * one already picked) scrolls it fully into view.
  */
 export function OccasionPicker({
   occasions,
   selectedId,
   onSelect,
 }: OccasionPickerProps) {
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const selectedIndex = occasions.findIndex(o => o.id === selectedId);
+  const scrolledRef = useRef(false);
 
-  const hasMore = occasions.length > PRIMARY_COUNT;
-  let visible = occasions.slice(0, PRIMARY_COUNT);
-  const selected = occasions.find(o => o.id === selectedId);
-  if (hasMore && selected && !visible.some(o => o.id === selectedId)) {
-    visible = [...visible.slice(0, PRIMARY_COUNT - 1), selected];
-  }
-  const extras = occasions.filter(o => !visible.some(v => v.id === o.id));
+  /* Brings a tile fully into view, with the one before it still showing on
+     the left so the row reads as scrollable both ways. */
+  const scrollToIndex = (index: number, animated: boolean) =>
+    scrollRef.current?.scrollTo({
+      x: Math.max(0, index - 1) * CARD_STEP,
+      animated,
+    });
 
-  const choose = (id: string) => {
+  useEffect(() => {
+    if (scrolledRef.current || selectedIndex < 2) return;
+    scrolledRef.current = true;
+    scrollToIndex(selectedIndex, false);
+  }, [selectedIndex]);
+
+  const choose = (id: string, index: number) => {
+    scrolledRef.current = true;
     onSelect(id);
-    setSheetOpen(false);
+    scrollToIndex(index, true);
   };
 
   return (
@@ -125,8 +118,18 @@ export function OccasionPicker({
         Choose the occasion for your event
       </AppText>
 
-      <View style={s.grid}>
-        {visible.map(occasion => (
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={s.row}
+        contentContainerStyle={s.rowContent}
+        decelerationRate="fast"
+        snapToInterval={CARD_STEP}
+        snapToAlignment="start"
+        testID="occasion-row"
+      >
+        {occasions.map((occasion, index) => (
           <Tile
             key={occasion.id}
             label={occasion.label}
@@ -134,66 +137,10 @@ export function OccasionPicker({
             photoUri={occasion.photoUri}
             tint={tintFor(occasion.id)}
             isSelected={occasion.id === selectedId}
-            onPress={() => onSelect(occasion.id)}
+            onPress={() => choose(occasion.id, index)}
           />
         ))}
-        {hasMore ? (
-          <Tile
-            label="Others"
-            icon="dots-horizontal"
-            tint={OTHERS_TINT}
-            isSelected={false}
-            showRadio={false}
-            onPress={() => setSheetOpen(true)}
-          />
-        ) : null}
-      </View>
-
-      <Modal
-        visible={sheetOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSheetOpen(false)}
-      >
-        <Pressable style={s.sheetOverlay} onPress={() => setSheetOpen(false)}>
-          <Pressable
-            style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 16) }]}
-            onPress={() => undefined}
-          >
-            <View style={s.sheetHandle} />
-            <AppText variant="h2" style={s.sheetTitle}>
-              More occasions
-            </AppText>
-            <AppText variant="caption" style={s.sheetSubtitle}>
-              Select the occasion you&rsquo;re celebrating
-            </AppText>
-
-            <View style={s.grid}>
-              {extras.map(occasion => (
-                <Tile
-                  key={occasion.id}
-                  label={occasion.label}
-                  icon={occasion.icon}
-                  photoUri={occasion.photoUri}
-                  tint={tintFor(occasion.id)}
-                  isSelected={occasion.id === selectedId}
-                  onPress={() => choose(occasion.id)}
-                />
-              ))}
-            </View>
-
-            <TouchableOpacity
-              style={s.sheetCancel}
-              onPress={() => setSheetOpen(false)}
-              accessibilityRole="button"
-            >
-              <AppText variant="body" style={s.sheetCancelText}>
-                Cancel
-              </AppText>
-            </TouchableOpacity>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      </ScrollView>
     </View>
   );
 }

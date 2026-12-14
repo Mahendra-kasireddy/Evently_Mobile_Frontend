@@ -8,6 +8,7 @@ import type {
 export const GET_USER_DETAILS_ENDPOINT = '/user/getUserDetails';
 export const LOGOUT_ENDPOINT = '/auth/logoutUser';
 export const SAVED_PACKAGES_ENDPOINT = '/user/saved-packages';
+export const WISHLIST_IDS_ENDPOINT = '/wishlist/ids';
 export const MY_INVITATIONS_ENDPOINT = '/invitation/mine';
 
 // Web's tokens, scoped to this screen — matching the other ported surfaces.
@@ -62,9 +63,10 @@ export const PROFILE_GROUPS: ProfileGroupSpec[] = [
     rows: [
       { action: 'bookings', icon: 'clipboard-text-outline', label: 'Bookings' },
       {
+        // Organizers, packages and events the customer kept for later.
         action: 'savedPackages',
         icon: 'heart-outline',
-        label: 'Saved packages',
+        label: 'Wishlist',
       },
       {
         action: 'invitations',

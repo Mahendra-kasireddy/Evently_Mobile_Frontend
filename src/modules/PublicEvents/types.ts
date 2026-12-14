@@ -36,6 +36,8 @@ export interface EventCard {
   venueName: string;
   city: string;
   startingPrice: number;
+  /** Tickets out so far, for the "people joined" faces. Older servers omit it. */
+  goingCount?: number;
   soldOut: boolean;
   /** Absent on older servers; read `soldOut` then. */
   saleState?: SaleState;
@@ -92,6 +94,8 @@ export interface EventDetail {
   saleState?: SaleState;
   salesOpenAt?: string | null;
   canBook: boolean;
+  /** Tickets out so far — the "N People are Joined" line. Older servers omit it. */
+  goingCount?: number;
   ticketTypes: TicketOption[];
   memories: {
     enabled: boolean;

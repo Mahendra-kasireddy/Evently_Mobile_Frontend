@@ -116,9 +116,8 @@ export type RootStackParamList = {
    * it in both navigators would be one screen with two routes.
    */
   /** The customer's own bookings, and the event tickets they hold. */
-  PublicEventDetail: { eventId: string };
-  /** Choosing a ticket type and how many, before the checkout. */
-  EventTicketSelection: { eventId: string; ticketTypeId?: string };
+  /** `openBooking` lands with the ticket sheet already up. */
+  PublicEventDetail: { eventId: string; openBooking?: boolean };
   /** The order summary and the one button that opens the payment. */
   EventCheckout: { eventId: string; ticketTypeId: string; quantity: number };
   /** Shown once the payment is verified and the tickets exist. */
@@ -163,6 +162,18 @@ export type RootStackParamList = {
    * those.
    */
   SeeAll: { kind: SeeAllKind };
+  /** The gallery list (two columns of photo tiles) for a Home section. */
+  List: {
+    kind:
+      | 'organizers'
+      | 'packages'
+      | 'events'
+      | 'eventsNear'
+      | 'coupons'
+      | 'yourEvents'
+      | 'occasions'
+      | 'bookings';
+  };
   /**
    * The two search screens behind Home's "tell us the basics" card.
    *
@@ -190,13 +201,13 @@ export type RootStackParamList = {
   GuestList: { bookingId?: string; title?: string } | undefined;
   /** What the customer has kept for later, from the Home carousel. */
   SavedPackages: undefined;
+  /** Organizers, packages and events the customer hearted; opens on `tab`. */
+  Wishlist: { tab?: 'organizers' | 'packages' | 'events' } | undefined;
   /**
    * Packages and organizers matching a query. `openFilters` is how the home
    * header's filter button lands with the sheet already up.
    */
-  Search:
-    | { kind?: 'packages' | 'organizers'; openFilters?: boolean }
-    | undefined;
+  Search: { openFilters?: boolean } | undefined;
   /** Every quote on one request, side by side. */
   /**
    * One request's quotes. `justSent` is the moment straight after sending it

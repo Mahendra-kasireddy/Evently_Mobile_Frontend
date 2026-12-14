@@ -21,7 +21,6 @@ import {
   HERO_DECOR_CIRCLE_COLOR,
   HERO_FIELD_ICON_BG,
   HOME_ACCENT_SOFT,
-  HOME_CANVAS,
   HOME_GREEN,
   HOME_HAIRLINE,
   HOME_NAVY,
@@ -1459,6 +1458,8 @@ export const planSmarterStyles = StyleSheet.create({
 
 export const sectionStyles = StyleSheet.create({
   block: { marginTop: spacing.xl },
+  /* A heading over cards that bring their own top margin. */
+  headSpacing: { marginTop: spacing.lg },
   headRow: {
     ...globalStyles.row,
     justifyContent: 'space-between',
@@ -1516,6 +1517,10 @@ export const sectionStyles = StyleSheet.create({
 
 export const seeAllStyles = StyleSheet.create({
   list: { paddingTop: spacing.sm, paddingBottom: spacing.xl, flexGrow: 1 },
+  /* The events deck sits in from the edges like every other card. */
+  deck: { paddingHorizontal: spacing.md },
+  /* The deck already pads the sides; the count lines up with the cards. */
+  countInDeck: { paddingHorizontal: 0, marginBottom: spacing.s12 },
   count: {
     color: textColor.textSecondary,
     paddingHorizontal: spacing.md,
@@ -1976,88 +1981,119 @@ export const eventHeroStyles = StyleSheet.create({
  */
 const OFFER_CARD_WIDTH = Dimensions.get('window').width - spacing.md * 2;
 
+/** The coupon ticket's stub width, and the notch bitten out at the tear. */
+const OFFER_STUB_WIDTH = 112;
+const OFFER_NOTCH = 18;
+
 export const offersStyles = StyleSheet.create({
   list: { paddingHorizontal: spacing.md, paddingTop: 12, gap: 12 },
+  /* A ticket: light panel, tear line, bright stub. */
   card: {
     width: OFFER_CARD_WIDTH,
-    minHeight: 156,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: HOME_HAIRLINE,
-    backgroundColor: HOME_CANVAS,
+    height: 176,
+    flexDirection: 'row',
+    borderRadius: 18,
     overflow: 'hidden',
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#ebebef',
+  },
+  panel: { flex: 1, overflow: 'hidden' },
+  decor: { position: 'absolute', top: 0, left: 0 },
+  panelBody: {
+    flex: 1,
     justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.sm,
   },
-  /* Room kept clear on the right for the art, so a long title wraps before it
-     reaches the disc rather than under it. */
-  body: { paddingVertical: 16, paddingLeft: 16, paddingRight: 132 },
-
-  /* The code, where the reference puts its category line. It is the part the
-     customer carries to a checkout. */
-  code: {
-    color: textColor.textSecondary,
-    ...typography.overline,
-  },
-  title: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-    marginTop: 6,
-  },
-
-  /* The figure, and only the figure, in the accent. */
-  /* Wraps rather than shrinks: the figure is the one thing on this card that
-     must never come out clipped. */
+  /* The code, as the reference's small spaced kicker. */
+  code: { color: '#241b2f', ...typography.overline, letterSpacing: 2 },
   valueRow: {
     ...globalStyles.row,
-    flexWrap: 'wrap',
     alignItems: 'baseline',
     gap: 6,
-    marginTop: 6,
+    marginTop: 2,
   },
+  /* The figure, huge and pale, like the reference's first word. */
   value: {
-    color: HERO_ACCENT_COLOR,
-    ...typography.h1,
-    flexShrink: 0,
+    color: '#b8b3c4',
+    ...typography.display,
+    fontSize: 40,
+    lineHeight: 46,
   },
-  valueNote: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    flexShrink: 1,
-  },
+  valueNote: { color: '#8d6bf0', ...typography.h3, flexShrink: 1 },
+  title: { color: '#241b2f', ...typography.h2, marginTop: 2 },
+  titleBig: { ...typography.h1, fontSize: 24, lineHeight: 30 },
+  terms: { color: '#6b6275', ...typography.caption, marginTop: 4 },
 
-  terms: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    marginTop: 6,
+  /* The tear line between panel and stub. */
+  tear: {
+    width: 2,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    zIndex: 2,
   },
+  dashes: {
+    flex: 1,
+    width: 0,
+    borderLeftWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(36,27,47,0.18)',
+    marginVertical: 4,
+  },
+  notch: {
+    width: OFFER_NOTCH,
+    height: OFFER_NOTCH,
+    borderRadius: OFFER_NOTCH / 2,
+    /* The page colour, so the notch reads as bitten out of the ticket. */
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#ebebef',
+  },
+  notchTop: { marginTop: -OFFER_NOTCH / 2 },
+  notchBottom: { marginBottom: -OFFER_NOTCH / 2 },
+
+  stub: { width: OFFER_STUB_WIDTH, overflow: 'hidden' },
+  /* "LIMITED OFFER" running up the stub's inner edge. */
+  stubSide: {
+    position: 'absolute',
+    left: -62,
+    top: 0,
+    bottom: 0,
+    width: 150,
+    justifyContent: 'center',
+    alignItems: 'center',
+    transform: [{ rotate: '-90deg' }],
+  },
+  stubSideText: {
+    color: 'rgba(255,255,255,0.85)',
+    ...typography.label,
+    letterSpacing: 2,
+    ...fontWeights.bold,
+  },
+  stubBody: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingLeft: 26,
+    paddingRight: spacing.s12,
+    gap: 4,
+  },
+  stubLabel: {
+    color: 'rgba(255,255,255,0.9)',
+    ...typography.label,
+    ...fontWeights.bold,
+  },
+  stubCode: { color: '#ffffff', ...typography.h3, ...fontWeights.bold },
   cta: {
     alignSelf: 'flex-start',
-    borderRadius: 999,
-    backgroundColor: HERO_ACCENT_COLOR,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    marginTop: 12,
-  },
-  ctaText: { color: textColor.textOnPrimary, ...typography.buttonSmall },
-
-  /*
-   * The reference has a photograph here. A platform coupon has no picture of
-   * its own and inventing one would be decorating a discount with somebody
-   * else's event, so the block is the offer's own mark: a soft disc running
-   * off the card's edge with the ticket glyph on it.
-   */
-  art: {
-    position: 'absolute',
-    right: -34,
-    top: -18,
-    bottom: -18,
-    width: 168,
-    borderRadius: 999,
-    backgroundColor: HOME_ACCENT_SOFT,
-    alignItems: 'center',
+    marginTop: 6,
+    paddingHorizontal: 12,
+    height: 28,
     justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: '#ffffff',
   },
-  artInner: { paddingRight: 30 },
+  ctaText: { color: '#241b2f', ...typography.label, ...fontWeights.bold },
 
   /* Which of them is on screen. Drawn only when there is more than one — a
      single dot under a single card says nothing. */
@@ -2168,12 +2204,20 @@ export const OCCASIONS_PER_PAGE = OCCASION_COLUMNS * OCCASION_ROWS;
  */
 const OCCASION_PAGE_WIDTH = Dimensions.get('window').width - spacing.md * 2;
 const OCCASION_COLUMN_WIDTH = OCCASION_PAGE_WIDTH / OCCASION_COLUMNS;
+/* In the single row: four and a bit across, so the fifth peeks in. */
+const OCCASION_ROW_TILE_WIDTH = Math.floor(OCCASION_COLUMN_WIDTH * 0.92);
+/** One tile plus the gap: the row snaps by this, so it always comes to rest
+ * with a whole tile at the left edge — never one cut in half. */
+export const OCCASION_ROW_STEP = OCCASION_ROW_TILE_WIDTH + spacing.xs;
 
 export const occasionGridStyles = StyleSheet.create({
   /* Without flexGrow: 0 the scroll view claims the column's leftover height
      and stretches its tiles down the page. */
   scroll: { flexGrow: 0, marginTop: 16 },
   scrollContent: { paddingHorizontal: spacing.md },
+  /* One row that scrolls: a fixed width per tile, a little of the next one
+     showing at the edge so it reads as scrollable. */
+  row: { paddingHorizontal: spacing.md, gap: spacing.xs },
   /*
    * One page is exactly the usable width, so four tiles fill a row and the
    * ninth starts the next page rather than dangling off the edge.
@@ -2184,7 +2228,7 @@ export const occasionGridStyles = StyleSheet.create({
     flexWrap: 'wrap',
     rowGap: spacing.md,
   },
-  tile: { width: OCCASION_COLUMN_WIDTH, alignItems: 'center', gap: 8 },
+  tile: { width: OCCASION_ROW_TILE_WIDTH, alignItems: 'center', gap: 8 },
   /* A rounded square of the occasion's own colour, lit from the top corner. */
   tileArt: {
     width: 66,
@@ -2550,14 +2594,15 @@ export const trustStripStyles = StyleSheet.create({
   },
 });
 
-/** The warm cream the "other events" banner's photo fades into. */
-export const OTHER_EVENT_CARD_BG = '#fbf1ea';
+/** The navy the "other events" banner's photo dissolves into. */
+export const OTHER_EVENT_CARD_BG = '#141c33';
 /** Side margin of the banner, matching every Home section's heading. */
 export const OTHER_EVENT_GUTTER = spacing.md;
 
 /*
- * "Your other events" — a banner per event: pill, title, date / city / guests,
- * a "View plan" button on the left, the occasion's photo on the right.
+ * "Your other events" — a dark banner per event: the occasion's photo on the
+ * right fading into navy, stage + bold title + facts in white on the left,
+ * a round white arrow in the corner.
  */
 export const otherEventCardStyles = StyleSheet.create({
   listContent: {
@@ -2566,85 +2611,68 @@ export const otherEventCardStyles = StyleSheet.create({
   },
   separator: { width: OTHER_EVENT_GUTTER / 2 },
   card: {
-    height: 188,
-    borderRadius: 24,
+    height: 168,
+    borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: OTHER_EVENT_CARD_BG,
-    borderWidth: 1,
-    borderColor: 'rgba(232,99,58,0.14)',
   },
-  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '62%' },
+  photo: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '68%' },
   photoImage: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  /* The bouquet sits on the right of a 3:2 image; pin its right edge. */
-  photoImageFloral: {
-    position: 'absolute',
-    top: -10,
-    right: -30,
-    bottom: -10,
-    width: 320,
+  /* Over the left 75%: solid navy at the edge, clear by the photo's middle. */
+  fadeAcross: { right: '25%' },
+  content: {
+    flex: 1,
+    padding: spacing.md,
+    paddingRight: spacing.xl + spacing.lg,
+    justifyContent: 'space-between',
   },
-  artLayer: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  photoFade: { position: 'absolute', top: 0, left: 0 },
-  content: { flex: 1, padding: spacing.md, justifyContent: 'space-between' },
   pillRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    maxWidth: '78%',
+    gap: spacing.sm,
+    maxWidth: '80%',
   },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     flexShrink: 1,
     gap: 6,
-    backgroundColor: colors.background,
-    borderRadius: 999,
+    height: 26,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   pillDot: { width: 7, height: 7, borderRadius: 4 },
-  pillText: { color: HERO_ACCENT_COLOR, ...typography.label },
-  countdown: {
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    backgroundColor: HOME_NAVY,
+  pillText: { color: '#ffffff', ...typography.label, ...fontWeights.semibold },
+  countdownText: {
+    color: 'rgba(255,255,255,0.8)',
+    ...typography.label,
+    ...fontWeights.semibold,
   },
-  countdownText: { color: textColor.textOnPrimary, ...typography.label },
-  title: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-    maxWidth: '70%',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: spacing.s12,
-    rowGap: 4,
-  },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { color: textColor.textPrimary, ...fontWeights.medium },
-  cta: {
-    flexDirection: 'row',
+  textBlock: { gap: 4, maxWidth: '72%' },
+  title: { color: '#ffffff', ...typography.h2 },
+  facts: { color: 'rgba(255,255,255,0.78)', ...typography.bodySmall },
+  arrow: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.md,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    borderRadius: 999,
-    overflow: 'hidden',
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    justifyContent: 'center',
+    backgroundColor: '#ffffff',
   },
-  ctaText: { color: textColor.textOnPrimary, ...typography.buttonSmall },
   progressTrack: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
-    height: 4,
-    backgroundColor: 'rgba(26,46,90,0.08)',
+    height: 3,
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
   progressFill: {
-    height: 4,
+    height: 3,
     borderTopRightRadius: 2,
     borderBottomRightRadius: 2,
   },
@@ -2652,10 +2680,10 @@ export const otherEventCardStyles = StyleSheet.create({
     position: 'absolute',
     top: spacing.s12,
     right: spacing.s12,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -140,9 +140,8 @@ export const styles = StyleSheet.create({
   newPlanButton: { marginTop: spacing.lg },
 });
 
-// "Step N of 4" + step name, shared by the Details hero and Categories.
+// "Step N of 4", at the right of the Plan header.
 export const stepPillStyles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stepPill: {
     backgroundColor: PLAN_ACCENT_SOFT,
     borderRadius: 999,
@@ -150,15 +149,6 @@ export const stepPillStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   stepPillText: { color: PLAN_ACCENT, ...typography.label },
-  labelPill: {
-    backgroundColor: colors.background,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: PLAN_BORDER,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  labelPillText: { color: textColor.textPrimary, ...typography.label },
 });
 
 // The Details step hero: step pills, a two-line heading and a floral corner.
@@ -204,9 +194,6 @@ export const heroStyles = StyleSheet.create({
     marginTop: spacing.sm,
     maxWidth: 250,
   },
-  plainSection: { marginBottom: spacing.lg },
-  plainHeading: { color: textColor.textPrimary },
-  plainSubtitle: { color: textColor.textSecondary, marginTop: spacing.xs },
 });
 
 /*
@@ -244,17 +231,13 @@ export const occasionPickerStyles = StyleSheet.create({
   section: { marginBottom: spacing.lg },
   sectionTitle: { ...sectionTitle, color: textColor.textPrimary },
   sectionSubtitle: { color: textColor.textSecondary, marginTop: 2 },
-  /* Three to a row, sized to the screen, so all six fit without scrolling. */
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: spacing.sm,
-    marginTop: spacing.s12,
-  },
+  /* One row that scrolls sideways, bleeding to the screen edges. */
+  row: { marginTop: spacing.s12, marginHorizontal: -spacing.md },
+  rowContent: { gap: spacing.sm, paddingHorizontal: spacing.md },
   card: {
-    width: '31.8%',
-    height: 92,
+    width: 96,
+    height: 96,
+    paddingHorizontal: spacing.xs,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
@@ -296,47 +279,6 @@ export const occasionPickerStyles = StyleSheet.create({
   photoCircleOn: { borderColor: PLAN_ACCENT },
   label: { color: textColor.textPrimary, ...typography.label },
   labelSelected: { ...fontWeights.bold },
-  sheetOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(14,26,51,0.45)',
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: colors.background,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-  },
-  sheetHandle: {
-    alignSelf: 'center',
-    width: 40,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: PLAN_BORDER,
-    marginBottom: spacing.md,
-  },
-  sheetTitle: {
-    color: textColor.textPrimary,
-    ...fontWeights.bold,
-    textAlign: 'center',
-  },
-  sheetSubtitle: {
-    color: textColor.textSecondary,
-    textAlign: 'center',
-    marginTop: 2,
-    marginBottom: spacing.xs,
-  },
-  sheetCancel: {
-    height: 48,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: PLAN_BORDER,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.md,
-  },
-  sheetCancelText: { color: textColor.textPrimary, ...fontWeights.bold },
 });
 
 // Web's EventDetailsForm.module.css `.control`: a single bordered pill with an
@@ -452,7 +394,7 @@ export const eventDetailsStyles = StyleSheet.create({
   rowBody: { flex: 1, gap: 2 },
   rowCaption: { color: textColor.textSecondary, ...typography.caption },
   rowValue: { color: textColor.textPrimary, ...typography.h3 },
-  rowPlaceholder: { color: textColor.textSecondary, ...typography.bodyLarge },
+  rowPlaceholder: { color: textColor.textSecondary, ...typography.bodySmall },
   rowInput: {
     color: textColor.textPrimary,
     ...inputTypography.bodyLarge,
@@ -464,6 +406,8 @@ export const eventDetailsStyles = StyleSheet.create({
     minHeight: 0,
     height: 22,
   },
+  /* Empty, it shows the placeholder — as small as the other rows' hints. */
+  rowInputEmpty: { ...inputTypography.bodySmall },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -829,59 +773,36 @@ export const categoriesStepStyles = StyleSheet.create({
 
 export const organizersStyles = StyleSheet.create({
   section: { marginBottom: spacing.lg },
-  searchBar: {
+  toolbar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: spacing.sm,
-    height: 50,
-    borderRadius: 16,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.xs,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: PLAN_BORDER,
   },
-  searchInput: {
+  toolbarText: {
     flex: 1,
-    color: textColor.textPrimary,
-    ...inputTypography.body,
-    borderWidth: 0,
-    borderRadius: 0,
-    backgroundColor: 'transparent',
-    paddingHorizontal: 0,
-    paddingVertical: 0,
+    color: textColor.textSecondary,
+    ...fontWeights.medium,
   },
   filterIcon: {
     width: 40,
     height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: PLAN_BORDER,
+    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filterDot: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: 6,
+    right: 6,
     width: 7,
     height: 7,
     borderRadius: 4,
     backgroundColor: PLAN_ACCENT,
   },
-  sortRow: { marginTop: spacing.s12, marginHorizontal: -spacing.md },
-  sortRowContent: { gap: spacing.sm, paddingHorizontal: spacing.md },
-  sortChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: spacing.md,
-    height: 36,
-    borderRadius: 999,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: PLAN_BORDER,
-  },
-  sortChipActive: { backgroundColor: PLAN_ACCENT, borderColor: PLAN_ACCENT },
-  sortChipText: { color: textColor.textPrimary, ...fontWeights.medium },
-  sortChipTextActive: { color: textColor.textOnPrimary, ...fontWeights.bold },
   multiHint: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -926,6 +847,7 @@ export const organizersStyles = StyleSheet.create({
   },
   cardSelected: { borderColor: PLAN_ACCENT },
   cardMuted: { opacity: 0.6 },
+  cardPressed: { opacity: 0.85 },
   photo: { width: 84, height: 96, borderRadius: 12 },
   photoFallback: { alignItems: 'center', justifyContent: 'center' },
   photoInitials: { color: colors.onPrimary },

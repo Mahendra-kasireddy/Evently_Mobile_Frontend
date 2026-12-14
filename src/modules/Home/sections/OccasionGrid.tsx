@@ -12,7 +12,7 @@ import {
   SECTION_TONE_GRADIENT,
 } from '../constants';
 import {
-  OCCASIONS_PER_PAGE,
+  OCCASION_ROW_STEP,
   OCCASION_TILE_ART,
   occasionGridStyles as s,
 } from '../styles';
@@ -22,6 +22,8 @@ import { SectionHead } from './SectionHead';
 interface OccasionGridProps {
   data: OccasionsViewModel;
   onPressOccasion: (occasionId: string) => void;
+  /** "See all" beside the heading — every occasion, in the List screen. */
+  onPressSeeAll?: () => void;
 }
 
 /**
@@ -96,61 +98,47 @@ function Tile({ tile, onPress }: { tile: OccasionTile; onPress: () => void }) {
 }
 
 /**
- * "Plan something new" — every occasion the platform serves, at once.
+ * "Plan any celebration" — the occasions as one row that scrolls sideways,
+ * with "See all" for the full list.
  *
- * Two rows, always — four across, and the rest scroll sideways.
- *
- * Height is the thing being protected. Eleven occasions as a wrapping grid is
- * three rows, and every row this section grows is a row the sections under it
- * lose; as half-width cards, which is what this used to be, it was six. Two
- * rows is enough to read the shape of the list, and anything past the eighth
- * is one swipe away rather than a taller screen for everybody.
- *
- * Laid out as pages of eight rather than as columns of two. A column-major
- * fill keeps neighbours together when you swipe, but it also means six
- * occasions draw as three columns — three across the top, not four — and the
- * first row of a category list is the row people actually read. Each page is
- * a full-width four-by-two grid filled the way it is read: across, then down.
- *
- * With eight or fewer there is one page and nothing scrolls, so the common
- * case is a plain static grid and the scroller only appears when there is
- * genuinely something off-screen.
+ * One row keeps the section short however many occasions the admin adds;
+ * the rest are a swipe away, or all of them in the List screen.
  *
  * The earned line each tile used to carry — "Most planned", or the lowest
  * price an organizer actually published — has no room at this size and is
  * kept for the screen reader rather than invented somewhere else.
  */
-export function OccasionGrid({ data, onPressOccasion }: OccasionGridProps) {
+export function OccasionGrid({
+  data,
+  onPressOccasion,
+  onPressSeeAll,
+}: OccasionGridProps) {
   if (data.items.length === 0) return null;
-
-  const pages: OccasionTile[][] = [];
-  for (let i = 0; i < data.items.length; i += OCCASIONS_PER_PAGE) {
-    pages.push(data.items.slice(i, i + OCCASIONS_PER_PAGE));
-  }
 
   return (
     <View>
-      {/* No strapline: the tiles are the instruction. */}
-      <SectionHead title={data.title} tone={SECTION_TONE_GRADIENT.occasions} />
+      <SectionHead
+        title={data.title}
+        tone={SECTION_TONE_GRADIENT.occasions}
+        actionLabel={onPressSeeAll ? 'See all' : undefined}
+        onPressAction={onPressSeeAll}
+        testID="occasions-see-all"
+      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={s.scroll}
-        contentContainerStyle={s.scrollContent}
-        /* A page at a time, so a swipe never leaves half a column showing. */
-        pagingEnabled={pages.length > 1}
-        scrollEnabled={pages.length > 1}
+        contentContainerStyle={s.row}
+        decelerationRate="fast"
+        snapToInterval={OCCASION_ROW_STEP}
+        snapToAlignment="start"
       >
-        {pages.map(page => (
-          <View key={page[0].id} style={s.page}>
-            {page.map(tile => (
-              <Tile
-                key={tile.id}
-                tile={tile}
-                onPress={() => onPressOccasion(tile.id)}
-              />
-            ))}
-          </View>
+        {data.items.map(tile => (
+          <Tile
+            key={tile.id}
+            tile={tile}
+            onPress={() => onPressOccasion(tile.id)}
+          />
         ))}
       </ScrollView>
     </View>

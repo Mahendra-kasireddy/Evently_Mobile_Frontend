@@ -1,5 +1,6 @@
 import type { OrganizerDTO, PackageItemDTO } from '../Home/types';
 
+/** The server's own kinds; `events` is searched through the event catalogue. */
 export type SearchKind = 'all' | 'packages' | 'organizers';
 
 /** GET /search — the same shapes Home renders, so one card serves both. */

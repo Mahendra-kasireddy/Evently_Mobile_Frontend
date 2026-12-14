@@ -104,6 +104,7 @@ export const typographyWeights: Record<
 const withoutLeading = ({ lineHeight: _lh, ...rest }: TextStyle): TextStyle =>
   rest;
 export const inputTypography = {
+  bodySmall: withoutLeading(typography.bodySmall),
   body: withoutLeading(typography.body),
   bodyLarge: withoutLeading(typography.bodyLarge),
 } as const;

@@ -1,6 +1,17 @@
 import { absoluteFileUrl } from '../../services/urls';
-import { BUSINESS_GROUP_TITLE, PROFILE_COPY, PROFILE_GROUPS, ROLE_LABEL, SWITCH_ROWS } from './constants';
-import type { BusinessView, ProfileGroupSpec, ProfileViewModel, UserDetailsDTO } from './types';
+import {
+  BUSINESS_GROUP_TITLE,
+  PROFILE_COPY,
+  PROFILE_GROUPS,
+  ROLE_LABEL,
+  SWITCH_ROWS,
+} from './constants';
+import type {
+  BusinessView,
+  ProfileGroupSpec,
+  ProfileViewModel,
+  UserDetailsDTO,
+} from './types';
 
 /**
  * The monogram on the avatar.
@@ -49,7 +60,8 @@ export function maskPhone(phone: string | null | undefined): string {
 
   const KEEP_START = 5;
   const KEEP_END = 2;
-  if (digits.length <= KEEP_START + KEEP_END + 1) return `${DIAL_CODE} ${digits}`;
+  if (digits.length <= KEEP_START + KEEP_END + 1)
+    return `${DIAL_CODE} ${digits}`;
 
   const head = digits.slice(0, KEEP_START);
   const tail = digits.slice(-KEEP_END);
@@ -73,9 +85,11 @@ export function mapProfile(user: UserDetailsDTO): ProfileViewModel {
     maskedPhone: maskPhone(user.phone),
     // Every role the account holds: one that is both customer and organizer
     // previously read as "Customer" alone.
-    roles: roles.map((role) => ROLE_LABEL[role] ?? role).filter(Boolean),
+    roles: roles.map(role => ROLE_LABEL[role] ?? role).filter(Boolean),
     isOrganizer: roles.includes('organizer'),
-    businessViews: (['organizer', 'vendor'] as const).filter((view) => roles.includes(view)),
+    businessViews: (['organizer', 'vendor'] as const).filter(view =>
+      roles.includes(view),
+    ),
   };
 }
 
@@ -86,18 +100,23 @@ export function mapProfile(user: UserDetailsDTO): ProfileViewModel {
  * the top, and loses "List your business" — dropped rather than disabled: a
  * greyed-out row invites a tap that will do nothing.
  */
-export function groupsFor(businessViews: readonly BusinessView[]): ProfileGroupSpec[] {
+export function groupsFor(
+  businessViews: readonly BusinessView[],
+): ProfileGroupSpec[] {
   if (businessViews.length === 0) return PROFILE_GROUPS;
   const business: ProfileGroupSpec = {
     key: 'business',
     title: BUSINESS_GROUP_TITLE,
-    rows: businessViews.map((view) => SWITCH_ROWS[view]),
+    rows: businessViews.map(view => SWITCH_ROWS[view]),
   };
   return [
     business,
-    ...PROFILE_GROUPS.map((group) =>
+    ...PROFILE_GROUPS.map(group =>
       group.key === 'more'
-        ? { ...group, rows: group.rows.filter((row) => row.action !== 'listBusiness') }
+        ? {
+            ...group,
+            rows: group.rows.filter(row => row.action !== 'listBusiness'),
+          }
         : group,
     ),
   ];

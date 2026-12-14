@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
@@ -14,6 +13,7 @@ import { SECTION_TONE_GRADIENT } from '../constants';
 import { organizerRowStyles as s } from '../styles';
 import { SectionHead } from './SectionHead';
 import type { OrganizerItem, TopOrganizersViewModel } from '../types';
+import { useWishlist } from '../../Wishlist/store';
 
 interface TopOrganizersProps {
   data: TopOrganizersViewModel;
@@ -149,7 +149,7 @@ function OrganizerCard({
           </View>
         ) : null}
 
-        {/* Session-only for now: there is no saved-organizers API yet. */}
+        {/* Saved to the wishlist, shared with every other heart. */}
         <TouchableOpacity
           style={s.heart}
           onPress={onToggleSaved}
@@ -269,11 +269,7 @@ export function TopOrganizers({
   onPressChangeCity,
   layout = 'carousel',
 }: TopOrganizersProps) {
-  const [saved, setSaved] = useState<string[]>([]);
-  const toggleSaved = (id: string) =>
-    setSaved(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id],
-    );
+  const wishlist = useWishlist();
 
   const cards = data.items.map((item, index) => (
     <OrganizerCard
@@ -281,8 +277,8 @@ export function TopOrganizers({
       item={item}
       index={index}
       inGrid={layout === 'grid'}
-      isSaved={saved.includes(item.id)}
-      onToggleSaved={() => toggleSaved(item.id)}
+      isSaved={wishlist.has('organizers', item.id)}
+      onToggleSaved={() => wishlist.toggle('organizers', item.id)}
       onPress={() => onPressOrganizer(item.id)}
     />
   ));

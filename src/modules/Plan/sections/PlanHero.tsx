@@ -3,51 +3,15 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { AppText } from '../../../Components';
 import { PLAN_BG } from '../constants';
 import { heroStyles } from '../styles';
-import type { PlanTrustDTO } from '../types';
-import { StepPills } from './StepPills';
 
 const HERO_FLOWERS = require('../../../assets/images/flowers_workspace.png');
 
 interface PlanHeroProps {
   occasionLabel: string;
-  isDetailsStep: boolean;
-  heading: string;
-  subtitle: string;
-  trust: PlanTrustDTO[];
-  /** 1-based position of the current step, for the "Step 1 of 4" pill. */
-  stepNumber: number;
-  stepCount: number;
-  stepLabel: string;
 }
 
-/** Only the Details step gets the illustrated floral hero — every other step
- * gets a plain page heading, matching web's Component.tsx exactly. */
-export function PlanHero({
-  occasionLabel,
-  isDetailsStep,
-  heading,
-  subtitle,
-  stepNumber,
-  stepCount,
-  stepLabel,
-}: PlanHeroProps) {
-  if (!isDetailsStep) {
-    return (
-      <View style={heroStyles.plainSection}>
-        {heading ? (
-          <AppText variant="h2" style={heroStyles.plainHeading}>
-            {heading}
-          </AppText>
-        ) : null}
-        {subtitle ? (
-          <AppText variant="body" style={heroStyles.plainSubtitle}>
-            {subtitle}
-          </AppText>
-        ) : null}
-      </View>
-    );
-  }
-
+/** The Details step's illustrated floral hero. The other steps have none. */
+export function PlanHero({ occasionLabel }: PlanHeroProps) {
   return (
     <View style={heroStyles.section}>
       {/* Flowers in the top-right corner, dissolving into the page on the
@@ -85,12 +49,6 @@ export function PlanHero({
           />
         </Svg>
       </View>
-
-      <StepPills
-        stepNumber={stepNumber}
-        stepCount={stepCount}
-        stepLabel={stepLabel}
-      />
 
       <AppText variant="h1" style={heroStyles.heading}>
         {/* Names the chosen occasion, so picking Birthday below retitles

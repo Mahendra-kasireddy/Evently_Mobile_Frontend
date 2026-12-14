@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -10,70 +10,150 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { EventlyIcon, AppText } from '../../Components';
+import { AppText, EventlyIcon } from '../../Components';
 import { colors } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
-import { Packages } from '../Home/sections/Packages';
-import { TopOrganizers } from '../Home/sections/TopOrganizers';
-import { mapPackages, mapTopOrganizers } from '../Home/utils';
-import type { HomeFeedDTO } from '../Home/types';
+import type { OrganizerDTO, PackageItemDTO } from '../Home/types';
+import type { EventCard } from '../PublicEvents/types';
+import { useWishlist } from '../Wishlist/store';
 import { SEARCH_ACCENT, SEARCH_COPY as COPY } from './constants';
 import { useSearchContainer } from './container';
+import {
+  addRecentEvent,
+  addRecentOrganizer,
+  addRecentTerm,
+  clearRecentTerms,
+  removeRecentTerm,
+  useRecentSearches,
+} from './recent';
 import { FilterSheet } from './sections/FilterSheet';
+import {
+  EventSearchCard,
+  ExpertCard,
+  PackageSearchCard,
+} from './sections/SearchCards';
 import { styles as s } from './styles';
-import type { SearchKind } from './types';
 
-type SearchNavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type Nav = NativeStackNavigationProp<RootStackParamList>;
 type SearchRouteProp = RouteProp<RootStackParamList, 'Search'>;
 
-const TABS: Array<{ key: SearchKind; label: string }> = [
-  { key: 'all', label: 'All' },
-  { key: 'packages', label: COPY.packages },
-  { key: 'organizers', label: COPY.organizers },
-];
+/** A section heading with an optional "See All". */
+function SectionHead({
+  title,
+  action,
+  onAction,
+  testID,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+  testID?: string;
+}) {
+  return (
+    <View style={s.sectionHead}>
+      <AppText variant="h3" style={s.sectionTitle}>
+        {title}
+      </AppText>
+      {action && onAction ? (
+        <TouchableOpacity
+          onPress={onAction}
+          hitSlop={8}
+          accessibilityRole="button"
+          testID={testID}
+        >
+          <AppText variant="bodySmall" style={s.sectionLink}>
+            {action}
+          </AppText>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+/** Cards in a row that scrolls sideways. */
+function Row({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={s.row}
+    >
+      {children}
+    </ScrollView>
+  );
+}
 
 /**
- * Packages and organizers matching what the customer typed.
+ * Search: events, experts (organizers) and packages.
  *
- * The results reuse Home's own cards rather than defining leaner ones: a
- * package found by searching is the same package, and a second card would be a
- * second place for its price, rating and save state to drift. They are fed
- * through the same mappers by wrapping the response in the shape those
- * mappers read — cheaper than duplicating them, and it means a change to how a
- * price is printed lands in both places at once.
+ * Before anything is typed it shows what the customer searched lately — the
+ * words as chips, then the events and experts they opened — or, with no
+ * history yet, what is popular. As they type, results arrive in the same
+ * cards: an Events row, an Experts row and a Packages row.
  */
 export function SearchScreen() {
-  const navigation = useNavigation<SearchNavigationProp>();
+  const navigation = useNavigation<Nav>();
   const { params } = useRoute<SearchRouteProp>();
-  const container = useSearchContainer(params?.kind ?? 'all');
+  const container = useSearchContainer();
+  const recent = useRecentSearches();
+  const wishlist = useWishlist();
   const [filtersOpen, setFiltersOpen] = useState(params?.openFilters === true);
+  const { results, isLoading, errorMessage, isHome } = container;
 
-  const { results, isIdle, isLoading, errorMessage } = container;
+  /* Whatever is in the box when the customer leaves is a search they ran:
+     keep it, so the last few come back as Recent Search chips. */
+  const queryRef = useRef(container.query);
+  queryRef.current = container.query;
+  useEffect(() => () => addRecentTerm(queryRef.current), []);
 
-  /*
-   * A blank search with no filters is "show me everything" — so when that
-   * comes back empty, there is nothing on the platform yet, not nothing that
-   * matched. The search field, filters and tabs would only be tools for an
-   * empty page, so they step aside. A typed search or a filter that finds
-   * nothing keeps them, so it can be changed.
-   */
-  const nothingYet =
-    !isIdle &&
-    !isLoading &&
-    !errorMessage &&
-    results.total === 0 &&
-    !container.query.trim() &&
-    container.activeFilterCount === 0 &&
-    container.kind === 'all';
+  /* Opening something from a search keeps the words, and the thing itself. */
+  const remember = () => addRecentTerm(container.query);
+  const openEvent = (event: EventCard) => {
+    remember();
+    addRecentEvent(event);
+    navigation.navigate('PublicEventDetail', { eventId: event.id });
+  };
+  const openExpert = (organizer: OrganizerDTO) => {
+    remember();
+    addRecentOrganizer(organizer);
+    navigation.navigate('Organizer', {
+      organizerId: organizer.id,
+      name: organizer.name,
+    });
+  };
+  const openPackage = (item: PackageItemDTO) => {
+    remember();
+    navigation.navigate('Main', {
+      screen: 'Plan',
+      params: { occasionId: item.art },
+    });
+  };
 
-  // The mappers read a home payload; only these fields are consulted, and
-  // giving them the search response keeps one set of card-building rules.
-  const asFeed = {
-    packages: results.packages,
-    topOrganizers: results.organizers,
-  } as HomeFeedDTO;
-  const packages = mapPackages(asFeed);
-  const organizers = mapTopOrganizers(asFeed);
+  const eventCard = (event: EventCard) => (
+    <EventSearchCard
+      key={event.id}
+      event={event}
+      saved={wishlist.has('events', event.id)}
+      onToggleSaved={() => wishlist.toggle('events', event.id)}
+      onPress={() => openEvent(event)}
+    />
+  );
+  const expertCard = (organizer: OrganizerDTO) => (
+    <ExpertCard
+      key={organizer.id}
+      organizer={organizer}
+      onPress={() => openExpert(organizer)}
+    />
+  );
+  const packageCard = (item: PackageItemDTO) => (
+    <PackageSearchCard
+      key={item.id}
+      item={item}
+      saved={wishlist.has('packages', item.id)}
+      onToggleSaved={() => wishlist.toggle('packages', item.id)}
+      onPress={() => openPackage(item)}
+    />
+  );
 
   const bar = (
     <View style={s.bar}>
@@ -85,90 +165,173 @@ export function SearchScreen() {
       >
         <EventlyIcon name="chevron-left" size={26} color={colors.text} />
       </TouchableOpacity>
-
-      {nothingYet ? (
-        <AppText variant="h3" style={s.barTitle}>
-          {COPY.title}
-        </AppText>
-      ) : (
-        <>
-          <View style={s.field}>
-            <EventlyIcon name="magnify" size={17} color={colors.textMuted} />
-            <TextInput
-              style={s.input}
-              value={container.query}
-              onChangeText={container.setQuery}
-              onSubmitEditing={container.runSearch}
-              placeholder={COPY.placeholder}
-              placeholderTextColor={colors.textMuted}
-              returnKeyType="search"
-              autoFocus={!params?.openFilters}
-              accessibilityLabel={COPY.placeholder}
-            />
-          </View>
-
+      <View style={s.field}>
+        <EventlyIcon name="magnify" size={17} color={colors.textMuted} />
+        <TextInput
+          style={s.input}
+          value={container.query}
+          onChangeText={container.setQuery}
+          onSubmitEditing={() => {
+            remember();
+            container.runSearch();
+          }}
+          placeholder={COPY.placeholder}
+          placeholderTextColor={colors.textMuted}
+          returnKeyType="search"
+          autoFocus={!params?.openFilters}
+          accessibilityLabel={COPY.placeholder}
+          testID="search-input"
+        />
+        {container.query ? (
           <TouchableOpacity
-            style={s.filterButton}
-            activeOpacity={0.85}
-            onPress={() => setFiltersOpen(true)}
+            onPress={() => container.setQuery('')}
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={
-              container.activeFilterCount > 0
-                ? `${COPY.filters}, ${container.activeFilterCount} set`
-                : COPY.filters
-            }
+            accessibilityLabel="Clear search"
           >
             <EventlyIcon
-              name="tune-variant"
-              size={18}
-              color={colors.onPrimary}
+              name="close-circle"
+              size={17}
+              color={colors.textMuted}
             />
-            {container.activeFilterCount > 0 ? (
-              <View style={s.filterBadge}>
-                <AppText variant="label" style={s.filterBadgeText}>
-                  {container.activeFilterCount}
-                </AppText>
-              </View>
-            ) : null}
           </TouchableOpacity>
-        </>
-      )}
-    </View>
-  );
-
-  const tabs = (
-    <View style={s.tabs} accessibilityRole="tablist">
-      {TABS.map(tab => {
-        const on = container.kind === tab.key;
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            style={[s.tab, on && s.tabOn]}
-            activeOpacity={0.8}
-            onPress={() => container.setKind(tab.key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
-          >
-            <AppText variant="bodySmall" style={[s.tabText, on && s.tabTextOn]}>
-              {tab.label}
+        ) : null}
+      </View>
+      <TouchableOpacity
+        style={s.filterButton}
+        activeOpacity={0.85}
+        onPress={() => setFiltersOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={
+          container.activeFilterCount > 0
+            ? `${COPY.filters}, ${container.activeFilterCount} set`
+            : COPY.filters
+        }
+      >
+        <EventlyIcon name="tune-variant" size={18} color={colors.onPrimary} />
+        {container.activeFilterCount > 0 ? (
+          <View style={s.filterBadge}>
+            <AppText variant="label" style={s.filterBadgeText}>
+              {container.activeFilterCount}
             </AppText>
-          </TouchableOpacity>
-        );
-      })}
+          </View>
+        ) : null}
+      </TouchableOpacity>
     </View>
   );
 
-  const body = () => {
-    // Keep the last results on screen while the next keystroke's search runs;
-    // blanking them to a spinner on every letter reads as flicker.
-    if (isLoading && (isIdle || results.total === 0)) {
+  /* Nothing typed: recent searches, or what is popular. */
+  const home = () => {
+    const events = recent.events.length
+      ? recent.events
+      : container.discover.events;
+    const experts = recent.organizers.length
+      ? recent.organizers
+      : container.discover.organizers;
+    return (
+      <ScrollView
+        contentContainerStyle={s.list}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {recent.terms.length ? (
+          <View style={s.section}>
+            <SectionHead
+              title={COPY.recentSearch}
+              action={COPY.clearAll}
+              onAction={clearRecentTerms}
+              testID="recent-clear-all"
+            />
+            <View style={s.chips}>
+              {recent.terms.map(term => (
+                <View key={term} style={s.chip}>
+                  <TouchableOpacity
+                    onPress={() => container.setQuery(term)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Search ${term}`}
+                  >
+                    <AppText variant="bodySmall" style={s.chipText}>
+                      {term}
+                    </AppText>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => removeRecentTerm(term)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${term}`}
+                  >
+                    <EventlyIcon
+                      name="close"
+                      size={14}
+                      color={colors.textMuted}
+                    />
+                  </TouchableOpacity>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+
+        {events.length ? (
+          <View style={s.section}>
+            <SectionHead
+              title={
+                recent.events.length ? COPY.recentEvents : COPY.popularEvents
+              }
+              action={COPY.seeAll}
+              onAction={() => navigation.navigate('List', { kind: 'events' })}
+              testID="search-events-see-all"
+            />
+            <Row>{events.map(e => eventCard(e))}</Row>
+          </View>
+        ) : null}
+
+        {experts.length ? (
+          <View style={s.section}>
+            <SectionHead
+              title={
+                recent.organizers.length ? COPY.recentExperts : COPY.topExperts
+              }
+              action={COPY.seeAll}
+              onAction={() =>
+                navigation.navigate('List', { kind: 'organizers' })
+              }
+              testID="search-experts-see-all"
+            />
+            <Row>{experts.map(o => expertCard(o))}</Row>
+          </View>
+        ) : null}
+
+        {!recent.terms.length && !events.length && !experts.length ? (
+          <View style={s.centered}>
+            <View style={s.centeredIcon}>
+              <EventlyIcon name="magnify" size={28} color={SEARCH_ACCENT} />
+            </View>
+            <AppText variant="h2" style={s.emptyTitle}>
+              {COPY.idleTitle}
+            </AppText>
+            <AppText variant="body" style={s.emptyBody}>
+              {COPY.idleBody}
+            </AppText>
+          </View>
+        ) : null}
+      </ScrollView>
+    );
+  };
+
+  /* Something typed or filtered: results. */
+  const found = () => {
+    const total =
+      results.events.length +
+      results.organizers.length +
+      results.packages.length;
+    if (isLoading && total === 0) {
       return (
         <View style={s.centered}>
           <ActivityIndicator size="large" color={SEARCH_ACCENT} />
         </View>
       );
     }
-
     if (errorMessage) {
       return (
         <View style={s.centered}>
@@ -192,46 +355,7 @@ export function SearchScreen() {
         </View>
       );
     }
-
-    // Before the first search there is nothing to say about results, so the
-    // screen says what it can be asked instead of showing an empty state.
-    if (isIdle) {
-      return (
-        <View style={s.centered}>
-          <View style={s.centeredIcon}>
-            <EventlyIcon name="magnify" size={28} color={SEARCH_ACCENT} />
-          </View>
-          <AppText variant="h2" style={s.emptyTitle}>
-            {COPY.idleTitle}
-          </AppText>
-          <AppText variant="body" style={s.emptyBody}>
-            {COPY.idleBody}
-          </AppText>
-        </View>
-      );
-    }
-
-    if (nothingYet) {
-      return (
-        <View style={[s.centered, s.centeredLifted]}>
-          <View style={s.centeredIcon}>
-            <EventlyIcon
-              name="storefront-outline"
-              size={28}
-              color={SEARCH_ACCENT}
-            />
-          </View>
-          <AppText variant="h2" style={s.emptyTitle}>
-            {COPY.nothingYetTitle}
-          </AppText>
-          <AppText variant="body" style={s.emptyBody}>
-            {COPY.nothingYetBody}
-          </AppText>
-        </View>
-      );
-    }
-
-    if (results.total === 0) {
+    if (total === 0) {
       return (
         <View style={s.centered}>
           <AppText variant="h2" style={s.emptyTitle}>
@@ -248,35 +372,24 @@ export function SearchScreen() {
       <ScrollView
         contentContainerStyle={s.list}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
-        {packages ? (
+        {results.events.length ? (
           <View style={s.section}>
-            <Packages
-              data={packages}
-              onPressPackage={item =>
-                navigation.navigate('Main', {
-                  screen: 'Plan',
-                  params: { occasionId: item.art },
-                })
-              }
-              onPressSeeAll={() => container.setKind('packages')}
-              savedIds={[]}
-              onToggleSaved={() => {}}
-            />
+            <SectionHead title={COPY.events} />
+            <Row>{results.events.map(e => eventCard(e))}</Row>
           </View>
         ) : null}
-
-        {organizers ? (
+        {results.organizers.length ? (
           <View style={s.section}>
-            <TopOrganizers
-              data={organizers}
-              onPressOrganizer={organizerId =>
-                navigation.navigate('Organizer', { organizerId })
-              }
-              onPressSeeAll={() => container.setKind('organizers')}
-              onPressChangeCity={() => navigation.navigate('Location')}
-              layout="grid"
-            />
+            <SectionHead title={COPY.experts} />
+            <Row>{results.organizers.map(o => expertCard(o))}</Row>
+          </View>
+        ) : null}
+        {results.packages.length ? (
+          <View style={s.section}>
+            <SectionHead title={COPY.packages} />
+            <Row>{results.packages.map(p => packageCard(p))}</Row>
           </View>
         ) : null}
       </ScrollView>
@@ -286,8 +399,7 @@ export function SearchScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       {bar}
-      {nothingYet ? null : tabs}
-      {body()}
+      {isHome ? home() : found()}
       <FilterSheet
         visible={filtersOpen}
         filters={container.filters}
@@ -295,10 +407,7 @@ export function SearchScreen() {
         cities={container.cities}
         onSelect={container.setFilter}
         onClear={container.clearFilters}
-        onClose={() => {
-          setFiltersOpen(false);
-          container.runSearch();
-        }}
+        onClose={() => setFiltersOpen(false)}
       />
     </SafeAreaView>
   );

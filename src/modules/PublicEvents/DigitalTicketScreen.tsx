@@ -3,198 +3,222 @@ import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
   ActivityIndicator,
+  Image,
+  Linking,
+  Platform,
   ScrollView,
+  Share,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, {
-  Defs,
-  LinearGradient,
-  Rect,
-  SvgXml,
-  Stop,
-} from 'react-native-svg';
-import { EventlyIcon, AppText } from '../../Components';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { SvgXml } from 'react-native-svg';
+import { AppText, EventlyIcon } from '../../Components';
+import { absoluteFileUrl } from '../../services/urls';
 import type { RootStackParamList } from '../../navigation/types';
-import { PUBLIC_EVENTS_COPY, formatEventWhen } from './constants';
+import { PUBLIC_EVENTS_COPY } from './constants';
 import { useDigitalTicket } from './hooks';
-import { PE_TICKET_BOTTOM, PE_TICKET_TOP, passUi as s, ui } from './ui.styles';
+import { PE_NAVY } from './styles';
+import { ticketStyles as s } from './ticket.styles';
+import type { DigitalTicket } from './types';
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'DigitalTicket'>;
 type Route = RouteProp<RootStackParamList, 'DigitalTicket'>;
 
-function Backdrop() {
-  return (
-    <Svg style={ui.fill} width="100%" height="100%">
-      <Defs>
-        <LinearGradient id="ticketBackdrop" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={PE_TICKET_TOP} />
-          <Stop offset="1" stopColor={PE_TICKET_BOTTOM} />
-        </LinearGradient>
-      </Defs>
-      <Rect
-        x={0}
-        y={0}
-        width="100%"
-        height="100%"
-        fill="url(#ticketBackdrop)"
-      />
-    </Svg>
-  );
+/** "Sep 11, 2026" and "20:00", in the event's own time zone. */
+function dateAndTime(iso: string | null, timezone: string) {
+  if (!iso) return { date: '—', time: '—' };
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return { date: '—', time: '—' };
+  const fmt = (opts: Intl.DateTimeFormatOptions) => {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        ...opts,
+        timeZone: timezone || undefined,
+      }).format(at);
+    } catch {
+      return new Intl.DateTimeFormat('en-US', opts).format(at);
+    }
+  };
+  return {
+    date: fmt({ month: 'short', day: 'numeric', year: 'numeric' }),
+    time: fmt({ hour: '2-digit', minute: '2-digit', hour12: false }),
+  };
 }
 
-function Fact({ k, v }: { k: string; v: string }) {
+/** Maps, pointed at the venue: its pin when it has one, else its address. */
+function openDirections(ticket: DigitalTicket) {
+  const v = ticket.venue ?? {};
+  const place = [v.name, v.address, v.city].filter(Boolean).join(', ');
+  const hasPin =
+    typeof v.latitude === 'number' && typeof v.longitude === 'number';
+  const target = hasPin ? `${v.latitude},${v.longitude}` : place;
+  if (!target) return;
+  const q = encodeURIComponent(target);
+  const url =
+    Platform.OS === 'ios'
+      ? `http://maps.apple.com/?daddr=${q}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+  Linking.openURL(url).catch(() => undefined);
+}
+
+function Cell({ k, v }: { k: string; v: string }) {
   return (
-    <View>
-      <AppText variant="caption" style={s.factKey}>
+    <View style={s.cell}>
+      <AppText variant="caption" style={s.key}>
         {k}
       </AppText>
-      <AppText variant="bodySmall" style={s.factVal} numberOfLines={1}>
-        {v}
+      <AppText variant="body" style={s.value} numberOfLines={2}>
+        {v || '—'}
       </AppText>
     </View>
   );
 }
 
 /**
- * 8 — One ticket, to hold up at a door.
+ * The e-ticket, to hold up at the door.
  *
- * The QR is drawn by the server and arrives as an SVG, so the token it encodes
- * never reaches this app at all — what travels is a picture of it. A cancelled
- * or refunded ticket keeps this page and loses its QR.
+ * The event photo, then the booking in two columns, a tear line, and the
+ * entry code. The QR is drawn by the server and arrives as an SVG, so the
+ * token it encodes never reaches this app — what travels is a picture of it.
+ * A cancelled or refunded ticket keeps this page and loses its code.
  */
 export function DigitalTicketScreen() {
   const navigation = useNavigation<Nav>();
   const { params } = useRoute<Route>();
+  const insets = useSafeAreaInsets();
   const { data, loading, error, refetch } = useDigitalTicket(params.ticketId);
-  const venue = data?.venue ?? {};
+
+  const share = () => {
+    if (!data) return;
+    const when = dateAndTime(data.startDateTime, data.timezone);
+    Share.share({
+      message: `${data.eventTitle} — ${when.date}, ${when.time}. Booking ${data.bookingReference}, ticket ${data.code}.`,
+    }).catch(() => undefined);
+  };
 
   return (
-    <View style={s.screen}>
-      <Backdrop />
-      <SafeAreaView style={ui.flex} edges={['top', 'bottom']}>
-        <View style={s.header}>
-          <TouchableOpacity
-            onPress={navigation.goBack}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <EventlyIcon name="chevron-left" size={26} color="#ffffff" />
-          </TouchableOpacity>
-          <View style={s.brand}>
-            <EventlyIcon name="party-popper" size={18} color="#ffffff" />
-            <AppText variant="h3" style={s.brandText}>
-              Hypie
-            </AppText>
-          </View>
-          <View style={ui.spacer26} />
-        </View>
+    <SafeAreaView style={s.screen} edges={['top']}>
+      <View style={s.header}>
+        <TouchableOpacity
+          style={s.headerButton}
+          onPress={navigation.goBack}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <EventlyIcon name="chevron-left" size={24} color={PE_NAVY} />
+        </TouchableOpacity>
+        <AppText variant="h3" style={s.headerTitle}>
+          E-Ticket
+        </AppText>
+        <TouchableOpacity
+          style={s.headerButton}
+          onPress={share}
+          disabled={!data}
+          accessibilityRole="button"
+          accessibilityLabel="Save or share this ticket"
+          testID="ticket-share"
+        >
+          <EventlyIcon name="tray-arrow-down" size={20} color={PE_NAVY} />
+        </TouchableOpacity>
+      </View>
 
-        {loading && !data ? (
-          <View style={ui.centre}>
-            <ActivityIndicator size="large" color="#ffffff" />
-          </View>
-        ) : error || !data ? (
-          <View style={ui.centre}>
-            <AppText variant="caption" style={s.lineText}>
-              {error?.message ?? 'We could not open that ticket.'}
+      {loading && !data ? (
+        <View style={s.centre}>
+          <ActivityIndicator size="large" color={PE_NAVY} />
+        </View>
+      ) : error || !data ? (
+        <View style={s.centre}>
+          <AppText variant="body" style={s.muted}>
+            {error?.message ?? 'We could not open that ticket.'}
+          </AppText>
+          <TouchableOpacity style={s.retry} onPress={refetch}>
+            <AppText variant="buttonSmall" style={s.retryText}>
+              {PUBLIC_EVENTS_COPY.retry}
             </AppText>
-            <TouchableOpacity style={[ui.outline, ui.retry]} onPress={refetch}>
-              <AppText variant="body" style={ui.outlineText}>
-                {PUBLIC_EVENTS_COPY.retry}
-              </AppText>
-            </TouchableOpacity>
-          </View>
-        ) : (
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <>
           <ScrollView
             contentContainerStyle={s.content}
             showsVerticalScrollIndicator={false}
           >
-            {data.checkedInAt ? (
-              <View style={s.checked}>
-                <EventlyIcon name="check-circle" size={16} color="#7be0bd" />
-                <AppText variant="label" style={s.checkedText}>
-                  {PUBLIC_EVENTS_COPY.checkedIn}
-                </AppText>
-              </View>
-            ) : null}
-
-            <AppText variant="h2" style={s.title}>
-              {data.eventTitle}
-            </AppText>
-            <View style={s.line}>
-              <EventlyIcon
-                name="calendar-month-outline"
-                size={14}
-                color="#ffffff"
-              />
-              <AppText variant="caption" style={s.lineText}>
-                {formatEventWhen(data.startDateTime, data.timezone)}
-              </AppText>
-            </View>
-            {venue.name || venue.city ? (
-              <View style={s.line}>
-                <EventlyIcon
-                  name="map-marker-outline"
-                  size={14}
-                  color="#ffffff"
+            <View style={s.pass}>
+              <View style={s.passTop}>
+                <Image
+                  source={{ uri: absoluteFileUrl(data.coverUrl) }}
+                  style={s.cover}
+                  resizeMode="cover"
                 />
-                <AppText variant="caption" style={s.lineText} numberOfLines={2}>
-                  {[venue.name, venue.city].filter(Boolean).join(', ')}
-                </AppText>
-              </View>
-            ) : null}
+                {data.checkedInAt ? (
+                  <View style={s.checked}>
+                    <EventlyIcon
+                      name="check-circle"
+                      size={13}
+                      color="#1d9e75"
+                    />
+                    <AppText variant="label" style={s.checkedText}>
+                      {PUBLIC_EVENTS_COPY.checkedIn}
+                    </AppText>
+                  </View>
+                ) : null}
 
-            <View style={s.qrCard}>
-              {data.qrSvg ? (
-                <>
-                  {/* The server's drawing, rendered as-is. */}
-                  <SvgXml xml={data.qrSvg} width={210} height={210} />
-                  {/* The short code, for when a camera will not focus. */}
-                  <AppText variant="h3" style={s.code}>
-                    {data.code}
+                {(() => {
+                  const when = dateAndTime(data.startDateTime, data.timezone);
+                  const v = data.venue ?? {};
+                  return (
+                    <View style={s.grid}>
+                      <Cell k="Booking ID" v={data.bookingReference} />
+                      <Cell k="Customer Name" v={data.customerName} />
+                      <Cell k="Event" v={data.eventTitle} />
+                      <Cell
+                        k="Location"
+                        v={[v.name, v.city].filter(Boolean).join(', ')}
+                      />
+                      <Cell k="Event Date" v={when.date} />
+                      <Cell k="Event Time" v={when.time} />
+                      <Cell k="Ticket Type" v={data.ticketTypeName} />
+                      <Cell k="Admits" v="1" />
+                    </View>
+                  );
+                })()}
+              </View>
+
+              <View style={s.tear}>
+                <View style={s.dash} />
+                <View style={[s.notch, s.notchLeft]} />
+                <View style={[s.notch, s.notchRight]} />
+              </View>
+
+              <View style={s.stub}>
+                {data.qrSvg ? (
+                  <>
+                    {/* The server's drawing, rendered as-is. */}
+                    <SvgXml xml={data.qrSvg} width={170} height={170} />
+                    {/* The short code, for when a camera will not focus. */}
+                    <AppText variant="h3" style={s.code}>
+                      {data.code}
+                    </AppText>
+                    <AppText variant="caption" style={s.hint}>
+                      {PUBLIC_EVENTS_COPY.showAtEntry}
+                    </AppText>
+                  </>
+                ) : (
+                  <AppText variant="bodySmall" style={s.muted}>
+                    This ticket is {data.status.replace('_', ' ')}, so it has no
+                    entry code.
                   </AppText>
-                </>
-              ) : (
-                <AppText variant="body" style={ui.muted}>
-                  This ticket is {data.status.replace('_', ' ')}, so it has no
-                  entry code.
-                </AppText>
-              )}
+                )}
+              </View>
             </View>
 
-            {data.customerName ? (
-              <View style={s.person}>
-                <AppText variant="body" style={s.personName}>
-                  {data.customerName}
-                </AppText>
-                <AppText variant="caption" style={s.personNote}>
-                  Ticket holder
-                </AppText>
-              </View>
-            ) : null}
-
-            <View style={s.facts}>
-              <Fact k="Ticket Type" v={data.ticketTypeName || '—'} />
-              <Fact k="Admits" v="1" />
-              <Fact k="Booking ID" v={data.bookingReference || '—'} />
-            </View>
-
-            {data.qrSvg ? (
-              <View style={s.hint}>
-                <EventlyIcon name="qrcode-scan" size={16} color="#ffffff" />
-                <AppText variant="caption" style={s.hintText}>
-                  {PUBLIC_EVENTS_COPY.showAtEntry}
-                </AppText>
-              </View>
-            ) : null}
-
-            {/* The event itself — where its live stream and shared memories
-                are — one tap from the ticket for it. */}
+            {/* The event itself — its stream and memories — one tap away. */}
             <TouchableOpacity
-              style={s.eventLink}
+              style={s.link}
               onPress={() =>
                 navigation.navigate('PublicEventDetail', {
                   eventId: data.eventId,
@@ -202,15 +226,29 @@ export function DigitalTicketScreen() {
               }
               accessibilityRole="button"
             >
-              <AppText variant="buttonSmall" style={s.eventLinkText}>
-                View Event · Live Stream & Memories
+              <AppText variant="buttonSmall" style={s.linkText}>
+                View Event
               </AppText>
-              <EventlyIcon name="chevron-right" size={16} color="#ffffff" />
+              <EventlyIcon name="chevron-right" size={16} color={PE_NAVY} />
             </TouchableOpacity>
           </ScrollView>
-        )}
-      </SafeAreaView>
-    </View>
+
+          <View style={[s.bar, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+            <TouchableOpacity
+              style={s.primary}
+              onPress={() => openDirections(data)}
+              accessibilityRole="button"
+              testID="get-direction"
+            >
+              <EventlyIcon name="directions" size={18} color="#ffffff" />
+              <AppText variant="button" style={s.primaryText}>
+                Get Direction
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
+    </SafeAreaView>
   );
 }
 

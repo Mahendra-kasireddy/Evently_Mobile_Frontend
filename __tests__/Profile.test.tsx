@@ -279,7 +279,7 @@ describe('ProfileGroup', () => {
     );
     const labels = drawnButtons(tree).map((b) => b.props.accessibilityLabel);
 
-    expect(labels).toContain('Saved packages, 1 saved');
+    expect(labels).toContain('Wishlist, 1 saved');
     expect(labels).toContain('Bookings');
   });
 });

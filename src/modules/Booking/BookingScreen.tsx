@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigation } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ActivityIndicator,
@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   EventlyIcon,
   AppText,
   FadeInUp,
@@ -21,7 +20,11 @@ import { colors } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { BOOKING_ACCENT, BOOKING_COPY as COPY } from './constants';
 import { useBookingContainer } from './container';
-import { EventCard } from './sections/EventCard';
+import {
+  StackedEventCard,
+  bookingCountdown,
+  bookingDeckCard,
+} from './sections/StackedEventCard';
 import { EventTicketsSection } from './sections/EventTicketsSection';
 import { WhatNext } from './sections/WhatNext';
 import { useMyTickets } from '../PublicEvents/hooks';
@@ -30,6 +33,18 @@ import { JumpToGrid } from './sections/JumpToGrid';
 import { bookingStateStyles as st, styles } from './styles';
 import type { BookingItem, JumpKey } from './types';
 import { useScrollTopOnBlur } from '../../hooks/useScrollTopOnBlur';
+import {
+  DEFAULT_DECK_FILTERS,
+  DeckSheet,
+  OptionSheet,
+  SORT_OPTIONS,
+  SearchFilterHeader,
+  applyDeckFilters,
+  deckFilterCount,
+  occasionOptions,
+  type DeckFilters,
+  type DeckSort,
+} from '../../Components';
 
 type EventsNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -52,6 +67,18 @@ const TICKETS_TAB_GRADIENT: [string, string] = ['#ff8a5c', '#e8433a'];
 export function BookingScreen() {
   /* Leaving the tab puts it back at the top for next time. */
   const scrollRef = useScrollTopOnBlur();
+  /* The card whose sheet is open, and where it sits in the deck (its colour). */
+  const [opened, setOpened] = useState<{
+    item: BookingItem;
+    index: number;
+  } | null>(null);
+  /* Bumped on every visit (and tab switch), so the deck replays its entrance. */
+  const [enterKey, setEnterKey] = useState(0);
+  useFocusEffect(
+    useCallback(() => {
+      setEnterKey(k => k + 1);
+    }, []),
+  );
   const navigation = useNavigation<EventsNavigationProp>();
 
   const {
@@ -97,15 +124,38 @@ export function BookingScreen() {
     }
   };
 
+  /* Search and filters for the planned events deck. */
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<DeckFilters>(DEFAULT_DECK_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const shown = applyDeckFilters(visible, query, filters, {
+    occasion: i => i.occasion,
+    text: i =>
+      [
+        i.title,
+        i.occasion,
+        i.location,
+        i.ref,
+        i.organizerName ?? '',
+        i.statusLabel,
+      ].join(' '),
+    days: i => i.daysToGo,
+  });
+
   /* Back to where the customer came from — another tab, or Home. */
+  const goBack = () =>
+    navigation.canGoBack()
+      ? navigation.goBack()
+      : navigation.navigate('Main', { screen: 'Home' });
   const header = (
-    <AppHeader
+    <SearchFilterHeader
       title="Bookings"
-      onBackPress={() =>
-        navigation.canGoBack()
-          ? navigation.goBack()
-          : navigation.navigate('Main', { screen: 'Home' })
-      }
+      onBack={goBack}
+      query={query}
+      onQuery={setQuery}
+      placeholder="Search your events"
+      onFilter={() => setFilterOpen(true)}
+      filterCount={deckFilterCount(filters)}
     />
   );
 
@@ -352,25 +402,33 @@ export function BookingScreen() {
             <View style={styles.listBleed}>
               <EventTabs
                 value={tab}
-                onChange={setTab}
+                onChange={next => {
+                  setTab(next);
+                  setEnterKey(k => k + 1);
+                }}
                 counts={{ active: active.length, past: past.length }}
               />
             </View>
           }
-          data={visible}
+          data={shown}
           keyExtractor={item => item.id}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={isLoading} onRefresh={refreshAll} />
           }
-          renderItem={({ item }) => (
-            <EventCard
+          /* A deck: each card tucks under the next, and the deck rises in
+             from the bottom each time the screen opens (see StackedEventCard). */
+          renderItem={({ item, index }) => (
+            <StackedEventCard
               item={item}
-              focused={focus?.id === item.id}
-              onPress={() => openWorkspace(item)}
+              index={index}
+              enterKey={enterKey}
+              onPress={() => setOpened({ item, index })}
             />
           )}
+          /* Overlapping cells: keep every cell mounted so the deck is whole. */
+          removeClippedSubviews={false}
           ListEmptyComponent={
             <View style={styles.emptyPanel}>
               <AppText variant="h2" style={styles.emptyTitle}>
@@ -400,6 +458,66 @@ export function BookingScreen() {
           }
         />
       )}
+      <OptionSheet
+        visible={filterOpen}
+        groups={[
+          {
+            title: 'Occasion',
+            options: occasionOptions(visible.map(v => v.occasion)),
+            value: filters.occasion,
+            onChange: occasion => setFilters(f => ({ ...f, occasion })),
+          },
+          {
+            title: 'Sort by',
+            options: SORT_OPTIONS,
+            value: filters.sort,
+            onChange: sort =>
+              setFilters(f => ({ ...f, sort: sort as DeckSort })),
+          },
+        ]}
+        resultLabel={`Show ${shown.length} ${
+          shown.length === 1 ? 'event' : 'events'
+        }`}
+        canReset={deckFilterCount(filters) > 0}
+        onReset={() => setFilters(DEFAULT_DECK_FILTERS)}
+        onClose={() => setFilterOpen(false)}
+      />
+      <DeckSheet
+        card={opened ? bookingDeckCard(opened.item) : null}
+        index={opened?.index ?? 0}
+        chips={
+          opened ? [bookingCountdown(opened.item), opened.item.statusPill] : []
+        }
+        details={
+          opened
+            ? [
+                { label: 'Booking', value: opened.item.ref },
+                { label: 'Date', value: opened.item.eventDateLabel },
+                { label: 'Place', value: opened.item.location },
+                {
+                  label: 'Organizer',
+                  value: opened.item.organizerName ?? COPY.organizerTbd,
+                },
+                {
+                  label: 'Payment',
+                  value: [opened.item.paymentLabel, opened.item.paidLabel]
+                    .filter(Boolean)
+                    .join(' · '),
+                },
+                { label: 'Next', value: opened.item.nextStep },
+              ]
+            : []
+        }
+        primary={{
+          label: COPY.open,
+          onPress: () => {
+            const item = opened?.item;
+            setOpened(null);
+            if (item) openWorkspace(item);
+          },
+        }}
+        onClose={() => setOpened(null)}
+      />
     </SafeAreaView>
   );
 }

@@ -505,9 +505,9 @@ describe('the event cards Home draws', () => {
     expect([...order].sort((x, y) => x - y)).toEqual(order);
   });
 
-  it('sends See all to the tab that holds the whole catalogue', () => {
+  it('sends See all to the List screen of nearby events', () => {
     expect(read('modules/Home', 'HomeScreen.tsx')).toMatch(
-      /onPressAction=\{\(\) => navigation\.navigate\('Events'\)\}/,
+      /onPressAction=\{\(\) =>\s*navigation\.navigate\('List', \{ kind: 'eventsNear' \}\)/,
     );
   });
 
@@ -541,6 +541,6 @@ describe('the event cards Home draws', () => {
       { deep: true },
     )[0];
     link.props.onPress();
-    expect(mockNavigate).toHaveBeenCalledWith('SeeAll', { kind: 'events' });
+    expect(mockNavigate).toHaveBeenCalledWith('List', { kind: 'yourEvents' });
   });
 });

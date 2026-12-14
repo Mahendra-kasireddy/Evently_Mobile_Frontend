@@ -19,7 +19,9 @@ import { OrganizerScreen, ReviewsScreen } from '../modules/Organizer';
 import { PaymentsScreen } from '../modules/Payments';
 import { OnboardingScreen } from '../modules/Onboarding';
 import { SavedPackagesScreen } from '../modules/SavedPackages';
+import { WishlistScreen } from '../modules/Wishlist';
 import { SearchScreen } from '../modules/Search';
+import { ListScreen } from '../modules/ListScreen';
 import { EditProfileScreen, SettingsScreen } from '../modules/Settings';
 import { SplashScreen } from '../modules/Splash';
 import { BusinessHomeScreen } from '../modules/BusinessHome';
@@ -50,7 +52,6 @@ import {
   EventBookingSuccessScreen,
   EventCheckoutScreen,
   EventMemoriesScreen,
-  EventTicketSelectionScreen,
   MyTicketsScreen,
   PublicEventDetailScreen,
   PublicEventLiveScreen,
@@ -187,10 +188,6 @@ export function RootNavigator() {
             name="PublicEventDetail"
             component={PublicEventDetailScreen}
           />
-          <Stack.Screen
-            name="EventTicketSelection"
-            component={EventTicketSelectionScreen}
-          />
           <Stack.Screen name="EventCheckout" component={EventCheckoutScreen} />
           <Stack.Screen
             name="EventBookingSuccess"
@@ -208,12 +205,14 @@ export function RootNavigator() {
           <Stack.Screen name="Invitations" component={InvitationScreen} />
           <Stack.Screen name="GuestList" component={GuestListScreen} />
           <Stack.Screen name="SeeAll" component={SeeAllScreen} />
+          <Stack.Screen name="List" component={ListScreen} />
           <Stack.Screen
             name="OccasionPicker"
             component={OccasionPickerScreen}
           />
           <Stack.Screen name="AreaPicker" component={AreaPickerScreen} />
           <Stack.Screen name="SavedPackages" component={SavedPackagesScreen} />
+          <Stack.Screen name="Wishlist" component={WishlistScreen} />
           <Stack.Screen name="Search" component={SearchScreen} />
           <Stack.Screen name="CompareQuotes" component={CompareQuotesScreen} />
           <Stack.Screen name="LineByLine" component={LineByLineScreen} />

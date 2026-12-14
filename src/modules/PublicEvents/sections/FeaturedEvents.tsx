@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
+  Pressable,
   ScrollView,
   View,
   useWindowDimensions,
@@ -10,7 +11,6 @@ import {
   type ViewStyle,
 } from 'react-native';
 import {
-  EventlyIcon,
   AppText,
   GradientFill,
   PressableScale,
@@ -26,7 +26,6 @@ import {
   formatPrice,
 } from '../constants';
 import { usePublicEvents } from '../hooks';
-import { PE_NAVY } from '../styles';
 import type { EventCard } from '../types';
 import { featuredUi as s } from '../ui.styles';
 
@@ -38,6 +37,8 @@ const SCRIM = '#120c34';
 
 interface FeaturedEventsProps {
   onOpenEvent: (eventId: string) => void;
+  /** "View all" beside the heading — the Events tab. */
+  onViewAll?: () => void;
   /** Spacing from the section above — applied here, so it goes when the banner does. */
   style?: StyleProp<ViewStyle>;
 }
@@ -58,14 +59,16 @@ export function isNotEnded(
   return Number.isFinite(start) && start > now;
 }
 
-/** "Concert · From ₹499" — what it is and what it costs, from real fields only. */
-function tagline(event: EventCard): string {
-  const price = event.soldOut
-    ? PUBLIC_EVENTS_COPY.soldOut
-    : event.startingPrice > 0
+/**
+ * The amber line over the title — the reference's "20 Slot Available": where
+ * the tickets stand, from real fields only.
+ */
+function availability(event: EventCard): string {
+  if (event.soldOut || event.saleState === 'sold_out') return COPY.soldOut;
+  if (event.saleState === 'upcoming') return COPY.salesSoon;
+  return event.startingPrice > 0
     ? `${PUBLIC_EVENTS_COPY.from} ${formatPrice(event.startingPrice)}`
-    : 'Free entry';
-  return [event.category, price].filter(Boolean).join('  ·  ');
+    : COPY.free;
 }
 
 /**
@@ -79,7 +82,11 @@ function tagline(event: EventCard): string {
  * it, and stays put with Reduce Motion on. Absent entirely when there is
  * nothing to feature, rather than an empty frame.
  */
-export function FeaturedEvents({ onOpenEvent, style }: FeaturedEventsProps) {
+export function FeaturedEvents({
+  onOpenEvent,
+  onViewAll,
+  style,
+}: FeaturedEventsProps) {
   const { width } = useWindowDimensions();
   const cardWidth = width - spacing.md * 2;
   const step = cardWidth + spacing.s12;
@@ -134,121 +141,125 @@ export function FeaturedEvents({ onOpenEvent, style }: FeaturedEventsProps) {
   if (events.length === 0) return null;
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={style}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={s.row}
-      decelerationRate="fast"
-      snapToInterval={step}
-      snapToAlignment="start"
-      onScrollBeginDrag={() => {
-        dragging.current = true;
-      }}
-      onMomentumScrollEnd={onSettle}
-    >
-      {events.map(event => {
-        const dates = formatDateSpan(
-          event.startDateTime,
-          event.endDateTime,
-          event.timezone,
-        );
-        const place = [event.venueName, event.city].filter(Boolean).join(', ');
-        const tint = categoryTint(event.category);
-        return (
-          <PressableScale
-            key={event.id}
-            style={[s.card, { width: cardWidth }]}
-            onPress={() => onOpenEvent(event.id)}
+    <View style={style}>
+      {/* The heading lives here so it goes when the banner does. */}
+      <View style={s.head}>
+        <AppText variant="h3" style={s.headTitle} accessibilityRole="header">
+          {COPY.sectionTitle}
+        </AppText>
+        {onViewAll ? (
+          <Pressable
+            onPress={onViewAll}
+            hitSlop={8}
             accessibilityRole="button"
-            accessibilityLabel={`Featured event: ${event.title}. ${dates}. ${place}`}
-            testID={`featured-event-${event.id}`}
+            testID="featured-view-all"
           >
-            {event.coverUrl ? (
-              <Image
-                source={{ uri: absoluteFileUrl(event.coverUrl) }}
-                style={s.cover}
-                resizeMode="cover"
-              />
-            ) : (
-              <GradientFill
-                colors={[tint.bg, '#1b1446']}
-                direction="diagonal"
-              />
-            )}
-            {/* Dark at the left where the words are, clear at the right where
-                the picture is — so white type reads on any photo. */}
-            <GradientFill
-              colors={[SCRIM, SCRIM]}
-              opacities={[0.88, 0.05]}
-              direction="across"
-            />
-
-            <View style={s.body}>
-              <View>
-                <AppText variant="label" style={s.eyebrow}>
-                  {COPY.eyebrow}
-                </AppText>
-                <AppText variant="h1" style={s.title} numberOfLines={2}>
-                  {event.title}
-                </AppText>
-                <AppText variant="caption" style={s.tagline} numberOfLines={1}>
-                  {tagline(event)}
-                </AppText>
-                {place ? (
-                  <View style={s.place}>
-                    <EventlyIcon
-                      name="map-marker-outline"
-                      size={14}
-                      color="#ffffff"
-                    />
-                    <AppText
-                      variant="caption"
-                      style={s.placeText}
-                      numberOfLines={1}
-                    >
-                      {place}
-                    </AppText>
-                  </View>
-                ) : null}
-              </View>
-
-              <View style={s.explore}>
-                <AppText variant="bodySmall" style={s.exploreText}>
-                  {COPY.explore}
-                </AppText>
-                <EventlyIcon name="chevron-right" size={16} color="#3a2a8c" />
-              </View>
-            </View>
-
-            {dates ? (
-              <View style={s.datePill}>
-                <EventlyIcon
-                  name="calendar-blank-outline"
-                  size={13}
-                  color={PE_NAVY}
+            <AppText variant="bodySmall" style={s.headLink}>
+              {COPY.viewAll}
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView
+        ref={scrollRef}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={s.row}
+        decelerationRate="fast"
+        snapToInterval={step}
+        snapToAlignment="start"
+        onScrollBeginDrag={() => {
+          dragging.current = true;
+        }}
+        onMomentumScrollEnd={onSettle}
+      >
+        {events.map(event => {
+          const dates = formatDateSpan(
+            event.startDateTime,
+            event.endDateTime,
+            event.timezone,
+          );
+          const place = [event.venueName, event.city]
+            .filter(Boolean)
+            .join(', ');
+          const tint = categoryTint(event.category);
+          return (
+            <PressableScale
+              key={event.id}
+              style={[s.card, { width: cardWidth }]}
+              onPress={() => onOpenEvent(event.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Featured event: ${event.title}. ${dates}. ${place}`}
+              testID={`featured-event-${event.id}`}
+            >
+              {event.coverUrl ? (
+                <Image
+                  source={{ uri: absoluteFileUrl(event.coverUrl) }}
+                  style={s.cover}
+                  resizeMode="cover"
                 />
-                <AppText variant="label" style={s.dateText}>
-                  {dates}
-                </AppText>
-              </View>
-            ) : null}
+              ) : (
+                <GradientFill
+                  colors={[tint.bg, '#1b1446']}
+                  direction="diagonal"
+                />
+              )}
+              {/* Dark at the left where the words are, clear at the right where
+                the picture is; and a little at the foot for the button. */}
+              <GradientFill
+                colors={[SCRIM, SCRIM]}
+                opacities={[0.92, 0]}
+                direction="across"
+              />
+              <GradientFill
+                colors={[SCRIM, SCRIM]}
+                opacities={[0, 0.45]}
+                direction="down"
+              />
 
-            {events.length > 1 ? (
-              <View style={s.dots} pointerEvents="none">
-                {events.map((e, i) => (
-                  <View
-                    key={e.id}
-                    style={[s.dot, i === index && s.dotActive]}
-                  />
-                ))}
+              <View style={s.body}>
+                <View>
+                  <AppText
+                    variant="bodySmall"
+                    style={s.eyebrow}
+                    numberOfLines={1}
+                  >
+                    {availability(event)}
+                  </AppText>
+                  <AppText variant="h2" style={s.title} numberOfLines={2}>
+                    {event.title}
+                  </AppText>
+                  <AppText
+                    variant="bodySmall"
+                    style={s.tagline}
+                    numberOfLines={1}
+                  >
+                    {[event.category, dates, place].filter(Boolean).join(' · ')}
+                  </AppText>
+                </View>
+
+                <View style={s.explore}>
+                  <AppText variant="button" style={s.exploreText}>
+                    {COPY.explore}
+                  </AppText>
+                </View>
               </View>
-            ) : null}
-          </PressableScale>
-        );
-      })}
-    </ScrollView>
+
+              {events.length > 1 ? (
+                <View style={s.dots} pointerEvents="none">
+                  {events.map((e, i) => (
+                    <View
+                      key={e.id}
+                      style={[s.dot, i === index && s.dotActive]}
+                    />
+                  ))}
+                </View>
+              ) : null}
+            </PressableScale>
+          );
+        })}
+      </ScrollView>
+    </View>
   );
 }
 

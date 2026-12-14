@@ -137,9 +137,12 @@ export function EventDetailsForm({
         >
           <EventlyTextInput
             ref={areaInputRef}
-            style={eventDetailsStyles.rowInput}
+            style={[
+              eventDetailsStyles.rowInput,
+              draft.area ? null : eventDetailsStyles.rowInputEmpty,
+            ]}
             value={draft.area}
-            placeholder="e.g. Banjara Hills"
+            placeholder="Add your locality"
             placeholderTextColor={PLAN_TEXT_MUTED}
             onChangeText={text => onSetField('area', text)}
           />

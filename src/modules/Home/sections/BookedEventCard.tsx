@@ -61,7 +61,11 @@ function nextFor(data: BookedEventViewModel) {
   }
   const next = data.steps.find(step => !step.done);
   if (!next) {
-    return { label: 'All set', text: 'Enjoy your event!', icon: 'party-popper' };
+    return {
+      label: 'All set',
+      text: 'Enjoy your event!',
+      icon: 'party-popper',
+    };
   }
   return { label: 'Next', text: next.label, icon: 'progress-clock' };
 }
@@ -184,7 +188,11 @@ export function BookedEventCard({
           ) : null}
           {data.organizerName ? (
             <View style={s.fact}>
-              <EventlyIcon name="account-tie-outline" size={16} color={HOME_NAVY} />
+              <EventlyIcon
+                name="account-tie-outline"
+                size={16}
+                color={HOME_NAVY}
+              />
               <AppText variant="caption" style={s.factText} numberOfLines={1}>
                 {data.organizerName}
               </AppText>

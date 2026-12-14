@@ -1,5 +1,9 @@
-import { useState } from 'react';
-import { useRoute } from '@react-navigation/native';
+import { useCallback, useState } from 'react';
+import {
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import {
   ActivityIndicator,
@@ -8,17 +12,32 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader, AppText } from '../../Components';
+import {
+  AppHeader,
+  AppText,
+  DeckCard,
+  DeckSheet,
+  DEFAULT_DECK_FILTERS,
+  OptionSheet,
+  SORT_OPTIONS,
+  SearchFilterHeader,
+  applyDeckFilters,
+  deckFilterCount,
+  occasionOptions,
+  useDeckEntrance,
+  type DeckFilters,
+  type DeckSort,
+} from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
 import { HERO_ACCENT_COLOR, SEE_ALL_COPY } from './constants';
 import { useHomeFeed } from './hooks';
-import { EventRow } from './sections/EventRow';
 import { OfferCard } from './sections/Offers';
 import { CouponSheet } from './sections/CouponSheet';
 import { seeAllStyles as s, styles } from './styles';
 import { useOpenEvent } from './useOpenEvent';
 import { mapAllEvents, mapCoupons } from './utils';
-import type { CouponOffer } from './types';
+import { countdownFor, deckCardFor, stageFor } from './yourEventsDeck';
+import type { CouponOffer, CurrentEventViewModel } from './types';
 
 type SeeAllRouteProp = RouteProp<RootStackParamList, 'SeeAll'>;
 
@@ -41,13 +60,44 @@ export function SeeAllScreen() {
   const { data, loading, error, refetch } = useHomeFeed();
   const openEvent = useOpenEvent();
   const [openCoupon, setOpenCoupon] = useState<CouponOffer | null>(null);
+  /* The event whose sheet is open, and its place in the deck (its colour). */
+  const [opened, setOpened] = useState<{
+    event: CurrentEventViewModel;
+    index: number;
+  } | null>(null);
+  /* The deck rises in from the bottom each time this screen opens. */
+  const [enterKey, replay] = useDeckEntrance();
+  useFocusEffect(useCallback(() => replay(), [])); // eslint-disable-line react-hooks/exhaustive-deps
 
   const copy = SEE_ALL_COPY[kind];
-  const events = kind === 'events' && data ? mapAllEvents(data) : [];
+  const navigation = useNavigation();
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<DeckFilters>(DEFAULT_DECK_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const allEvents = kind === 'events' && data ? mapAllEvents(data) : [];
+  const events = applyDeckFilters(allEvents, query, filters, {
+    occasion: e => e.occasion,
+    text: e =>
+      [e.title, e.occasion, e.where, e.factsLine, e.stageLabel].join(' '),
+    days: e => e.daysToGo,
+  });
   const offers = kind === 'offers' && data ? mapCoupons(data)?.items ?? [] : [];
   const count = kind === 'events' ? events.length : offers.length;
 
-  const header = <AppHeader title={copy.title} compact />;
+  const header =
+    kind === 'events' ? (
+      <SearchFilterHeader
+        title={copy.title}
+        onBack={() => navigation.goBack()}
+        query={query}
+        onQuery={setQuery}
+        placeholder="Search your events"
+        onFilter={() => setFilterOpen(true)}
+        filterCount={deckFilterCount(filters)}
+      />
+    ) : (
+      <AppHeader title={copy.title} compact />
+    );
 
   if (loading && count === 0) {
     return (
@@ -74,7 +124,10 @@ export function SeeAllScreen() {
   }
 
   const listHeader = count ? (
-    <AppText variant="caption" style={s.count}>
+    <AppText
+      variant="caption"
+      style={[s.count, kind === 'events' && s.countInDeck]}
+    >
       {count === 1 ? copy.countOne : `${count} ${copy.countMany}`}
     </AppText>
   ) : null;
@@ -100,10 +153,17 @@ export function SeeAllScreen() {
         <FlatList
           data={events}
           keyExtractor={event => `${event.source}:${event.refId}`}
-          renderItem={({ item }) => (
-            <EventRow event={item} onPress={() => openEvent(item)} />
+          /* A deck: each card tucks under the next (Components/DeckCard). */
+          renderItem={({ item, index }) => (
+            <DeckCard
+              card={deckCardFor(item)}
+              index={index}
+              enterKey={enterKey}
+              onPress={() => setOpened({ event: item, index })}
+            />
           )}
-          contentContainerStyle={s.list}
+          removeClippedSubviews={false}
+          contentContainerStyle={[s.list, s.deck]}
           showsVerticalScrollIndicator={false}
           refreshControl={refresh}
           ListHeaderComponent={listHeader}
@@ -130,6 +190,63 @@ export function SeeAllScreen() {
       )}
 
       <CouponSheet coupon={openCoupon} onClose={() => setOpenCoupon(null)} />
+      <OptionSheet
+        visible={filterOpen}
+        groups={[
+          {
+            title: 'Occasion',
+            options: occasionOptions(allEvents.map(e => e.occasion)),
+            value: filters.occasion,
+            onChange: occasion => setFilters(f => ({ ...f, occasion })),
+          },
+          {
+            title: 'Sort by',
+            options: SORT_OPTIONS,
+            value: filters.sort,
+            onChange: sort =>
+              setFilters(f => ({ ...f, sort: sort as DeckSort })),
+          },
+        ]}
+        resultLabel={`Show ${events.length} ${
+          events.length === 1 ? 'event' : 'events'
+        }`}
+        canReset={deckFilterCount(filters) > 0}
+        onReset={() => setFilters(DEFAULT_DECK_FILTERS)}
+        onClose={() => setFilterOpen(false)}
+      />
+      <DeckSheet
+        card={opened ? deckCardFor(opened.event) : null}
+        index={opened?.index ?? 0}
+        chips={
+          opened
+            ? [
+                opened.event.closesLabel || countdownFor(opened.event),
+                stageFor(opened.event),
+              ]
+            : []
+        }
+        details={
+          opened
+            ? [
+                { label: 'Date', value: opened.event.when },
+                { label: 'Place', value: opened.event.where },
+                { label: 'Guests', value: opened.event.guests },
+                { label: 'Quotes', value: opened.event.quotedLabel },
+                { label: 'Price range', value: opened.event.spreadLabel },
+                { label: 'Waiting on', value: opened.event.awaitingLabel },
+              ]
+            : []
+        }
+        primary={{
+          label: opened?.event.ctaLabel || 'Open',
+          onPress: () => {
+            const event = opened?.event;
+            setOpened(null);
+            if (event) openEvent(event);
+          },
+        }}
+        onClose={() => setOpened(null)}
+      />
     </SafeAreaView>
   );
 }

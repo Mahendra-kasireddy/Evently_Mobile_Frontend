@@ -18,6 +18,10 @@ interface HomeHeaderProps {
   onPressNotifications: () => void;
   /** Opens the search screen, where the results and the filters live. */
   onPressSearch: () => void;
+  /** Opens the wishlist; no heart is drawn without it. */
+  onPressWishlist?: () => void;
+  /** How many items are on the wishlist, for the heart's badge. */
+  wishlistCount?: number;
 }
 
 /** A count worth showing, capped so a big number cannot stretch the dot. */
@@ -52,6 +56,8 @@ export function HomeHeader({
   onPressLocation,
   onPressNotifications,
   onPressSearch,
+  onPressWishlist,
+  wishlistCount = 0,
 }: HomeHeaderProps) {
   const tint = onPhoto ? '#ffffff' : HOME_INK.ink;
   const iconButton = [s.iconButton, onPhoto && s.iconButtonOnPhoto];
@@ -111,6 +117,24 @@ export function HomeHeader({
           >
             <EventlyIcon name="magnify" size={21} color={tint} />
           </TouchableOpacity>
+
+          {onPressWishlist ? (
+            <TouchableOpacity
+              style={iconButton}
+              onPress={onPressWishlist}
+              accessibilityRole="button"
+              accessibilityLabel={
+                wishlistCount > 0
+                  ? `Wishlist, ${wishlistCount} saved`
+                  : 'Wishlist'
+              }
+              hitSlop={4}
+              testID="home-wishlist"
+            >
+              <EventlyIcon name="heart-outline" size={21} color={tint} />
+              <Badge count={wishlistCount} />
+            </TouchableOpacity>
+          ) : null}
 
           <TouchableOpacity
             style={iconButton}

@@ -195,7 +195,13 @@ export function PublicEventsEntry() {
     extrapolate: 'clamp',
   });
 
-  const fullScreen = { position: 'absolute' as const, top: 0, left: 0, width, height };
+  const fullScreen = {
+    position: 'absolute' as const,
+    top: 0,
+    left: 0,
+    width,
+    height,
+  };
 
   return (
     <View style={styles.root}>

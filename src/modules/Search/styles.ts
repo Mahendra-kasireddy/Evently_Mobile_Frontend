@@ -7,6 +7,8 @@ import {
   textColor,
   typography,
   inputTypography,
+  sectionTitle,
+  sectionLink,
 } from '../../theme';
 import {
   SEARCH_ACCENT,
@@ -27,8 +29,6 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.lg,
   },
-  /* Optically centred: a little above the middle of the page. */
-  centeredLifted: { paddingBottom: 80 },
   centeredIcon: {
     width: 64,
     height: 64,
@@ -73,7 +73,6 @@ export const styles = StyleSheet.create({
     paddingBottom: spacing.sm,
   },
   back: { padding: 4, marginLeft: -4 },
-  barTitle: { ...typography.h3, color: textColor.textPrimary, flex: 1 },
   field: {
     ...globalStyles.row,
     flex: 1,
@@ -115,28 +114,36 @@ export const styles = StyleSheet.create({
     ...typography.label,
   },
 
-  tabs: {
+  /* Each block: a heading with See All, then its cards. */
+  section: { marginTop: spacing.lg },
+  sectionHead: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.s12,
+  },
+  sectionTitle: { ...sectionTitle, color: textColor.textPrimary },
+  sectionLink: { ...sectionLink, color: SEARCH_ACCENT },
+  /* Recent words: grey pills, each with its own ×. */
+  chips: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
   },
-  tab: {
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingLeft: 14,
+    paddingRight: 10,
+    height: 36,
     borderRadius: 999,
     backgroundColor: TRACK,
-    paddingHorizontal: 18,
-    paddingVertical: 8,
   },
-  tabOn: { backgroundColor: SEARCH_NAVY },
-  tabText: {
-    color: textColor.textSecondary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  tabTextOn: { color: colors.onPrimary },
-
-  /* Clear air between the packages and the organizers. */
-  section: { marginTop: spacing.lg },
+  chipText: { color: textColor.textPrimary, ...typography.bodySmall },
+  row: { paddingHorizontal: spacing.md, gap: spacing.s12 },
 });
 
 export const filterSheetStyles = StyleSheet.create({

@@ -14,6 +14,13 @@ interface IdeasRequestsProps {
   onChange: (value: string) => void;
 }
 
+/** No "e.g." examples in the box — an older server default still sends one. */
+function ideasPlaceholder(text: string | undefined): string {
+  const fallback = 'Anything special you have in mind?';
+  if (!text) return fallback;
+  return /^\s*e\.?g\.?/i.test(text) ? fallback : text;
+}
+
 export function IdeasRequests({
   config,
   value,
@@ -64,7 +71,7 @@ export function IdeasRequests({
         <EventlyTextInput
           style={ideasStyles.textarea}
           value={value}
-          placeholder={config.placeholder}
+          placeholder={ideasPlaceholder(config.placeholder)}
           placeholderTextColor={PLAN_TEXT_MUTED}
           onChangeText={onChange}
           maxLength={IDEAS_MAX_LENGTH}

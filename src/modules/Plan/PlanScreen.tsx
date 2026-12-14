@@ -156,7 +156,6 @@ export function PlanScreen() {
   const isCategoriesStep = stepIndex === stepIndices.categoriesIndex;
   const isOrganizersStep = stepIndex === stepIndices.organizersIndex;
   const isReviewStep = stepIndex === stepIndices.reviewIndex;
-  const stepInfo = container.steps[stepIndex];
   const selectedOrganizerCount = container.draft.selectedOrganizerIds.length;
   const occasionLabel = container.currentOccasion.label;
 
@@ -193,6 +192,12 @@ export function PlanScreen() {
         title={`Plan your ${occasionLabel}`}
         subtitle={headerSubtitle}
         onBackPress={handleBack}
+        rightElement={
+          <StepPills
+            stepNumber={stepIndex + 1}
+            stepCount={container.steps.length}
+          />
+        }
       />
       <KeyboardAvoider style={styles.body}>
         <HeaderFade />
@@ -202,30 +207,9 @@ export function PlanScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Position is a "Step N of 4" pill rather than a progress bar. The
-              Details hero draws its own, inside the floral header. */}
-          {isDetailsStep ? null : (
-            <View style={styles.stepPillsGap}>
-              <StepPills
-                stepNumber={stepIndex + 1}
-                stepCount={container.steps.length}
-                stepLabel={stepInfo?.label ?? ''}
-              />
-            </View>
-          )}
-
-          {isCategoriesStep || isOrganizersStep ? null : (
-            <PlanHero
-              occasionLabel={occasionLabel}
-              isDetailsStep={isDetailsStep}
-              heading={stepInfo?.heading ?? ''}
-              subtitle={stepInfo?.subtitle ?? ''}
-              trust={data.trust ?? []}
-              stepNumber={stepIndex + 1}
-              stepCount={container.steps.length}
-              stepLabel={stepInfo?.label ?? ''}
-            />
-          )}
+          {/* Only Details gets a hero; the other steps open straight on
+              their content, with "Step N of 4" up in the header. */}
+          {isDetailsStep ? <PlanHero occasionLabel={occasionLabel} /> : null}
 
           {isOrganizersStep ? (
             <FindOrganizers
@@ -235,6 +219,7 @@ export function PlanScreen() {
               selectedOrganizerIds={container.draft.selectedOrganizerIds}
               onToggleOrganizer={container.toggleOrganizer}
               canAddOrganizer={container.canAddOrganizer}
+              onReviewShortlist={container.reviewShortlist}
             />
           ) : isReviewStep ? (
             <ReviewStep
