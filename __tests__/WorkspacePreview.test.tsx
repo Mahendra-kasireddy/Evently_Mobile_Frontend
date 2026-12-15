@@ -41,9 +41,6 @@ jest.mock('../src/modules/Organizer', () => ({
   useCanReview: () => ({ data: { canReview: false }, refetch: jest.fn() }),
   LeaveReviewSheet: () => null,
 }));
-jest.mock('../src/modules/Workspace/sections/PinnedHeader', () => ({
-  PinnedHeader: () => null,
-}));
 const mockContainer = jest.fn();
 jest.mock('../src/modules/Workspace/container', () => ({
   useWorkspaceContainer: () => mockContainer(),
@@ -142,6 +139,12 @@ function shot(): string {
     latestFromOrganizer: null,
     invitation: null,
     guestSummary: { total: 120, sent: 80, viewed: 52 },
+    guests: [
+      { id: 'g1', name: 'Asha', viewed: true },
+      { id: 'g2', name: 'Ravi', viewed: false },
+      { id: 'g3', name: 'Meena', viewed: true },
+      { id: 'g4', name: 'Kiran', viewed: false },
+    ],
     isLoading: false,
     isError: false,
     errorMessage: null,

@@ -22,8 +22,13 @@ export function Stars({ rating, size = 16, style }: StarsProps) {
   const filled = filledStars(rating);
   return (
     <View style={[s.row, style]}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <EventlyIcon key={n} name="star" size={size} color={n <= filled ? ORG_STAR : ORG_TRACK} />
+      {[1, 2, 3, 4, 5].map(n => (
+        <EventlyIcon
+          key={n}
+          name="star"
+          size={size}
+          color={n <= filled ? ORG_STAR : ORG_TRACK}
+        />
       ))}
     </View>
   );

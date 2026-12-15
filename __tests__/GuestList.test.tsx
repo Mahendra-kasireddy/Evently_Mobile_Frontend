@@ -372,8 +372,8 @@ describe('render dump', () => {
     if (!out) return;
 
     const { View } = require('react-native');
-    const { styles, footerStyles } = require('../src/modules/GuestList/styles');
-    const { EventlyIcon, EventlyText } = require('../src/Components');
+    const { styles } = require('../src/modules/GuestList/styles');
+    const { EventlyText } = require('../src/Components');
 
     const list = (
       <View style={[styles.container, { paddingTop: 12 }]}>
@@ -387,32 +387,16 @@ describe('render dump', () => {
         >
           Guest list
         </EventlyText>
-        <EventlyText
-          variant="bodySmall"
-          style={[styles.subtitle, { marginTop: 4 }]}
-        >
-          {summaryLine(LIST, GUEST_COPY.count, GUEST_COPY.invited)}
-        </EventlyText>
-        <GroupFilter
-          options={groupFilters(LIST)}
-          active={null}
-          onChange={noop}
-        />
         <View style={styles.content}>
           {LIST.map(g => (
-            <GuestRow key={g.id} guest={toRow(g)} onEdit={noop} />
+            <GuestRow
+              key={g.id}
+              guest={toRow(g)}
+              onEdit={noop}
+              onInvite={noop}
+              inviting={false}
+            />
           ))}
-        </View>
-        <View style={footerStyles.bar}>
-          <View style={footerStyles.contacts}>
-            <EventlyIcon name="account-outline" size={22} color="#101a31" />
-          </View>
-          <View style={footerStyles.cta}>
-            <EventlyIcon name="plus" size={20} color="#ffffff" />
-            <EventlyText style={footerStyles.ctaText}>
-              {GUEST_COPY.addGuest}
-            </EventlyText>
-          </View>
         </View>
       </View>
     );

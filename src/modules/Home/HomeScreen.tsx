@@ -43,6 +43,7 @@ import { LiveStreams } from '../PublicEvents/sections/LiveStreams';
 import { LIVE_STREAMS_COPY } from '../PublicEvents/constants';
 import { PUBLIC_EVENTS_COPY } from '../PublicEvents/constants';
 import { TopOrganizers } from './sections/TopOrganizers';
+import { TopOrganizersRow } from '../TopOrganizers';
 import { TrustStrip } from './sections/TrustStrip';
 import {
   bookedEventStyles as bookedRowStyles,
@@ -525,6 +526,18 @@ export function HomeScreen() {
           after the events, the coupons and the packages, which is well past
           the point where somebody who did not want the form had given up.
         */}
+          {/* The best-ranked organizers anywhere — one row, and "See all"
+              for the full grid. Hides itself when there is nobody to show. */}
+          <FadeInUp delay={40}>
+            <TopOrganizersRow
+              style={sectionStyles.block}
+              onPressOrganizer={organizerId =>
+                navigation.navigate('Organizer', { organizerId })
+              }
+              onPressSeeAll={() => navigation.navigate('TopOrganizers')}
+            />
+          </FadeInUp>
+
           {occasions && (
             <FadeInUp delay={60} style={sectionStyles.block}>
               <OccasionGrid

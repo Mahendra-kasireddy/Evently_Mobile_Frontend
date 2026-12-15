@@ -6,6 +6,7 @@ import {
   useInvitation,
 } from './hooks';
 import { mapWorkspace } from './utils';
+import type { GuestDTO } from '../GuestList/types';
 import type {
   GuestSummary,
   IdeaCounts,
@@ -28,6 +29,8 @@ export interface WorkspaceContainerResult {
   invitation: InvitationDTO | null;
   /** Guests invited, sent to and viewed; null while loading or if it failed. */
   guestSummary: GuestSummary | null;
+  /** The guest list itself, for the faces on the card; [] until it loads. */
+  guests: GuestDTO[];
   isLoading: boolean;
   isError: boolean;
   errorMessage: string | null;
@@ -91,6 +94,7 @@ export function useWorkspaceContainer(
     latestFromOrganizer,
     invitation: invitation.data ?? null,
     guestSummary,
+    guests: guests.data ?? [],
     isLoading: loading,
     isError: error !== null,
     errorMessage: error?.message ?? null,

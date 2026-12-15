@@ -54,6 +54,8 @@ export interface BookingDetailDTO {
   title: string;
   description: string;
   occasion: string;
+  /** The admin's photo for this occasion; '' or absent when none. */
+  occasionImageUrl?: string;
   location: string;
   eventDate: string | null;
   daysToGo: number;
@@ -102,21 +104,6 @@ export interface WorkspaceTimelineEntry {
   atLabel: string;
 }
 
-/**
- * Which half of the workspace is on screen.
- *
- * Three, not eight cards in a column: what the event is (details), what is
- * being done about it (plan), and what it costs (payment).
- */
-export type WorkspaceTab = 'details' | 'ideas' | 'invitation';
-
-/** One destination on the workspace's tab row: its key, its word, its mark. */
-export interface WorkspaceTabItem {
-  key: WorkspaceTab;
-  label: string;
-  icon: string;
-}
-
 export interface WorkspaceViewModel {
   id: string;
   ref: string;
@@ -156,6 +143,8 @@ export interface WorkspaceViewModel {
   organizerId: string;
   organizerInitials: string;
   organizerAvatarColor: string;
+  /** The occasion's category photo from the admin, absolute; '' when none. */
+  photoUri: string;
   /** Which illustration the banner draws — matched from the occasion. */
   art: OccasionArtKey;
   /** "5 September 2026", and the same date split for the chip. */

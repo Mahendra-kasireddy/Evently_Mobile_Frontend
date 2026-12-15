@@ -1,10 +1,25 @@
 import { useCallback, useMemo, useState } from 'react';
-import { useOrganizer, useReviewSummary, useReviews, useServiceCategories } from './hooks';
+import {
+  useOrganizer,
+  useReviewSummary,
+  useReviews,
+  useServiceCategories,
+} from './hooks';
 import { fetchReviews } from './services';
 import { mapOrganizer, ratingBars } from './utils';
-import type { OrganizerViewModel, RatingBar, ReviewDTO, ReviewSummaryDTO } from './types';
+import type {
+  OrganizerViewModel,
+  RatingBar,
+  ReviewDTO,
+  ReviewSummaryDTO,
+} from './types';
 
-const NO_SUMMARY: ReviewSummaryDTO = { average: 0, total: 0, histogram: [], tags: [] };
+const NO_SUMMARY: ReviewSummaryDTO = {
+  average: 0,
+  total: 0,
+  histogram: [],
+  tags: [],
+};
 
 export interface OrganizerContainerResult {
   organizer: OrganizerViewModel | null;
@@ -20,7 +35,9 @@ export interface OrganizerContainerResult {
   refetch: () => void;
 }
 
-export function useOrganizerContainer(organizerId: string): OrganizerContainerResult {
+export function useOrganizerContainer(
+  organizerId: string,
+): OrganizerContainerResult {
   const { data, loading, error, refetch } = useOrganizer(organizerId);
   const categories = useServiceCategories();
   const summary = useReviewSummary(organizerId);
@@ -32,7 +49,7 @@ export function useOrganizerContainer(organizerId: string): OrganizerContainerRe
   const reviews = useReviews(organizerId);
 
   const titles = useMemo(
-    () => new Map((categories.data ?? []).map((c) => [c.id, c.title])),
+    () => new Map((categories.data ?? []).map(c => [c.id, c.title])),
     [categories.data],
   );
 
@@ -70,7 +87,9 @@ export interface ReviewsContainerResult {
   refetch: () => void;
 }
 
-export function useReviewsContainer(organizerId: string): ReviewsContainerResult {
+export function useReviewsContainer(
+  organizerId: string,
+): ReviewsContainerResult {
   const summary = useReviewSummary(organizerId);
   const first = useReviews(organizerId);
   /*
@@ -83,7 +102,10 @@ export function useReviewsContainer(organizerId: string): ReviewsContainerResult
   const [hasMoreAfter, setHasMoreAfter] = useState<boolean | null>(null);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const items = useMemo(() => [...(first.data?.items ?? []), ...extra], [first.data, extra]);
+  const items = useMemo(
+    () => [...(first.data?.items ?? []), ...extra],
+    [first.data, extra],
+  );
   const hasMore = hasMoreAfter ?? first.data?.hasMore ?? false;
 
   const loadMore = useCallback(() => {
@@ -91,8 +113,8 @@ export function useReviewsContainer(organizerId: string): ReviewsContainerResult
     const next = page + 1;
     setIsLoadingMore(true);
     fetchReviews(organizerId, next)
-      .then((data) => {
-        setExtra((current) => [...current, ...data.items]);
+      .then(data => {
+        setExtra(current => [...current, ...data.items]);
         setHasMoreAfter(data.hasMore);
         setPage(next);
       })

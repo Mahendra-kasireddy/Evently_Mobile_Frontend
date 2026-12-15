@@ -21,7 +21,10 @@ export function useServiceCategories() {
 }
 
 export function useReviewSummary(organizerId: string) {
-  const load = useCallback(() => fetchReviewSummary(organizerId), [organizerId]);
+  const load = useCallback(
+    () => fetchReviewSummary(organizerId),
+    [organizerId],
+  );
   return useAsync(load, [organizerId]);
 }
 

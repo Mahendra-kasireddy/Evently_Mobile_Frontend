@@ -1,3 +1,4 @@
+import { absoluteFileUrl } from '../../services/urls';
 import { artFor } from '../../Components';
 import {
   PAYMENT_STATUS_LABEL,
@@ -189,6 +190,7 @@ export function mapWorkspace(dto: BookingDetailDTO): WorkspaceViewModel {
   return {
     id: dto.id,
     ref: dto.ref,
+    photoUri: absoluteFileUrl(dto.occasionImageUrl),
     workspaceName: occasion
       ? `Your ${occasion.toLowerCase()} workspace`
       : WORKSPACE_COPY.fallbackName,

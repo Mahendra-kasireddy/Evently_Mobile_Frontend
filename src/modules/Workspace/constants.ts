@@ -9,7 +9,6 @@ import type {
   TaskStatus,
   WorkspaceStatus,
 } from './types';
-import type { WorkspaceTabItem } from './types';
 
 export const BOOKING_DETAIL_ENDPOINT = '/booking';
 export const IDEA_BOARD_ENDPOINT = '/idea/mine';
@@ -69,10 +68,6 @@ export const WORKSPACE_ACCENT = '#e8633a';
 export const WORKSPACE_NAVY = '#1a2e5a';
 export const WORKSPACE_NAVY_DEEP = '#0e1a33';
 export const WORKSPACE_ACCENT_SOFT = '#fdeee7';
-/* The cream the workspace artwork is painted on, sampled from it. The block
-   carries this behind the picture so a booking whose lines run past the foot
-   of the artwork does not show a band of white under it. */
-export const WORKSPACE_CREAM = '#fdf6f1';
 /*
  * Three tints, one per figure on the strip under the title, and reused by the
  * cards that belong to each: coral for time (how long is left), green for
@@ -87,14 +82,6 @@ export const WORKSPACE_GREEN = '#1d9e75';
 export const WORKSPACE_GREEN_SOFT = '#e8f6ef';
 export const WORKSPACE_VIOLET = '#5b46c9';
 export const WORKSPACE_VIOLET_SOFT = '#eeeaff';
-export const WORKSPACE_RING_TRACK = 'rgba(255,255,255,0.18)';
-
-/** Ring geometry for the hero: a 78px ring inside the navy header. */
-export const RING_SIZE = 78;
-export const RING_STROKE = 9;
-export const RING_RADIUS = (RING_SIZE - RING_STROKE - 2) / 2;
-export const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
 export const WORKSPACE_COPY = {
   /** Used when the booking carries no occasion to name the workspace after. */
   fallbackName: 'Your event workspace',
@@ -133,30 +120,6 @@ export const WORKSPACE_COPY = {
   loading: 'Opening your workspace…',
   retry: 'Try again',
 };
-
-/**
- * The workspace's destinations, in the order they are offered.
- *
- * Declared once here rather than built in the screen, so the preview and the
- * screen cannot end up offering different rows.
- */
-export const WORKSPACE_TABS: WorkspaceTabItem[] = [
-  {
-    key: 'details',
-    label: WORKSPACE_COPY.tabDetails,
-    icon: 'information-outline',
-  },
-  {
-    key: 'ideas',
-    label: WORKSPACE_COPY.tabIdeas,
-    icon: 'lightbulb-on-outline',
-  },
-  {
-    key: 'invitation',
-    label: WORKSPACE_COPY.tabInvitation,
-    icon: 'email-outline',
-  },
-];
 
 // ---------------------------------------------------------------------------
 // Ideas & planning board.
@@ -353,59 +316,6 @@ export function plannedPercent(planned: number, shared: number): number {
 // ---------------------------------------------------------------------------
 
 /**
- * Each occasion's poster colours: the hero's sweep, deep at the corner where
- * the words sit, warm where the light comes in. A birthday should not open on
- * a wedding's blush, and neither should open on an office's navy.
- */
-export const OCCASION_THEME: Record<
-  OccasionArtKey,
-  { from: string; via: string; to: string; glow: string; emoji: string }
-> = {
-  wedding: {
-    from: '#3b0f3f',
-    via: '#a3285b',
-    to: '#f2795a',
-    glow: '#ffb48a',
-    emoji: '💍',
-  },
-  birthday: {
-    from: '#2a1460',
-    via: '#8a2bd1',
-    to: '#ff5fa2',
-    glow: '#ffc35c',
-    emoji: '🎂',
-  },
-  housewarming: {
-    from: '#0f3b3a',
-    via: '#1f8a6d',
-    to: '#f2b045',
-    glow: '#ffe08a',
-    emoji: '🏡',
-  },
-  naming: {
-    from: '#1b2a6b',
-    via: '#4c6fe0',
-    to: '#f59ac2',
-    glow: '#ffd6e8',
-    emoji: '👶',
-  },
-  anniversary: {
-    from: '#3d0b1f',
-    via: '#b0204a',
-    to: '#ff8a7a',
-    glow: '#ffc1b3',
-    emoji: '💞',
-  },
-  corporate: {
-    from: '#0b1736',
-    via: '#1f3fa0',
-    to: '#29b6c9',
-    glow: '#9be7ff',
-    emoji: '🏢',
-  },
-};
-
-/**
  * The photo on the right of the poster, by category. Housewarming has no
  * photograph bundled yet, so it uses the floral spray until one is added.
  */
@@ -471,43 +381,4 @@ export const WORKSPACE_PREMIUM_COPY = {
   stillDue: (amount: string) => `${amount} still to pay`,
   allPaid: 'All paid — nothing left to settle',
   activity: 'Activity',
-};
-
-/** The Guest invitation tab (sections/InvitationTab). */
-export const INVITE_TAB_COPY = {
-  eyebrow: 'You are invited',
-  yourOrganizer: 'Your organizer',
-  video: 'Video',
-  openPoster: 'Open your guest invitation',
-  draftTitle: 'Being designed',
-  draftBody: (organizer: string) =>
-    `${organizer} is crafting your invitation. You’ll review and approve it here before any guest sees it.`,
-  reviewTitle: 'Ready for your review',
-  reviewBody: (organizer: string) =>
-    `${organizer} has shared it. Look it over and approve it — or ask for changes.`,
-  liveTitle: 'Approved & live',
-  liveBody: 'Your guest link is live. Share it with everyone on your list.',
-  liveGuests: (sent: number, total: number) =>
-    sent >= total
-      ? `Sent to all ${total} ${total === 1 ? 'guest' : 'guests'} on your list.`
-      : `Sent to ${sent} of ${total} guests — share it with the rest.`,
-  guestsTitle: 'Guests',
-  openRate: (pct: number) => `${pct}% opened`,
-  invited: 'Invited',
-  sent: 'Sent',
-  viewed: 'Opened',
-  notSentYet: (n: number) =>
-    `${n} ${n === 1 ? 'guest hasn’t' : 'guests haven’t'} been sent it yet.`,
-  sendAfterApproval: 'You can send it to your guests once you approve it.',
-  noGuests:
-    'No guests yet. Start your list now — the invitation can go out the moment it’s approved.',
-  reviewAction: 'Review invitation',
-  reviewActionBody: 'Approve it or ask for changes',
-  viewTitle: 'View & share',
-  viewBody: 'Open it and send it to guests',
-  manageGuests: 'Guest list',
-  manageGuestsBody: 'Add, group and invite guests',
-  startGuests: 'Start guest list',
-  startGuestsBody: 'Add the people you’re inviting',
-  programme: 'The programme',
 };

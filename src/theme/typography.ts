@@ -137,7 +137,7 @@ export const HEADING_VARIANTS: ReadonlySet<TypographyVariant> = new Set([
 /**
  * The two section-header roles, from the design reference: the section's
  * title ("Products for Now" — 20, Bold Italic) and its link on the right
- * ("See all" — 16, Bold Italic, in the accent colour). Every list section in
+ * ("See all" — 13, Bold Italic, in the accent colour). Every list section in
  * the app uses this pair so the headers line up screen to screen.
  */
 export const sectionTitle: TextStyle = {
@@ -148,8 +148,8 @@ export const sectionTitle: TextStyle = {
 };
 
 export const sectionLink: TextStyle = {
-  fontSize: 16,
-  lineHeight: 22,
+  fontSize: 13,
+  lineHeight: 18,
   fontFamily: headingFamilies.boldItalic,
   letterSpacing: 0,
 };

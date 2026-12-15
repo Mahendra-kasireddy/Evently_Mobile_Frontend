@@ -1,10 +1,12 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   ActivityIndicator,
+  Image,
   ScrollView,
+  Share,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -16,14 +18,21 @@ import { ORGANIZER_COPY as COPY, ORG_ACCENT } from './constants';
 import { useOrganizerContainer } from './container';
 import { AssuranceCard } from './sections/AssuranceCard';
 import { AvailabilityCard } from './sections/AvailabilityCard';
-import { CoverBanner } from './sections/CoverBanner';
 import { Handles } from './sections/Handles';
-import { IdentityCard } from './sections/IdentityCard';
+import { OrganizerHero, OrganizerStats } from './sections/OrganizerHero';
 import { QuoteFooter } from './sections/QuoteFooter';
 import { RatingPanel } from './sections/RatingPanel';
-import { RecentWork } from './sections/RecentWork';
 import { ReviewPreview } from './sections/ReviewPreview';
 import { styles } from './styles';
+import { P_INK, P_MUTED, ps } from './profile.styles';
+import { useWishlist } from '../Wishlist/store';
+
+type ProfileTab = 'about' | 'gallery' | 'reviews';
+const TABS: Array<{ key: ProfileTab; label: string }> = [
+  { key: 'about', label: 'About' },
+  { key: 'gallery', label: 'Gallery' },
+  { key: 'reviews', label: 'Reviews' },
+];
 
 type OrganizerRouteProp = RouteProp<RootStackParamList, 'Organizer'>;
 type OrganizerNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -55,6 +64,9 @@ export function OrganizerScreen() {
     errorMessage,
     refetch,
   } = useOrganizerContainer(params.organizerId);
+  const wishlist = useWishlist();
+  const [tab, setTab] = useState<ProfileTab>('about');
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   /*
    * "Request a quote" opens the plan wizard with this organizer already
@@ -152,52 +164,192 @@ export function OrganizerScreen() {
     );
   }
 
+  const saved = wishlist.has('organizers', organizer.id);
+  const share = () => {
+    Share.share({
+      message: [organizer.name, organizer.category, organizer.placeLabel]
+        .filter(Boolean)
+        .join(' · ')
+        .concat(' — on Hypie'),
+    }).catch(() => undefined);
+  };
+  const longAbout = organizer.about.length > 180;
+
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={ps.page} edges={['top']}>
+      {/* Back · "Organizer" · heart · share. */}
+      <View style={ps.bar}>
+        <TouchableOpacity
+          style={ps.round}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <EventlyIcon name="chevron-left" size={24} color={P_INK} />
+        </TouchableOpacity>
+        <AppText variant="body" style={ps.barTitle} accessibilityRole="header">
+          Organizer
+        </AppText>
+        <TouchableOpacity
+          style={ps.round}
+          onPress={() => wishlist.toggle('organizers', organizer.id)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: saved }}
+          accessibilityLabel={
+            saved ? 'Remove from wishlist' : 'Add to wishlist'
+          }
+          testID="organizer-wishlist"
+        >
+          <EventlyIcon
+            name={saved ? 'heart' : 'heart-outline'}
+            size={21}
+            color={saved ? '#ff5a7a' : P_INK}
+          />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={ps.round}
+          onPress={share}
+          accessibilityRole="button"
+          accessibilityLabel="Share this organizer"
+        >
+          <EventlyIcon name="share-variant-outline" size={20} color={P_INK} />
+        </TouchableOpacity>
+      </View>
+
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={ps.scroll}
         showsVerticalScrollIndicator={false}
       >
-        <CoverBanner
-          name={organizer.name}
-          coverUrl={organizer.coverUrl}
-          verification={organizer.verification}
-          onBack={() => navigation.goBack()}
+        <OrganizerHero
+          organizer={organizer}
+          onMessage={messageOrganizer}
+          isOpeningMessage={openThread.loading}
         />
 
-        <IdentityCard organizer={organizer} />
+        <View style={ps.sheet}>
+          <OrganizerStats organizer={organizer} reviews={summary.total} />
 
-        {organizer.availability ? (
-          <AvailabilityCard
-            availability={organizer.availability}
-            onHoldDate={() => openPlan(organizer.availability?.dateIso)}
-          />
-        ) : null}
+          <View style={ps.tabs} accessibilityRole="tablist">
+            {TABS.map(t => {
+              const on = t.key === tab;
+              return (
+                <TouchableOpacity
+                  key={t.key}
+                  style={ps.tab}
+                  onPress={() => setTab(t.key)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  testID={`organizer-tab-${t.key}`}
+                >
+                  <AppText
+                    variant="body"
+                    style={[ps.tabText, on && ps.tabTextOn]}
+                  >
+                    {t.label}
+                  </AppText>
+                  {on ? <View style={ps.tabLine} /> : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-        <AssuranceCard items={organizer.assurances} />
-
-        <RecentWork
-          tiles={organizer.work}
-          isPlaceholder={organizer.workIsPlaceholder}
-          events={organizer.events}
-        />
-
-        <Handles items={organizer.handles} />
-
-        <RatingPanel
-          rating={summary.total > 0 ? summary.average : organizer.rating}
-          reviews={summary.total}
-          bars={bars}
-          onPressReviews={openReviews}
-        />
-
-        {latestReview ? (
-          <ReviewPreview
-            review={latestReview}
-            showAll={summary.total > 1}
-            onPressAll={openReviews}
-          />
-        ) : null}
+          <View style={ps.tabBody}>
+            {tab === 'about' ? (
+              <>
+                {organizer.about ? (
+                  <>
+                    <AppText variant="body" style={ps.aboutTitle}>
+                      About
+                    </AppText>
+                    <AppText
+                      variant="bodySmall"
+                      style={ps.aboutText}
+                      numberOfLines={aboutOpen ? undefined : 4}
+                    >
+                      {organizer.about}
+                    </AppText>
+                    {longAbout ? (
+                      <TouchableOpacity
+                        onPress={() => setAboutOpen(v => !v)}
+                        hitSlop={6}
+                      >
+                        <AppText
+                          variant="bodySmall"
+                          style={[ps.aboutText, ps.readMore]}
+                        >
+                          {aboutOpen ? 'Show less' : 'Read more'}
+                        </AppText>
+                      </TouchableOpacity>
+                    ) : null}
+                  </>
+                ) : null}
+                {organizer.placeLabel ? (
+                  <View style={ps.place}>
+                    <EventlyIcon
+                      name="map-marker-outline"
+                      size={18}
+                      color={P_MUTED}
+                    />
+                    <AppText variant="bodySmall" style={ps.placeText}>
+                      {organizer.placeLabel}
+                    </AppText>
+                  </View>
+                ) : null}
+                {organizer.availability ? (
+                  <AvailabilityCard
+                    availability={organizer.availability}
+                    onHoldDate={() => openPlan(organizer.availability?.dateIso)}
+                  />
+                ) : null}
+                <AssuranceCard items={organizer.assurances} />
+                <Handles items={organizer.handles} />
+              </>
+            ) : tab === 'gallery' ? (
+              organizer.photos.length > 0 ? (
+                <>
+                  <AppText variant="body" style={ps.galleryHead}>
+                    {'Photos '}
+                    <AppText variant="body" style={ps.galleryCount}>
+                      {`(${organizer.photos.length})`}
+                    </AppText>
+                  </AppText>
+                  <View style={ps.grid}>
+                    {organizer.photos.map(uri => (
+                      <Image
+                        key={uri}
+                        source={{ uri }}
+                        style={ps.photo}
+                        resizeMode="cover"
+                      />
+                    ))}
+                  </View>
+                </>
+              ) : (
+                <AppText variant="bodySmall" style={ps.empty}>
+                  {organizer.name} hasn’t added any photos yet.
+                </AppText>
+              )
+            ) : (
+              <>
+                <RatingPanel
+                  rating={
+                    summary.total > 0 ? summary.average : organizer.rating
+                  }
+                  reviews={summary.total}
+                  bars={bars}
+                  onPressReviews={openReviews}
+                />
+                {latestReview ? (
+                  <ReviewPreview
+                    review={latestReview}
+                    showAll={summary.total > 1}
+                    onPressAll={openReviews}
+                  />
+                ) : null}
+              </>
+            )}
+          </View>
+        </View>
       </ScrollView>
 
       <QuoteFooter
@@ -207,8 +359,6 @@ export function OrganizerScreen() {
         isRequesting={false}
         errorMessage={null}
         onPress={() => openPlan()}
-        onPressMessage={messageOrganizer}
-        isOpeningMessage={openThread.loading}
       />
     </SafeAreaView>
   );

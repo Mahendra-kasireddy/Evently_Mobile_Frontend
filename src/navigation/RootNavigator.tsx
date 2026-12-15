@@ -20,6 +20,7 @@ import { PaymentsScreen } from '../modules/Payments';
 import { OnboardingScreen } from '../modules/Onboarding';
 import { SavedPackagesScreen } from '../modules/SavedPackages';
 import { WishlistScreen } from '../modules/Wishlist';
+import { TopOrganizersScreen } from '../modules/TopOrganizers';
 import { SearchScreen } from '../modules/Search';
 import { ListScreen } from '../modules/ListScreen';
 import { EditProfileScreen, SettingsScreen } from '../modules/Settings';
@@ -213,6 +214,7 @@ export function RootNavigator() {
           <Stack.Screen name="AreaPicker" component={AreaPickerScreen} />
           <Stack.Screen name="SavedPackages" component={SavedPackagesScreen} />
           <Stack.Screen name="Wishlist" component={WishlistScreen} />
+          <Stack.Screen name="TopOrganizers" component={TopOrganizersScreen} />
           <Stack.Screen name="Search" component={SearchScreen} />
           <Stack.Screen name="CompareQuotes" component={CompareQuotesScreen} />
           <Stack.Screen name="LineByLine" component={LineByLineScreen} />

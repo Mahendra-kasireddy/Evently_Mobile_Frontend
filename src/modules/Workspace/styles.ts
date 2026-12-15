@@ -14,7 +14,6 @@ import {
   WORKSPACE_GREEN,
   WORKSPACE_GREEN_SOFT,
   WORKSPACE_NAVY,
-  WORKSPACE_NAVY_DEEP,
   WORKSPACE_VIOLET,
   WORKSPACE_VIOLET_SOFT,
 } from './constants';
@@ -42,64 +41,6 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   retryText: { color: WORKSPACE_ACCENT, ...fontWeights.bold },
-});
-
-// The navy hero: progress ring, status and countdown.
-export const heroStyles = StyleSheet.create({
-  card: {
-    backgroundColor: WORKSPACE_NAVY_DEEP,
-    borderRadius: 20,
-    margin: spacing.md,
-    padding: spacing.lg,
-    overflow: 'hidden',
-  },
-  top: { ...globalStyles.row, gap: spacing.md },
-  ringWrap: {
-    width: 78,
-    height: 78,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringText: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  ringPercent: { color: textColor.textOnPrimary, ...typography.h3 },
-  ringCaption: {
-    color: colors.onPrimaryMuted,
-    ...typography.caption,
-    marginTop: 1,
-  },
-  headText: { flex: 1 },
-  eyebrow: {
-    color: colors.onPrimaryMuted,
-    ...fontWeights.bold,
-    textTransform: 'uppercase',
-  },
-  title: { color: textColor.textOnPrimary, ...typography.h2, marginTop: 2 },
-  statusPill: {
-    ...globalStyles.row,
-    alignSelf: 'flex-start',
-    gap: spacing.xs,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    borderRadius: 999,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    marginTop: spacing.sm,
-  },
-  statusDot: { width: 6, height: 6, borderRadius: 3 },
-  statusText: { color: textColor.textOnPrimary, ...fontWeights.bold },
-  countdown: {
-    ...globalStyles.row,
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.14)',
-  },
-  countdownCount: { color: textColor.textOnPrimary, ...typography.h1 },
-  countdownLabel: { color: colors.onPrimaryMuted },
 });
 
 /*
@@ -154,11 +95,6 @@ export const summaryRowStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  /* The two cards are different errands — one is a conversation about the
-     event, the other is a document to approve — so they are told apart by
-     colour before they are read. */
-  iconChipIdeas: { backgroundColor: WORKSPACE_VIOLET_SOFT },
-  iconChipInvite: { backgroundColor: WORKSPACE_GREEN_SOFT },
   text: { flex: 1 },
   title: {
     color: textColor.textPrimary,
@@ -174,111 +110,6 @@ export const summaryRowStyles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: spacing.sm,
     backgroundColor: WORKSPACE_ACCENT,
-  },
-  ctaGhost: {
-    backgroundColor: 'transparent',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  ctaText: { color: textColor.textOnPrimary, ...typography.buttonSmall },
-  ctaGhostText: { color: textColor.textPrimary, ...typography.buttonSmall },
-  /** The organizer has not shared an invitation yet — a step, not an error. */
-  pendingText: { color: textColor.textSecondary, ...typography.caption },
-});
-
-/* ---------------------------------------------------------------------------
- * The ideas & planning card.
- *
- * One card rather than a titled section wrapping a row: the tab above it is
- * already called Ideas & planning, and the row inside a captioned card meant
- * the same three words appeared twice within an inch of each other.
- * ------------------------------------------------------------------------- */
-export const ideasCardStyles = StyleSheet.create({
-  card: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.md,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: '#f7ddd0',
-    padding: 16,
-    overflow: 'hidden',
-  },
-  wash: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
-  /* Tucked into the right edge, part of it past the corner — a flourish the
-     eye reads as paper rather than as a picture to look at. */
-  bloom: { position: 'absolute', top: -14, right: -16, opacity: 0.55 },
-
-  row: { ...globalStyles.row, gap: 13 },
-  badge: {
-    width: 50,
-    height: 50,
-    borderRadius: 999,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: { flex: 1, minWidth: 0 },
-  title: {
-    color: textColor.textPrimary,
-    ...typography.h3,
-  },
-  body: { color: textColor.textSecondary, ...typography.caption, marginTop: 3 },
-
-  /* The organizer's newest post, set on paper inside the card so it reads as
-     something they wrote rather than as more of the card's own copy. */
-  latest: {
-    backgroundColor: 'rgba(255,255,255,0.72)',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#f7e3d8',
-    padding: 12,
-    marginTop: 14,
-  },
-  latestHead: { ...globalStyles.row, gap: 8 },
-  typeChip: {
-    ...globalStyles.row,
-    gap: 4,
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  typeChipText: { ...typography.label },
-  latestWhen: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    marginLeft: 'auto',
-  },
-  latestText: {
-    color: textColor.textPrimary,
-    ...typography.bodySmall,
-    marginTop: 8,
-  },
-  latestFoot: { ...globalStyles.row, gap: 5, marginTop: 8 },
-  latestFootText: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    flexShrink: 1,
-  },
-  latestFootDone: { color: WORKSPACE_GREEN, ...fontWeights.bold },
-
-  cta: {
-    ...globalStyles.row,
-    alignSelf: 'flex-start',
-    gap: 4,
-    borderRadius: 999,
-    backgroundColor: WORKSPACE_ACCENT,
-    paddingLeft: 16,
-    paddingRight: 11,
-    paddingVertical: 10,
-    marginTop: 14,
-  },
-  /* Beside the words rather than under them, for the card that has nothing
-     else on it. */
-  ctaInline: {
-    alignSelf: 'center',
-    marginTop: 0,
-    paddingLeft: 13,
-    paddingRight: 9,
   },
   ctaText: { color: textColor.textOnPrimary, ...typography.buttonSmall },
 });
@@ -319,29 +150,10 @@ export const boardStyles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: -9,
   },
-  heroPill: {
-    ...globalStyles.row,
-    alignSelf: 'flex-start',
-    gap: spacing.xs,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    marginTop: 14,
-  },
-  heroPillText: {
-    color: textColor.textOnPrimary,
-    ...typography.label,
-  },
   heroTitle: {
     flex: 1,
     color: textColor.textOnPrimary,
     ...typography.h2,
-  },
-  heroSubtitle: {
-    color: 'rgba(255,255,255,0.82)',
-    ...typography.bodySmall,
-    marginTop: 4,
   },
 
   /* The same three-tile strip the workspace uses, in the same three colours:
@@ -617,11 +429,6 @@ export const boardStyles = StyleSheet.create({
   visionTitle: {
     color: textColor.textPrimary,
     ...typography.h3,
-  },
-  visionSubtitle: {
-    color: textColor.textSecondary,
-    ...typography.caption,
-    marginTop: 2,
   },
   visionEmpty: { color: textColor.textSecondary, marginTop: spacing.sm },
   visionRow: { ...globalStyles.row, gap: spacing.sm, marginTop: spacing.md },

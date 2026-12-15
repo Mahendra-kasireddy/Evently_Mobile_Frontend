@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import type { RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -12,31 +13,44 @@ import {
   AppHeader,
   EventlyIcon,
   AppText,
-  EventlyTextInput,
   FadeInUp,
   GradientFill,
+  OptionSheet,
   PopIn,
   PressableScale,
+  SearchFilterHeader,
 } from '../../Components';
+import type { GuestGroup, GuestStatus } from './types';
 import type { RootStackParamList } from '../../navigation/types';
-import {
-  GUEST_ACCENT,
-  GUEST_COPY as COPY,
-  GUEST_MUTED,
-  GUEST_NAVY,
-} from './constants';
+import { GUEST_ACCENT, GUEST_COPY as COPY, GUEST_NAVY } from './constants';
 import { useGuestListContainer } from './container';
-import { GroupFilter } from './sections/GroupFilter';
 import { GuestRow } from './sections/GuestRow';
 import { ContactsSheet } from './sections/ContactsSheet';
 import { EventPicker } from './sections/EventPicker';
 import { GuestSheet } from './sections/GuestSheet';
-import { GuestStats } from './sections/GuestStats';
+import { AddFab } from './sections/AddFab';
+import { GuestHeader } from './sections/GuestHeader';
 import { useContactsImport } from './useContactsImport';
-import { emptyStyles as e, footerStyles as f, styles as s } from './styles';
+import { emptyStyles as e, styles as s } from './styles';
 
 const ADD_GRADIENT: [string, string] = ['#f47b4d', '#e2477a'];
 const CONTACTS_GRADIENT: [string, string] = ['#5b9bff', '#2554b8'];
+
+/** "Housewarming · 2026-11-30" → { name: "Housewarming", date: "Mon, 30 Nov 2026" }. */
+function splitTitle(title: string): { name: string; date: string } {
+  const m = /^(.*?)\s*[·•|\-–—]\s*(\d{4}-\d{2}-\d{2})\s*$/.exec(title.trim());
+  if (!m) return { name: title.trim(), date: '' };
+  const at = new Date(`${m[2]}T00:00:00`);
+  const date = Number.isNaN(at.getTime())
+    ? m[2]
+    : at.toLocaleDateString('en-IN', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+  return { name: m[1], date };
+}
 
 type GuestListRouteProp = RouteProp<RootStackParamList, 'GuestList'>;
 type GuestListNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -102,6 +116,10 @@ function GuestListForBooking({
 }) {
   const c = useGuestListContainer(bookingId);
   const contacts = useContactsImport();
+  const [filterOpen, setFilterOpen] = useState(false);
+  /* "Housewarming · 2026-11-30" → "Housewarming", and the date on its own
+     line under it, written the way people read dates. */
+  const { name: eventName, date: eventDate } = splitTitle(title);
 
   const header = (
     <>
@@ -111,12 +129,11 @@ function GuestListForBooking({
         identical headers. Falls back to the screen's own name when whoever
         opened it had none to pass.
       */}
-      <AppHeader title={title || COPY.title} onBackPress={onBack} />
-      {c.summary ? (
-        <AppText variant="bodySmall" style={s.subtitle}>
-          {c.summary}
-        </AppText>
-      ) : null}
+      <GuestHeader
+        title={eventName || COPY.title}
+        subtitle={eventDate || undefined}
+        onBack={onBack}
+      />
     </>
   );
 
@@ -167,9 +184,29 @@ function GuestListForBooking({
     c.filters.find(option => option.key === c.activeGroup)?.label ?? '';
   const importing = c.isImporting || contacts.isLoading;
 
+  const filterCount = (c.activeGroup ? 1 : 0) + (c.activeStatus ? 1 : 0);
+
   return (
     <SafeAreaView style={s.container} edges={['top']}>
-      <AppHeader title={title || COPY.title} onBackPress={onBack} />
+      {c.isEmpty ? (
+        <GuestHeader
+          title={eventName || COPY.title}
+          subtitle={eventDate || undefined}
+          onBack={onBack}
+        />
+      ) : (
+        /* Search and filter live in the header: the icon grows into a
+           search bar, and the filter opens the sheet. */
+        <SearchFilterHeader
+          title={eventName || COPY.title}
+          onBack={onBack}
+          query={c.query}
+          onQuery={c.setQuery}
+          placeholder={COPY.searchPlaceholder}
+          onFilter={() => setFilterOpen(true)}
+          filterCount={filterCount}
+        />
+      )}
 
       {c.isEmpty ? (
         /* No guests at all: the two ways in, side by side — not a bare
@@ -254,46 +291,8 @@ function GuestListForBooking({
             contentContainerStyle={s.listScroll}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            stickyHeaderIndices={[2]}
           >
-            <GuestStats stats={c.stats} />
-
-            <View style={s.search}>
-              <EventlyIcon name="magnify" size={20} color={GUEST_MUTED} />
-              <EventlyTextInput
-                style={s.searchInput}
-                value={c.query}
-                onChangeText={c.setQuery}
-                placeholder={COPY.searchPlaceholder}
-                autoCorrect={false}
-                returnKeyType="search"
-                accessibilityLabel={COPY.searchPlaceholder}
-              />
-              {c.query ? (
-                <TouchableOpacity
-                  onPress={() => c.setQuery('')}
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear search"
-                >
-                  <EventlyIcon
-                    name="close-circle"
-                    size={18}
-                    color={GUEST_MUTED}
-                  />
-                </TouchableOpacity>
-              ) : null}
-            </View>
-
-            {/* Stays under the header while the list scrolls. */}
-            <View style={s.sticky}>
-              <GroupFilter
-                options={c.filters}
-                active={c.activeGroup}
-                onChange={c.setActiveGroup}
-              />
-            </View>
-
-            {/* What the last import did, and what it could not take. */}
+            {/* What the last import or invite did, and what it could not. */}
             {c.notice ? (
               <TouchableOpacity
                 style={s.notice}
@@ -323,48 +322,75 @@ function GuestListForBooking({
               ) : (
                 c.rows.map((guest, i) => (
                   <FadeInUp key={guest.id} delay={Math.min(i, 8) * 30}>
-                    <GuestRow guest={guest} onEdit={() => c.openEdit(guest)} />
+                    <GuestRow
+                      guest={guest}
+                      onEdit={() => c.openEdit(guest)}
+                      onInvite={() => c.invite(guest)}
+                      inviting={c.invitingId === guest.id}
+                      last={i === c.rows.length - 1}
+                    />
                   </FadeInUp>
                 ))
               )}
             </View>
           </ScrollView>
 
-          <View style={f.bar}>
-            <PressableScale
-              style={f.contacts}
-              disabled={importing}
-              onPress={contacts.open}
-              accessibilityRole="button"
-              accessibilityLabel={COPY.fromContacts}
-            >
-              {importing ? (
-                <ActivityIndicator size="small" color={GUEST_NAVY} />
-              ) : (
-                <EventlyIcon
-                  name="contacts-outline"
-                  size={20}
-                  color={GUEST_NAVY}
-                />
-              )}
-              <AppText variant="h3" style={f.contactsText}>
-                {COPY.contactsShort}
-              </AppText>
-            </PressableScale>
+          {/* Add a guest — the add sheet also offers the phone's contacts. */}
+          <AddFab onPress={c.openAdd} />
 
-            <PressableScale
-              style={[f.cta, c.isImporting && f.ctaBusy]}
-              onPress={c.openAdd}
-              accessibilityRole="button"
-              accessibilityLabel={COPY.addGuest}
-            >
-              <GradientFill colors={ADD_GRADIENT} direction="across" />
-              <EventlyIcon name="plus" size={20} color="#ffffff" />
-              <AppText variant="button" style={f.ctaText}>
-                {COPY.addGuest}
-              </AppText>
-            </PressableScale>
-          </View>
+          <OptionSheet
+            visible={filterOpen}
+            title={COPY.filterTitle}
+            groups={[
+              {
+                title: COPY.filterGroup,
+                options: c.filters.map(f => ({
+                  key: f.key ?? 'everyone',
+                  label: `${f.label} (${f.count})`,
+                })),
+                value: c.activeGroup ?? 'everyone',
+                onChange: key =>
+                  c.setActiveGroup(
+                    key === 'everyone' ? null : (key as GuestGroup),
+                  ),
+              },
+              {
+                title: COPY.filterStatus,
+                options: [
+                  { key: 'all', label: COPY.filterAll },
+                  {
+                    key: 'new',
+                    label: `${COPY.statusNew} (${c.stats.notSent})`,
+                  },
+                  {
+                    key: 'invited',
+                    label: `${COPY.statusInvited} (${Math.max(
+                      0,
+                      c.stats.invited - c.stats.opened,
+                    )})`,
+                  },
+                  {
+                    key: 'opened',
+                    label: `${COPY.statusOpened} (${c.stats.opened})`,
+                  },
+                ],
+                value: c.activeStatus ?? 'all',
+                onChange: key =>
+                  c.setActiveStatus(
+                    key === 'all' ? null : (key as GuestStatus),
+                  ),
+              },
+            ]}
+            resultLabel={`Show ${c.rows.length} ${
+              c.rows.length === 1 ? 'guest' : 'guests'
+            }`}
+            canReset={filterCount > 0}
+            onReset={() => {
+              c.setActiveGroup(null);
+              c.setActiveStatus(null);
+            }}
+            onClose={() => setFilterOpen(false)}
+          />
         </>
       )}
 
@@ -387,6 +413,11 @@ function GuestListForBooking({
         onClose={c.closeSheet}
         addedName={c.addedName}
         addedTick={c.addedTick}
+        onFromContacts={() => {
+          c.closeSheet();
+          contacts.open();
+        }}
+        contactsBusy={importing}
       />
     </SafeAreaView>
   );

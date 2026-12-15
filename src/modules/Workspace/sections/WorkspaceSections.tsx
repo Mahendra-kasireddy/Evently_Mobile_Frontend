@@ -37,7 +37,7 @@ function Section({
           <GradientFill colors={colors} direction="diagonal" />
           <EventlyIcon name={icon} size={15} color="#ffffff" />
         </View>
-        <AppText variant="h3" style={s.headTitle}>
+        <AppText variant="body" style={s.headTitle}>
           {title}
         </AppText>
         {aside ? (
@@ -59,7 +59,7 @@ function Empty({ icon, text }: { icon: string; text: string }) {
         <GradientFill colors={['#fde8ef', '#efe8ff']} direction="diagonal" />
         <EventlyIcon name={icon} size={26} color="#9b7dff" />
       </View>
-      <AppText variant="body" style={s.emptyText}>
+      <AppText variant="bodySmall" style={s.emptyText}>
         {text}
       </AppText>
     </View>
@@ -155,7 +155,7 @@ export function Milestones({ data }: { data: WorkspaceViewModel }) {
             </View>
             <View style={s.stepBody}>
               <AppText
-                variant="bodyLarge"
+                variant="body"
                 style={[
                   s.stepLabel,
                   step.done && s.stepLabelDone,
@@ -198,10 +198,10 @@ export function Payment({ data }: { data: WorkspaceViewModel }) {
       colors={STAT_RING.paid}
     >
       <View style={s.payHead}>
-        <AppText variant="display" style={s.payBig}>
+        <AppText variant="h2" style={s.payBig}>
           {p.paidHeadline}
         </AppText>
-        <AppText variant="body" style={s.payOf}>
+        <AppText variant="bodySmall" style={s.payOf}>
           {P.paidOf(p.totalLabel)}
         </AppText>
       </View>
@@ -219,7 +219,7 @@ export function Payment({ data }: { data: WorkspaceViewModel }) {
             <AppText variant="label" style={s.payTileLabel}>
               {P.advance}
             </AppText>
-            <AppText variant="h3" style={s.payTileValue}>
+            <AppText variant="body" style={s.payTileValue}>
               {p.advanceLabel}
             </AppText>
             <View style={[s.tag, advanceTag.style]}>
@@ -237,7 +237,7 @@ export function Payment({ data }: { data: WorkspaceViewModel }) {
             <AppText variant="label" style={s.payTileLabel}>
               {P.balance}
             </AppText>
-            <AppText variant="h3" style={s.payTileValue}>
+            <AppText variant="body" style={s.payTileValue}>
               {p.balanceLabel}
             </AppText>
             <View style={[s.tag, s.tagLater]}>
@@ -255,7 +255,7 @@ export function Payment({ data }: { data: WorkspaceViewModel }) {
           size={15}
           color={p.dueLabel ? '#7c5cdb' : '#0e8a68'}
         />
-        <AppText variant="bodySmall" style={s.payFootText}>
+        <AppText variant="caption" style={s.payFootText}>
           {p.dueLabel ? P.stillDue(p.dueLabel) : P.allPaid}
         </AppText>
       </View>
@@ -289,7 +289,7 @@ export function Tasks({ data }: { data: WorkspaceViewModel }) {
               <View style={[s.taskBar, { backgroundColor: color }]} />
               <View style={s.taskBody}>
                 <View style={s.taskHead}>
-                  <AppText variant="h3" style={s.taskTitle} numberOfLines={2}>
+                  <AppText variant="body" style={s.taskTitle} numberOfLines={2}>
                     {task.title}
                   </AppText>
                   <View style={[s.taskPill, { backgroundColor: `${color}1f` }]}>
@@ -336,13 +336,13 @@ export function Timeline({ data }: { data: WorkspaceViewModel }) {
             </View>
             <View style={s.logBody}>
               <AppText
-                variant="body"
+                variant="bodySmall"
                 style={[s.logLabel, i === 0 && s.logLabelLatest]}
               >
                 {entry.label}
               </AppText>
               {entry.note ? (
-                <AppText variant="bodySmall" style={s.logNote}>
+                <AppText variant="caption" style={s.logNote}>
                   {entry.note}
                 </AppText>
               ) : null}

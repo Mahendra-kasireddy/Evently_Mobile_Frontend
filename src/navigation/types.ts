@@ -201,6 +201,8 @@ export type RootStackParamList = {
   GuestList: { bookingId?: string; title?: string } | undefined;
   /** What the customer has kept for later, from the Home carousel. */
   SavedPackages: undefined;
+  /** "See all" from Home's Top Organizers: the full grid. */
+  TopOrganizers: undefined;
   /** Organizers, packages and events the customer hearted; opens on `tab`. */
   Wishlist: { tab?: 'organizers' | 'packages' | 'events' } | undefined;
   /**

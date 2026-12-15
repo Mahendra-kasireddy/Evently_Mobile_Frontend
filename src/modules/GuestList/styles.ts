@@ -7,10 +7,10 @@ import {
   fontWeights,
   textColor,
   typography,
-  inputTypography,
 } from '../../theme';
 import {
   GUEST_ACCENT,
+  GUEST_ORANGE,
   GUEST_CANVAS,
   GUEST_HAIRLINE,
   GUEST_MUTED,
@@ -32,12 +32,6 @@ export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: GUEST_CANVAS },
   /* Clear of the pinned footer, so the last row is never under it. */
   content: { paddingHorizontal: spacing.md, paddingBottom: spacing.xl },
-
-  subtitle: {
-    color: GUEST_MUTED,
-    paddingHorizontal: spacing.md,
-    marginTop: -spacing.sm,
-  },
 
   centered: {
     flex: 1,
@@ -76,73 +70,34 @@ export const styles = StyleSheet.create({
   },
   noticeText: { color: '#28406b', flex: 1 },
 
-  /* Search, under the numbers. */
-  search: {
-    ...globalStyles.row,
-    gap: spacing.sm,
-    marginHorizontal: spacing.md,
-    marginTop: spacing.s12,
-    paddingHorizontal: spacing.s12,
-    height: 46,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: GUEST_HAIRLINE,
-    backgroundColor: colors.background,
-  },
-  searchInput: {
-    flex: 1,
-    color: GUEST_NAVY,
-    ...inputTypography.bodyLarge,
-    paddingVertical: 0,
-    borderWidth: 0,
-    minHeight: 0,
-    paddingHorizontal: 0,
-  },
   noMatch: { color: GUEST_MUTED, textAlign: 'center', marginTop: spacing.xl },
   listScroll: { paddingBottom: spacing.lg },
-  sticky: { backgroundColor: GUEST_CANVAS },
 });
 
-/* The numbers card: how many, how many have it, how many opened it. */
-export const statsStyles = StyleSheet.create({
-  card: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.xs,
-    padding: spacing.md,
-    borderRadius: 22,
-    overflow: 'hidden',
-  },
-  topRow: { ...globalStyles.row, alignItems: 'flex-end', gap: 8 },
-  total: { color: textColor.textOnPrimary, ...typography.display },
-  totalLabel: {
-    color: 'rgba(255,255,255,0.85)',
-    ...typography.bodyLarge,
-    marginBottom: 8,
-  },
+/* Round back button, centred title. */
+export const headerStyles = StyleSheet.create({
   bar: {
     ...globalStyles.row,
-    height: 8,
-    borderRadius: 4,
-    marginTop: spacing.s12,
-    overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.s12,
   },
-  barOpened: { height: 8, backgroundColor: '#ffffff' },
-  barInvited: { height: 8, backgroundColor: 'rgba(255,255,255,0.6)' },
-  legend: { ...globalStyles.row, gap: spacing.md, marginTop: spacing.s12 },
-  legendItem: { ...globalStyles.row, gap: 6 },
-  legendDot: { width: 8, height: 8, borderRadius: 4 },
-  dotOpened: { backgroundColor: '#ffffff' },
-  dotInvited: { backgroundColor: 'rgba(255,255,255,0.6)' },
-  dotNotSent: { backgroundColor: 'rgba(255,255,255,0.25)' },
-  legendText: {
-    color: textColor.textOnPrimary,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
+  back: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...SOFT_SHADOW,
   },
-  note: { color: 'rgba(255,255,255,0.9)', ...typography.caption, marginTop: 8 },
+  titleBox: { flex: 1, alignItems: 'center', paddingHorizontal: spacing.sm },
+  title: { color: GUEST_NAVY, ...typography.body, ...fontWeights.semibold },
+  subtitle: { color: GUEST_MUTED, ...typography.caption },
+  spacer: { width: 44 },
 });
 
+/* Group chips — used by the invitation's share sheet. */
 export const filterStyles = StyleSheet.create({
   /*
    * A horizontal ScrollView has no height of its own, so as a flex child in a
@@ -188,85 +143,53 @@ export const filterStyles = StyleSheet.create({
 });
 
 export const rowStyles = StyleSheet.create({
-  card: {
+  /* A plain list: rows divided by a hairline, no cards. */
+  row: {
     ...globalStyles.row,
     gap: spacing.s12,
-    paddingVertical: 12,
-    paddingHorizontal: spacing.s12,
-    marginBottom: spacing.sm,
-    borderRadius: 18,
-    backgroundColor: colors.background,
-    borderWidth: 1,
-    borderColor: GUEST_HAIRLINE,
+    paddingVertical: spacing.s12,
   },
+  rowRule: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#e4e2ea',
+  },
+  pressed: { opacity: 0.7 },
   avatar: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { color: textColor.textOnPrimary, ...typography.h3 },
-  text: { flex: 1, gap: 2 },
-  name: { color: GUEST_NAVY },
-  meta: { color: GUEST_MUTED },
-  status: {
-    ...globalStyles.row,
-    gap: 5,
-    paddingVertical: 4,
-    paddingHorizontal: 9,
-    borderRadius: 999,
+  avatarText: {
+    color: textColor.textOnPrimary,
+    ...typography.body,
+    ...fontWeights.semibold,
   },
-  statusText: { ...typography.label },
-  /* Kept for the edit affordance on wider layouts and the render dump. */
-  edit: {
-    width: 32,
+  text: { flex: 1, gap: 2 },
+  name: { color: GUEST_NAVY, ...typography.bodyLarge, ...fontWeights.medium },
+  meta: { color: GUEST_MUTED, ...typography.bodySmall },
+  /* Invite: solid until sent, then a soft pill saying where it stands. */
+  pill: {
+    ...globalStyles.row,
+    gap: 4,
+    minWidth: 72,
     height: 32,
+    paddingHorizontal: 14,
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: GUEST_SURFACE,
+    backgroundColor: GUEST_ORANGE,
   },
-});
-
-export const footerStyles = StyleSheet.create({
-  bar: {
-    ...globalStyles.row,
-    gap: spacing.s12,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.s12,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: GUEST_HAIRLINE,
-    backgroundColor: GUEST_CANVAS,
+  pillSent: { backgroundColor: '#fff0e8' },
+  pillOpened: { backgroundColor: '#e7f6ee' },
+  pillText: {
+    color: '#ffffff',
+    ...typography.caption,
+    ...fontWeights.semibold,
   },
-  contacts: {
-    ...globalStyles.row,
-    justifyContent: 'center',
-    gap: 6,
-    height: 54,
-    paddingHorizontal: spacing.md,
-    borderRadius: 27,
-    borderWidth: 1.5,
-    borderColor: GUEST_NAVY,
-    backgroundColor: colors.background,
-  },
-  contactsText: { color: GUEST_NAVY, ...typography.h3 },
-  cta: {
-    flex: 1,
-    ...globalStyles.row,
-    justifyContent: 'center',
-    gap: 8,
-    height: 54,
-    borderRadius: 27,
-    overflow: 'hidden',
-    backgroundColor: GUEST_ACCENT,
-  },
-  ctaBusy: { opacity: 0.7 },
-  ctaText: {
-    color: textColor.textOnPrimary,
-    ...typography.button,
-  },
+  pillTextSent: { color: GUEST_ORANGE },
+  pillTextOpened: { color: '#13744f' },
 });
 
 /* An empty list: two ways in, side by side. */
@@ -323,6 +246,22 @@ export const emptyStyles = StyleSheet.create({
 });
 
 export const sheetStyles = StyleSheet.create({
+  /* "Add from contacts", the other way in, above the form. */
+  fromContacts: {
+    ...globalStyles.row,
+    gap: spacing.sm,
+    marginTop: spacing.s12,
+    paddingVertical: spacing.s12,
+    paddingHorizontal: spacing.s12,
+    borderRadius: 14,
+    backgroundColor: '#fff5ef',
+  },
+  fromContactsText: {
+    flex: 1,
+    color: GUEST_ORANGE,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',

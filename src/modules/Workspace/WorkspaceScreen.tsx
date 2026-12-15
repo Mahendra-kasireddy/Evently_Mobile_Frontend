@@ -1,38 +1,40 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RouteProp } from '@react-navigation/native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import {
-  Animated,
   ActivityIndicator,
   RefreshControl,
+  ScrollView,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import { AppHeader, EventlyIcon, AppText, FadeInUp } from '../../Components';
 import { useOpenWithOrganizer } from '../Chat';
 import { colors } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
-import { WORKSPACE_ACCENT, WORKSPACE_COPY, WORKSPACE_TABS } from './constants';
+import { WORKSPACE_ACCENT, WORKSPACE_COPY } from './constants';
 import { useWorkspaceContainer } from './container';
-import { WorkspaceOverview } from './sections/WorkspaceOverview';
-import { WorkspaceTabs } from './sections/WorkspaceTabs';
-import { PinnedHeader } from './sections/PinnedHeader';
+import { WorkspaceEvent } from './sections/WorkspaceEvent';
+import { IdeasRow, InvitationRow } from './sections/WorkspaceRows';
 import {
   Milestones,
   Payment,
   Tasks,
   Timeline,
 } from './sections/WorkspaceSections';
-import { IdeasSummary } from './sections/WorkspaceLinks';
-import { InvitationTab } from './sections/InvitationTab';
 import { ReviewPrompt } from './sections/ReviewPrompt';
+import { MessageFab } from './sections/MessageFab';
 import { LeaveReviewSheet, useCanReview } from '../Organizer';
 import { styles } from './styles';
-import { screenUi, tabsWrap } from './premium.styles';
-import { MessageFab } from './sections/MessageFab';
-import type { WorkspaceTab } from './types';
+import { screenUi } from './premium.styles';
+
+/** Room under the scroll so the message button never covers the last card. */
+const BAR_SPACE = 96;
 
 type WorkspaceNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -53,15 +55,7 @@ export function WorkspaceScreen() {
   const { params } = useRoute<WorkspaceRouteProp>();
   const canReview = useCanReview(params.bookingId);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [tab, setTab] = useState<WorkspaceTab>('details');
-  /*
-   * The pinned header: how far the page has scrolled, where the in-page tabs
-   * sit, and whether the pinned copy is showing (it only takes touches then).
-   */
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const [tabsY, setTabsY] = useState(0);
-  const [pinned, setPinned] = useState(false);
-  const pinAt = Math.max(1, tabsY - 70);
+  const insets = useSafeAreaInsets();
   const openThread = useOpenWithOrganizer();
   const {
     workspace,
@@ -69,6 +63,7 @@ export function WorkspaceScreen() {
     latestFromOrganizer,
     invitation,
     guestSummary,
+    guests,
     isLoading,
     isError,
     errorMessage,
@@ -168,127 +163,59 @@ export function WorkspaceScreen() {
 
   return (
     /*
-     * No top safe-area edge: the banner runs under the status bar, and its own
-     * back button is inset instead. Insetting the screen would draw a white
-     * strip above the picture.
+     * No top safe-area edge: the photo runs under the status bar, and its own
+     * buttons are inset instead.
      */
     <View style={[styles.container, screenUi.page]}>
-      <Animated.ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.content}
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: BAR_SPACE + insets.bottom }}
         showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          {
-            useNativeDriver: true,
-            listener: (e: {
-              nativeEvent: { contentOffset: { y: number } };
-            }) => {
-              const next = e.nativeEvent.contentOffset.y >= pinAt;
-              if (next !== pinned) setPinned(next);
-            },
-          },
-        )}
         refreshControl={
           <RefreshControl refreshing={isLoading} onRefresh={refetch} />
         }
       >
-        <WorkspaceOverview data={workspace} onBack={goBack} />
-        <View
-          style={tabsWrap.wrap}
-          onLayout={e => setTabsY(e.nativeEvent.layout.y)}
-        >
-          <WorkspaceTabs tabs={WORKSPACE_TABS} tab={tab} onSelectTab={setTab} />
-        </View>
+        <WorkspaceEvent
+          data={workspace}
+          guests={guests}
+          guestSummary={guestSummary}
+          onBack={goBack}
+          onOpenGuests={openGuests}
+        />
 
-        {/*
-          One tab's worth at a time.
-          
-          Every section used to be stacked in one column — milestones, ideas,
-          the invitation, the facts, the payment, the tasks, the timeline — so
-          the customer scrolled past six things to reach the one they opened
-          the workspace for.
-        */}
-        {tab === 'details' ? (
-          <FadeInUp key="details">
-            <Milestones data={workspace} />
-            {/* Only for a delivered booking this customer has not reviewed —
-                both decided by the server, so the ask never repeats. */}
-            {canReview.data?.canReview ? (
-              <ReviewPrompt
-                organizerName={workspace.organizerName}
-                onPress={() => setReviewOpen(true)}
-              />
-            ) : null}
-            {/*
-              No "Event details" card here.
+        {/* The invitation and the ideas board, one row each — every part of
+            the workspace on one scroll, no tabs to find them behind. */}
+        <InvitationRow
+          invitation={invitation}
+          guests={guestSummary}
+          organizerName={workspace.organizerName}
+          onPress={openInvitation}
+        />
+        <IdeasRow
+          counts={ideaCounts}
+          latest={latestFromOrganizer}
+          organizerName={workspace.organizerName}
+          onPress={openIdeas}
+        />
 
-              It listed the date, the venue, the organizer and the reference —
-              all four of which the block at the top of this screen now says,
-              above the tabs, where they are read first. Saying them again in
-              a card six rows down is the same booking described twice, and
-              the second telling is the one that gets doubted.
-            */}
-            {/*
-              What is owed, then who is doing what, then what has happened.
-              These were two further tabs; they are one scroll now, in the
-              order the questions get asked — money before work, and the log
-              last, because a log is what you consult rather than read.
-            */}
-            <Payment data={workspace} />
-            <Tasks data={workspace} />
-            <Timeline data={workspace} />
-          </FadeInUp>
-        ) : null}
-
-        {/*
-          Each on its own tab rather than stacked under Details. The board and
-          the invitation are the two places the customer goes to do something
-          rather than to read something, and they were the two hardest to
-          reach: below the milestones, below the review ask, behind a bar that
-          covered them.
-        */}
-        {tab === 'ideas' ? (
-          <FadeInUp key="ideas">
-            <IdeasSummary
-              counts={ideaCounts}
+        <FadeInUp>
+          {/* Only for a delivered booking this customer has not reviewed —
+              both decided by the server, so the ask never repeats. */}
+          {canReview.data?.canReview ? (
+            <ReviewPrompt
               organizerName={workspace.organizerName}
-              latest={latestFromOrganizer}
-              onPress={openIdeas}
+              onPress={() => setReviewOpen(true)}
             />
-          </FadeInUp>
-        ) : null}
-
-        {tab === 'invitation' ? (
-          <FadeInUp key="invitation">
-            <InvitationTab
-              workspace={workspace}
-              invitation={invitation}
-              guests={guestSummary}
-              onOpenInvitation={openInvitation}
-              onOpenGuests={openGuests}
-            />
-          </FadeInUp>
-        ) : null}
-      </Animated.ScrollView>
-
-      <PinnedHeader
-        opacity={scrollY.interpolate({
-          inputRange: [pinAt - 40, pinAt],
-          outputRange: [0, 1],
-          extrapolate: 'clamp',
-        })}
-        active={pinned}
-        title={workspace.title}
-        onBack={goBack}
-        tabs={WORKSPACE_TABS}
-        tab={tab}
-        onSelectTab={setTab}
-      />
+          ) : null}
+          <Milestones data={workspace} />
+          {/* What is owed, then who is doing what, then what has happened. */}
+          <Payment data={workspace} />
+          <Tasks data={workspace} />
+          <Timeline data={workspace} />
+        </FadeInUp>
+      </ScrollView>
 
       {/* Message the organizer: a round button floating over the bottom
-          right, on every tab, rather than one more button in the header. */}
+          right of the page. */}
       {workspace.organizerId && workspace.organizerName ? (
         <MessageFab
           name={workspace.organizerName}

@@ -11,6 +11,8 @@ export const GUEST_ENDPOINT = (bookingId: string, guestId: string) =>
 /* Sampled from the signed-off design. Most are already in `brand`. */
 export const GUEST_NAVY = brand.navy;
 export const GUEST_ACCENT = brand.accent;
+/** The app's action orange — the primary button and the chosen pill. */
+export const GUEST_ORANGE = '#e8633a';
 export const GUEST_CANVAS = '#ffffff';
 export const GUEST_SURFACE = brand.surface;
 export const GUEST_HAIRLINE = brand.border;
@@ -110,6 +112,16 @@ export const GUEST_COPY = {
   emptyManualTitle: 'Type them in',
   emptyManualBody: 'Name and number',
   contactsShort: 'Contacts',
+  readingContacts: 'Opening your contacts…',
+  filterTitle: 'Filter guests',
+  filterGroup: 'Group',
+  filterStatus: 'Invitation',
+  filterAll: 'All',
+  invite: 'Invite',
+  inviteSent: 'Invited',
+  inviteOpened: 'Opened',
+  inviteFailed: (name: string) =>
+    `Couldn’t send ${name} the invitation. Approve the invitation first, then try again.`,
   sheetAddSub: 'They get the invitation when you share it — not before.',
   sheetEditSub: 'Their invitation link keeps working after you edit.',
   saveAnother: 'Save & add another',

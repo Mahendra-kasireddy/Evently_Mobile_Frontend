@@ -17,29 +17,10 @@ import {
   ORG_GREEN,
   ORG_HAIRLINE,
   ORG_NAVY,
-  ORG_NAVY_DEEP,
-  ORG_NAVY_PANEL,
   ORG_TRACK,
 } from './constants';
 
-/** The cover is this tall before the identity card is pulled up over it. */
-export const COVER_HEIGHT = 208;
-/** How far the identity card overlaps the cover. */
-const CARD_LIFT = 56;
-/** Portfolio tile. Tall rather than square, as the design has it. */
-export const WORK_TILE_WIDTH = 164;
-export const WORK_TILE_HEIGHT = 208;
-
 /** Every card on this screen shares one shape, so the column reads as one thing. */
-/** RN's own absoluteFillObject isn't in this version's types; same thing. */
-const fill = {
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-} as const;
-
 const card = {
   backgroundColor: brand.surface,
   borderRadius: 18,
@@ -49,7 +30,6 @@ const card = {
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_CANVAS },
-  content: { paddingBottom: spacing.s40 },
   centered: {
     flex: 1,
     alignItems: 'center',
@@ -85,106 +65,8 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.s12,
   },
   sectionTitle: { ...sectionTitle, color: ORG_NAVY },
-  sectionMeta: { color: textColor.textSecondary },
-  note: {
-    color: textColor.textSecondary,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.s12,
-  },
   /** The rating block carries its own heading, so it needs the gap itself. */
   ratingSpacing: { marginTop: spacing.lg },
-});
-
-// ---------------------------------------------------------------------------
-// Cover
-// ---------------------------------------------------------------------------
-
-export const coverStyles = StyleSheet.create({
-  wrap: { height: COVER_HEIGHT, backgroundColor: ORG_NAVY_DEEP },
-  art: { ...fill },
-  photo: { ...fill },
-  /** Keeps the controls and the badge legible over any uploaded photo. */
-  scrim: { ...fill, backgroundColor: 'rgba(14,26,51,0.34)' },
-  topRow: {
-    ...globalStyles.row,
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.s12,
-  },
-  actions: { ...globalStyles.row, gap: spacing.sm },
-  circle: {
-    width: 40,
-    height: 40,
-    borderRadius: 999,
-    backgroundColor: 'rgba(16,26,49,0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badge: {
-    position: 'absolute',
-    left: spacing.md,
-    // Clear of the identity card, which is lifted over the cover's bottom edge.
-    bottom: CARD_LIFT + spacing.s12,
-    ...globalStyles.row,
-    gap: 6,
-    borderRadius: 999,
-    paddingVertical: 7,
-    paddingHorizontal: spacing.s12,
-    backgroundColor: 'rgba(16,26,49,0.62)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
-  },
-  badgeText: { color: textColor.textOnPrimary },
-});
-
-// ---------------------------------------------------------------------------
-// Identity
-// ---------------------------------------------------------------------------
-
-export const identityStyles = StyleSheet.create({
-  card: {
-    ...card,
-    marginHorizontal: spacing.md,
-    marginTop: -CARD_LIFT,
-    padding: spacing.md,
-  },
-  head: { ...globalStyles.row, alignItems: 'flex-start', gap: spacing.s12 },
-  avatar: {
-    width: 68,
-    height: 68,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    // Lifts the monogram over the card's top edge, as the design has it.
-    marginTop: -spacing.xl,
-    borderWidth: 3,
-    borderColor: brand.surface,
-  },
-  avatarText: { color: textColor.textOnPrimary, ...typography.h1 },
-  headText: { flex: 1, gap: 6 },
-  name: { color: ORG_NAVY, ...typography.h2 },
-  tierChip: {
-    ...globalStyles.row,
-    alignSelf: 'flex-start',
-    gap: 5,
-    borderRadius: 999,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    backgroundColor: brand.coolSoft,
-  },
-  tierText: { color: textColor.textSecondary },
-  place: { color: brand.textMuted },
-
-  divider: {
-    height: 1,
-    backgroundColor: ORG_HAIRLINE,
-    marginVertical: spacing.md,
-  },
-
-  stats: { ...globalStyles.row, justifyContent: 'space-between' },
-  stat: { flex: 1, gap: 2 },
-  statValue: { color: ORG_NAVY, ...typography.h2 },
-  statLabel: { color: textColor.textSecondary },
 });
 
 // ---------------------------------------------------------------------------
@@ -233,23 +115,6 @@ export const assuranceStyles = StyleSheet.create({
 });
 
 // ---------------------------------------------------------------------------
-// Recent work
-// ---------------------------------------------------------------------------
-
-export const workStyles = StyleSheet.create({
-  strip: { paddingHorizontal: spacing.md, gap: spacing.s12 },
-  tile: {
-    width: WORK_TILE_WIDTH,
-    height: WORK_TILE_HEIGHT,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: ORG_NAVY_PANEL,
-  },
-  photo: { ...fill, borderRadius: 16 },
-  art: { ...fill },
-});
-
-// ---------------------------------------------------------------------------
 // What they handle
 // ---------------------------------------------------------------------------
 
@@ -271,7 +136,6 @@ export const chipStyles = StyleSheet.create({
     borderColor: ORG_HAIRLINE,
   },
   chipText: { color: ORG_NAVY },
-  check: { color: ORG_CHECK },
 });
 
 // ---------------------------------------------------------------------------
@@ -305,7 +169,6 @@ export const ratingStyles = StyleSheet.create({
   barCount: { color: textColor.textSecondary, width: 26, textAlign: 'right' },
 
   emptyBody: { ...typography.body, color: textColor.textSecondary, flex: 1 },
-  completed: { color: brand.textMuted, marginTop: 2 },
 });
 
 /** The one review shown inline, as a taste of the full page. */
@@ -347,46 +210,37 @@ export const previewStyles = StyleSheet.create({
 export const footerStyles = StyleSheet.create({
   bar: {
     backgroundColor: brand.surface,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: ORG_HAIRLINE,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.s20,
     paddingTop: spacing.s12,
-    paddingBottom: spacing.s12,
-    gap: spacing.s12,
+    gap: spacing.sm,
   },
-  row: { ...globalStyles.row, justifyContent: 'space-between' },
-  typicalRow: { ...globalStyles.row, gap: 6 },
-  typicalLabel: { color: textColor.textDisabled },
-  typicalValue: { color: ORG_NAVY, ...typography.h3 },
+  row: { ...globalStyles.row, gap: spacing.md },
+  left: { flex: 1, gap: 2 },
+  typicalLabel: { color: brand.textMuted, ...typography.caption },
+  typicalValue: { color: '#e8633a', ...typography.h3 },
   replyRow: { ...globalStyles.row, gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 999, backgroundColor: ORG_CHECK },
-  reassurance: { color: brand.textMuted },
-
-  actions: { ...globalStyles.row, gap: spacing.s12 },
-  message: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: ORG_HAIRLINE,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: brand.surface,
-  },
+  reassurance: { color: brand.textMuted, ...typography.caption },
   cta: {
-    flex: 1,
-    height: 56,
-    borderRadius: 16,
-    alignItems: 'center',
+    ...globalStyles.row,
     justifyContent: 'center',
-    backgroundColor: ORG_ACCENT,
+    gap: 6,
+    height: 50,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 25,
+    backgroundColor: '#e8633a',
   },
   ctaBusy: { opacity: 0.7 },
   ctaDone: { backgroundColor: brand.disabledBg },
-  ctaText: { color: textColor.textOnPrimary, ...typography.button },
-  ctaNote: { color: 'rgba(255,255,255,0.86)' },
+  ctaText: {
+    color: textColor.textOnPrimary,
+    ...typography.buttonSmall,
+    ...fontWeights.semibold,
+  },
   ctaDoneText: { color: textColor.textSecondary },
-  error: { color: textColor.textError },
+  error: { color: textColor.textError, ...typography.caption },
 });
 
 export const reviewsStyles = StyleSheet.create({

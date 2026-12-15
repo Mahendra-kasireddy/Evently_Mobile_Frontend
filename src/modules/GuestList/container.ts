@@ -1,24 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
+import { Linking } from 'react-native';
+import { shareInvitation } from '../Invitation/services';
 import { GUEST_COPY as COPY } from './constants';
 import { useAddGuest, useAddGuests, useGuests, useUpdateGuest } from './hooks';
-import {
-  groupFilters,
-  guestStats,
-  matchesQuery,
-  summaryLine,
-  toRow,
-} from './utils';
+import { groupFilters, guestStats, matchesQuery, toRow } from './utils';
 import type {
   GroupFilterOption,
   GuestDraft,
   GuestGroup,
   GuestRowViewModel,
   GuestStats,
+  GuestStatus,
 } from './types';
 
 export interface GuestListContainerResult {
-  /** "8 guests · 5 invited". */
-  summary: string;
   stats: GuestStats;
   /** Search over the active chip's rows, by name or any spelling of a number. */
   query: string;
@@ -26,6 +21,9 @@ export interface GuestListContainerResult {
   filters: GroupFilterOption[];
   activeGroup: GuestGroup | null;
   setActiveGroup: (group: GuestGroup | null) => void;
+  /** Where guests are with the invitation; null is everyone. */
+  activeStatus: GuestStatus | null;
+  setActiveStatus: (status: GuestStatus | null) => void;
   /** The rows for whichever chip is active. */
   rows: GuestRowViewModel[];
   /** True when the whole list is empty, not just this filter. */
@@ -55,6 +53,11 @@ export interface GuestListContainerResult {
   /** What the last import did — cleared when the host acts again. */
   notice: string | null;
   dismissNotice: () => void;
+
+  /** Sends one guest the invitation (WhatsApp hand-off when the server asks). */
+  invite: (row: GuestRowViewModel) => void;
+  /** The guest whose invite is being sent, or null. */
+  invitingId: string | null;
 }
 
 /**
@@ -76,6 +79,7 @@ export function useGuestListContainer(
   const bulkCall = useAddGuests();
 
   const [activeGroup, setActiveGroup] = useState<GuestGroup | null>(null);
+  const [activeStatus, setActiveStatus] = useState<GuestStatus | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editing, setEditing] = useState<GuestDraft | null>(null);
@@ -91,11 +95,11 @@ export function useGuestListContainer(
 
   const rows = useMemo(
     () =>
-      (activeGroup
-        ? allRows.filter(row => row.group === activeGroup)
-        : allRows
-      ).filter(row => matchesQuery(row, query)),
-    [allRows, activeGroup, query],
+      allRows
+        .filter(row => !activeGroup || row.group === activeGroup)
+        .filter(row => !activeStatus || (row.status ?? 'new') === activeStatus)
+        .filter(row => matchesQuery(row, query)),
+    [allRows, activeGroup, activeStatus, query],
   );
 
   const openAdd = useCallback(() => {
@@ -183,14 +187,44 @@ export function useGuestListContainer(
     [bookingId, bulkCall, refetch],
   );
 
+  const [invitingId, setInvitingId] = useState<string | null>(null);
+  /*
+   * One guest, one tap. The server sends it, or hands back a WhatsApp link
+   * for the phone to finish the send — opened straight away. The row's
+   * status comes from the refetch, not from guessing here.
+   */
+  const invite = useCallback(
+    (row: GuestRowViewModel) => {
+      if (invitingId) return;
+      setNotice(null);
+      setInvitingId(row.id);
+      shareInvitation(bookingId, { guestIds: [row.id], newGuests: [] })
+        .then(result => {
+          const outcome = result.results?.[0];
+          if (outcome?.status === 'handoff' && outcome.handoffUrl) {
+            Linking.openURL(outcome.handoffUrl).catch(() => undefined);
+          } else if (outcome?.status === 'failed') {
+            setNotice(outcome.error || COPY.inviteFailed(row.name));
+          }
+          refetch();
+        })
+        .catch((err: { message?: string }) =>
+          setNotice(err?.message || COPY.inviteFailed(row.name)),
+        )
+        .finally(() => setInvitingId(null));
+    },
+    [bookingId, invitingId, refetch],
+  );
+
   return {
-    summary: summaryLine(guests, COPY.count, COPY.invited),
     stats: useMemo(() => guestStats(guests), [guests]),
     query,
     setQuery,
     filters: useMemo(() => groupFilters(guests), [guests]),
     activeGroup,
     setActiveGroup,
+    activeStatus,
+    setActiveStatus,
     rows,
     isEmpty: allRows.length === 0,
     isLoading: loading,
@@ -213,5 +247,7 @@ export function useGuestListContainer(
     importGuests,
     notice,
     dismissNotice: useCallback(() => setNotice(null), []),
+    invite,
+    invitingId,
   };
 }

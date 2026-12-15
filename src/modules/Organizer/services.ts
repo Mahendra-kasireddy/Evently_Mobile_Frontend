@@ -6,9 +6,15 @@ import {
   REVIEW_TAGS_ENDPOINT,
   SERVICE_CATEGORIES_ENDPOINT,
 } from './constants';
-import type { OrganizerDetailDTO, ReviewPageDTO, ReviewSummaryDTO } from './types';
+import type {
+  OrganizerDetailDTO,
+  ReviewPageDTO,
+  ReviewSummaryDTO,
+} from './types';
 
-export async function fetchOrganizer(organizerId: string): Promise<OrganizerDetailDTO> {
+export async function fetchOrganizer(
+  organizerId: string,
+): Promise<OrganizerDetailDTO> {
   const { data } = await apiClient.get<OrganizerDetailDTO>(
     `${ORGANIZER_BY_ID_ENDPOINT}/${organizerId}`,
   );
@@ -20,29 +26,43 @@ export async function fetchOrganizer(organizerId: string): Promise<OrganizerDeta
  * than the raw key the organizer priced. Shared with the plan wizard, which is
  * what keeps the two screens naming the same service the same way.
  */
-export async function fetchServiceCategories(): Promise<Array<{ id: string; title: string }>> {
+export async function fetchServiceCategories(): Promise<
+  Array<{ id: string; title: string }>
+> {
   const { data } = await apiClient.get<Array<{ id: string; title: string }>>(
     SERVICE_CATEGORIES_ENDPOINT,
   );
   return Array.isArray(data) ? data : [];
 }
 
-export async function fetchReviewSummary(organizerId: string): Promise<ReviewSummaryDTO> {
+export async function fetchReviewSummary(
+  organizerId: string,
+): Promise<ReviewSummaryDTO> {
   const { data } = await apiClient.get<ReviewSummaryDTO>(
     `${REVIEWS_ENDPOINT}/${organizerId}/summary`,
   );
   return data;
 }
 
-export async function fetchReviews(organizerId: string, page = 1): Promise<ReviewPageDTO> {
-  const { data } = await apiClient.get<ReviewPageDTO>(`${REVIEWS_ENDPOINT}/${organizerId}`, {
-    params: { page },
-  });
+export async function fetchReviews(
+  organizerId: string,
+  page = 1,
+): Promise<ReviewPageDTO> {
+  const { data } = await apiClient.get<ReviewPageDTO>(
+    `${REVIEWS_ENDPOINT}/${organizerId}`,
+    {
+      params: { page },
+    },
+  );
   return data;
 }
 
-export async function fetchReviewTags(): Promise<Array<{ key: string; label: string }>> {
-  const { data } = await apiClient.get<Array<{ key: string; label: string }>>(REVIEW_TAGS_ENDPOINT);
+export async function fetchReviewTags(): Promise<
+  Array<{ key: string; label: string }>
+> {
+  const { data } = await apiClient.get<Array<{ key: string; label: string }>>(
+    REVIEW_TAGS_ENDPOINT,
+  );
   return Array.isArray(data) ? data : [];
 }
 

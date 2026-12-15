@@ -28,16 +28,15 @@ jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => {
 
 import { page, toHtml } from '../test-utils/rn-to-html';
 import { mapWorkspace, formatINR } from '../src/modules/Workspace/utils';
-import { WorkspaceOverview } from '../src/modules/Workspace/sections/WorkspaceOverview';
+import { WorkspaceEvent } from '../src/modules/Workspace/sections/WorkspaceEvent';
 import {
   Milestones,
   Payment,
   Tasks,
   Timeline,
 } from '../src/modules/Workspace/sections/WorkspaceSections';
-import { IdeasSummary } from '../src/modules/Workspace/sections/WorkspaceLinks';
-import { InvitationTab } from '../src/modules/Workspace/sections/InvitationTab';
-import type { BookingDetailDTO } from '../src/modules/Workspace/types';
+import { IdeasRow, InvitationRow } from '../src/modules/Workspace/sections/WorkspaceRows';
+import type { BookingDetailDTO, IdeaDTO, InvitationDTO } from '../src/modules/Workspace/types';
 
 declare const process: { env: Record<string, string | undefined> };
 const fs: { writeFileSync(p: string, d: string, e: string): void; existsSync(p: string): boolean } =
@@ -261,7 +260,7 @@ describe('render dump', () => {
       approval: 'pending',
       approvalLabel: 'Waiting for your approval',
       createdAt: new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString(),
-    } as Parameters<typeof IdeasSummary>[0]['latest'];
+    } as IdeaDTO;
 
     const Screen = ({
       data,
@@ -270,27 +269,29 @@ describe('render dump', () => {
     }: {
       data: ReturnType<typeof mapWorkspace>;
       counts: { shared: number; planned: number; awaitingApproval: number } | null;
-      invitation: Parameters<typeof InvitationTab>[0]['invitation'];
+      invitation: InvitationDTO | null;
     }) => (
       <View>
-        <WorkspaceOverview
+        <WorkspaceEvent
           data={data}
+          guests={[]}
+          guestSummary={null}
           onBack={() => {}}
-        />
-        <Milestones data={data} />
-        <IdeasSummary
-          counts={counts}
-          organizerName={data.organizerName}
-          latest={counts && counts.shared > 0 ? latestIdea : null}
-          onPress={() => {}}
-        />
-        <InvitationTab
-          workspace={data}
-          invitation={invitation}
-          guests={null}
-          onOpenInvitation={() => {}}
           onOpenGuests={() => {}}
         />
+        <InvitationRow
+          invitation={invitation}
+          guests={null}
+          organizerName={data.organizerName}
+          onPress={() => {}}
+        />
+        <IdeasRow
+          counts={counts}
+          latest={counts && counts.shared > 0 ? latestIdea : null}
+          organizerName={data.organizerName}
+          onPress={() => {}}
+        />
+        <Milestones data={data} />
         <Payment data={data} />
         <Tasks data={data} />
         <Timeline data={data} />

@@ -1,16 +1,13 @@
 import { formatCompactINR } from '../Home/utils';
 import { absoluteFileUrl } from '../../services/urls';
-import { ORGANIZER_COPY as COPY, WORK_PLACEHOLDER_GRADIENTS } from './constants';
+import { ORGANIZER_COPY as COPY } from './constants';
 import type {
   Assurance,
   AvailabilityViewModel,
   OrganizerDetailDTO,
-  OrganizerStat,
   OrganizerViewModel,
   RatingBar,
   ReviewSummaryDTO,
-  VerificationBadge,
-  WorkTile,
 } from './types';
 
 /**
@@ -25,40 +22,35 @@ export function mapOrganizer(
   dto: OrganizerDetailDTO,
   categoryTitles: Map<string, string>,
 ): OrganizerViewModel {
-  const gallery = (dto.gallery ?? []).map((file) => absoluteFileUrl(file.url)).filter(Boolean);
-
-  const stats: OrganizerStat[] = [
-    dto.reviews > 0
-      ? { key: 'rating', value: dto.rating.toFixed(1), label: plural(dto.reviews, 'review') }
-      : null,
-    dto.events > 0 ? { key: 'events', value: String(dto.events), label: 'events run' } : null,
-    dto.responseHours > 0
-      ? { key: 'reply', value: `${dto.responseHours}h`, label: 'avg reply' }
-      : null,
-  ].filter((stat): stat is OrganizerStat => stat !== null);
+  const gallery = (dto.gallery ?? [])
+    .map(file => absoluteFileUrl(file.url))
+    .filter(Boolean);
 
   return {
     id: dto.id,
     name: dto.name,
+    photoUrl: dto.profilePhoto
+      ? absoluteFileUrl(dto.profilePhoto.url) || null
+      : null,
+    category: categoryOf(dto, categoryTitles),
+    verified: !!dto.verified,
+    years: Math.max(0, Math.round(dto.yearsOfExperience ?? 0)),
+    about: (dto.businessDescription || dto.tagline || '').trim(),
+    photos: gallery,
     initials: dto.initials,
     avatarColor: dto.avatarColor || '#1a2e5a',
     tier: dto.tier,
     // "Kukatpally, Hyderabad" — and just the city when there is no locality.
     placeLabel: [dto.location, dto.city]
-      .map((v) => (v ?? '').trim())
+      .map(v => (v ?? '').trim())
       .filter((v, i, all) => !!v && all.indexOf(v) === i)
       .join(', '),
-    coverUrl: dto.coverPhoto ? absoluteFileUrl(dto.coverPhoto.url) || null : null,
-    verification: verificationOf(dto),
-    stats,
     availability: availabilityOf(dto),
     assurances: assurancesOf(dto),
-    work: workTiles(gallery),
-    workIsPlaceholder: gallery.length === 0,
     // The services they actually priced, named the way the plan wizard names
     // them. A key with no matching category is dropped rather than shown raw.
     handles: (dto.categoryRates ?? [])
-      .map((rate) => categoryTitles.get(rate.key) ?? '')
+      .map(rate => categoryTitles.get(rate.key) ?? '')
       .filter(Boolean),
     rating: dto.rating ?? 0,
     reviews: dto.reviews ?? 0,
@@ -68,25 +60,17 @@ export function mapOrganizer(
   };
 }
 
-/**
- * The verification pill.
- *
- * Only an organizer an admin has actually approved is called verified, and
- * the second half names only the documents that check had in hand. An
- * organizer with neither gets no pill rather than a hedged one — "not yet
- * verified" on a profile is a verdict this app has not reached.
- */
-function verificationOf(dto: OrganizerDetailDTO): VerificationBadge | null {
-  if (!dto.verified) return null;
-  const detail =
-    dto.kycOnFile && dto.gstOnFile
-      ? COPY.kycAndGstOnFile
-      : dto.kycOnFile
-        ? COPY.kycOnFile
-        : dto.gstOnFile
-          ? COPY.gstOnFile
-          : '';
-  return { title: COPY.verified, detail };
+/** "music_concerts" → "Music & Concerts" via the plan's names, else tidied. */
+function categoryOf(
+  dto: OrganizerDetailDTO,
+  titles: Map<string, string>,
+): string {
+  const key = dto.primaryCategory ?? '';
+  const raw = titles.get(key) || key || dto.tags?.[0] || '';
+  return raw
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .trim();
 }
 
 /**
@@ -128,36 +112,29 @@ function assurancesOf(dto: OrganizerDetailDTO): Assurance[] {
       text: COPY.repliesWithin(Math.round(dto.responseRate), dto.responseHours),
     });
   }
-  rows.push({ key: 'advance', icon: 'shield-check-outline', text: COPY.advanceHeld });
+  rows.push({
+    key: 'advance',
+    icon: 'shield-check-outline',
+    text: COPY.advanceHeld,
+  });
   rows.push({ key: 'itemised', icon: 'chart-bar', text: COPY.itemisedQuotes });
   return rows;
 }
 
-/**
- * The portfolio strip.
- *
- * Real uploads when there are any. When there are none the strip still runs —
- * three abstract gradients and a line saying so — because an organizer's
- * profile that simply stops after the assurances reads as half-loaded. The
- * gradients carry no caption: labelling an invented tile "Wedding · Jubilee
- * Hills" would be this app inventing work nobody did.
- */
-function workTiles(gallery: string[]): WorkTile[] {
-  if (gallery.length > 0) {
-    return gallery.map((photo, i) => ({
-      key: photo,
-      photo,
-      gradient: WORK_PLACEHOLDER_GRADIENTS[i % WORK_PLACEHOLDER_GRADIENTS.length],
-    }));
-  }
-  return WORK_PLACEHOLDER_GRADIENTS.map((gradient, i) => ({
-    key: `placeholder-${i}`,
-    photo: null,
-    gradient,
-  }));
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 
 /** "2026-09-05" -> "5 Sep 2026". '' when the server sent something unparseable. */
 export function formatDayMonthYear(iso: string): string {
@@ -167,11 +144,6 @@ export function formatDayMonthYear(iso: string): string {
   const name = MONTHS[Number(month) - 1];
   if (!name) return '';
   return `${Number(day)} ${name} ${year}`;
-}
-
-/** "12 reviews" / "1 review". */
-function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
 /**
@@ -195,7 +167,7 @@ function compactRange(basePrice: number): string {
 export function ratingBars(summary: ReviewSummaryDTO): RatingBar[] {
   const rows = summary.histogram ?? [];
   const peak = rows.reduce((max, row) => Math.max(max, row.count), 0);
-  return rows.map((row) => ({
+  return rows.map(row => ({
     stars: row.stars,
     count: row.count,
     percent: peak > 0 ? Math.round((row.count / peak) * 100) : 0,

@@ -19,6 +19,7 @@ import {
   GUEST_COPY as COPY,
   GUEST_GROUPS,
   GUEST_MUTED,
+  GUEST_ORANGE,
   GUEST_NAVY,
 } from '../constants';
 import { sheetStyles as s } from '../styles';
@@ -41,6 +42,10 @@ interface GuestSheetProps {
    */
   addedName?: string | null;
   addedTick?: number;
+  /** Adding only: pick people from the phone's contacts instead. */
+  onFromContacts?: () => void;
+  /** True while the contacts are being read. */
+  contactsBusy?: boolean;
 }
 
 const EMPTY: GuestDraft = { name: '', phone: '', group: 'family' };
@@ -75,6 +80,8 @@ export function GuestSheet({
   onClose,
   addedName = null,
   addedTick = 0,
+  onFromContacts,
+  contactsBusy = false,
 }: GuestSheetProps) {
   const [draft, setDraft] = useState<GuestDraft>(initial ?? EMPTY);
   const [touched, setTouched] = useState(false);
@@ -154,6 +161,32 @@ export function GuestSheet({
                 <EventlyIcon name="close" size={17} color={GUEST_MUTED} />
               </TouchableOpacity>
             </View>
+
+            {/* Adding: or bring people straight in from the phonebook. */}
+            {!isEdit && onFromContacts ? (
+              <TouchableOpacity
+                style={s.fromContacts}
+                onPress={onFromContacts}
+                disabled={contactsBusy}
+                accessibilityRole="button"
+                accessibilityLabel={COPY.fromContacts}
+                testID="guest-from-contacts"
+              >
+                <EventlyIcon
+                  name="contacts-outline"
+                  size={18}
+                  color={GUEST_ORANGE}
+                />
+                <AppText variant="bodySmall" style={s.fromContactsText}>
+                  {contactsBusy ? COPY.readingContacts : COPY.fromContacts}
+                </AppText>
+                <EventlyIcon
+                  name="chevron-right"
+                  size={18}
+                  color={GUEST_ORANGE}
+                />
+              </TouchableOpacity>
+            ) : null}
 
             {/* The guest as their row will read, filled in as the host types. */}
             <View style={s.preview}>

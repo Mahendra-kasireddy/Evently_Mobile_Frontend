@@ -13,7 +13,15 @@ import ReactTestRenderer from 'react-test-renderer';
 
 jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => {
   const { Text } = require('react-native');
-  return function MockIcon({ name, size, color }: { name: string; size?: number; color?: string }) {
+  return function MockIcon({
+    name,
+    size,
+    color,
+  }: {
+    name: string;
+    size?: number;
+    color?: string;
+  }) {
     return <Text style={{ fontSize: size, color }}>{` icon:${name}`}</Text>;
   };
 });
@@ -21,12 +29,13 @@ jest.mock('react-native-vector-icons/MaterialCommunityIcons', () => {
 import { page, toHtml } from '../test-utils/rn-to-html';
 import { AssuranceCard } from '../src/modules/Organizer/sections/AssuranceCard';
 import { AvailabilityCard } from '../src/modules/Organizer/sections/AvailabilityCard';
-import { CoverBanner } from '../src/modules/Organizer/sections/CoverBanner';
 import { Handles } from '../src/modules/Organizer/sections/Handles';
-import { IdentityCard } from '../src/modules/Organizer/sections/IdentityCard';
+import {
+  OrganizerHero,
+  OrganizerStats,
+} from '../src/modules/Organizer/sections/OrganizerHero';
 import { QuoteFooter } from '../src/modules/Organizer/sections/QuoteFooter';
 import { RatingPanel } from '../src/modules/Organizer/sections/RatingPanel';
-import { RecentWork } from '../src/modules/Organizer/sections/RecentWork';
 import { ReviewPreview } from '../src/modules/Organizer/sections/ReviewPreview';
 import { ReviewCard } from '../src/modules/Organizer/sections/ReviewCard';
 import { ReviewSummaryCard } from '../src/modules/Organizer/sections/ReviewSummaryCard';
@@ -36,7 +45,6 @@ import {
   mapOrganizer,
   ratingBars,
 } from '../src/modules/Organizer/utils';
-import { WORK_TILE_WIDTH, workStyles } from '../src/modules/Organizer/styles';
 import { absoluteFileUrl } from '../src/services/urls';
 import type {
   OrganizerDetailDTO,
@@ -45,8 +53,10 @@ import type {
 } from '../src/modules/Organizer/types';
 
 declare const process: { env: Record<string, string | undefined> };
-const fs: { writeFileSync(p: string, d: string, e: string): void; existsSync(p: string): boolean } =
-  require('fs');
+const fs: {
+  writeFileSync(p: string, d: string, e: string): void;
+  existsSync(p: string): boolean;
+} = require('fs');
 
 const CATEGORIES = new Map([
   ['catering', 'Catering'],
@@ -95,7 +105,7 @@ const dto = (over: Partial<OrganizerDetailDTO> = {}): OrganizerDetailDTO =>
     nextFreeDate: '2026-09-05',
     slotsLeftThatWeek: 2,
     ...over,
-  }) as OrganizerDetailDTO;
+  } as OrganizerDetailDTO);
 
 const summary = (over: Partial<ReviewSummaryDTO> = {}): ReviewSummaryDTO => ({
   average: 4.8,
@@ -168,7 +178,8 @@ function drawnButtons(tree: ReactTestRenderer.ReactTestRenderer): any[] {
 }
 
 const noop = () => {};
-const model = (over: Partial<OrganizerDetailDTO> = {}) => mapOrganizer(dto(over), CATEGORIES);
+const model = (over: Partial<OrganizerDetailDTO> = {}) =>
+  mapOrganizer(dto(over), CATEGORIES);
 
 describe('mapOrganizer', () => {
   it('joins the place from whatever the organizer gave', () => {
@@ -176,31 +187,6 @@ describe('mapOrganizer', () => {
     expect(model({ location: '' }).placeLabel).toBe('Hyderabad');
     // A locality identical to the city should not read "Hyderabad, Hyderabad".
     expect(model({ location: 'Hyderabad' }).placeLabel).toBe('Hyderabad');
-  });
-
-  it('drops a stat the organizer has not earned', () => {
-    /*
-     * Three zeros read as a failing business; two tiles read as a new one.
-     */
-    expect(model().stats.map((s) => s.key)).toEqual(['rating', 'events', 'reply']);
-    expect(model({ reviews: 0, events: 0 }).stats.map((s) => s.key)).toEqual(['reply']);
-    expect(model({ reviews: 0, events: 0, responseHours: 0 }).stats).toEqual([]);
-  });
-
-  it('calls verified only an organizer an admin actually passed', () => {
-    /*
-     * The pill is the strongest claim on this screen. It is drawn from
-     * onboardingStatus === approved, never from the mere presence of
-     * paperwork — an organizer who uploaded a PAN is not thereby checked.
-     */
-    expect(model().verification).toEqual({
-      title: 'Hypie verified',
-      detail: 'KYC & GST on file',
-    });
-    expect(model({ verified: false }).verification).toBeNull();
-    // Verified, but only one of the two documents on file: say only that one.
-    expect(model({ gstOnFile: false }).verification?.detail).toBe('KYC on file');
-    expect(model({ kycOnFile: false, gstOnFile: false }).verification?.detail).toBe('');
   });
 
   it('claims a free date only when the server worked one out', () => {
@@ -212,14 +198,22 @@ describe('mapOrganizer', () => {
     // Booked out past the horizon: no card. An empty availability strip reads
     // as "fully booked", which is a different claim from "we do not know".
     expect(model({ nextFreeDate: null }).availability).toBeNull();
-    expect(model({ slotsLeftThatWeek: 0, capacityMax: 0 }).availability?.detail).toBe('');
+    expect(
+      model({ slotsLeftThatWeek: 0, capacityMax: 0 }).availability?.detail,
+    ).toBe('');
   });
 
   it('promises a reply time only when the organizer has one on record', () => {
     // "Replies to 0% of requests within 0 hours" is worse than saying nothing.
-    expect(model().assurances.map((a) => a.key)).toEqual(['replies', 'advance', 'itemised']);
-    expect(model().assurances[0].text).toBe('Replies to 92% of requests within 2 hours');
-    expect(model({ responseRate: 0 }).assurances.map((a) => a.key)).toEqual([
+    expect(model().assurances.map(a => a.key)).toEqual([
+      'replies',
+      'advance',
+      'itemised',
+    ]);
+    expect(model().assurances[0].text).toBe(
+      'Replies to 92% of requests within 2 hours',
+    );
+    expect(model({ responseRate: 0 }).assurances.map(a => a.key)).toEqual([
       'advance',
       'itemised',
     ]);
@@ -239,20 +233,26 @@ describe('mapOrganizer', () => {
 });
 
 describe('absoluteFileUrl', () => {
-  it('makes a stored file\'s root-relative URL absolute', () => {
+  it("makes a stored file's root-relative URL absolute", () => {
     /*
      * The local storage driver returns "/api/upload/file/<key>" whenever
      * UPLOAD_PUBLIC_BASE_URL is unset — the default in development. A browser
      * resolves that against the page; React Native's Image cannot, and simply
      * showed a broken-image glyph where the portfolio should be.
      */
-    expect(absoluteFileUrl('/api/upload/file/abc.jpg')).toMatch(/^https?:\/\/[^/]+\/api\/upload\/file\/abc\.jpg$/);
+    expect(absoluteFileUrl('/api/upload/file/abc.jpg')).toMatch(
+      /^https?:\/\/[^/]+\/api\/upload\/file\/abc\.jpg$/,
+    );
   });
 
   it('leaves an absolute URL alone', () => {
     // The S3 driver already returns these, so the helper is safe on both.
-    expect(absoluteFileUrl('https://cdn.test/a.jpg')).toBe('https://cdn.test/a.jpg');
-    expect(absoluteFileUrl('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
+    expect(absoluteFileUrl('https://cdn.test/a.jpg')).toBe(
+      'https://cdn.test/a.jpg',
+    );
+    expect(absoluteFileUrl('data:image/png;base64,AAA')).toBe(
+      'data:image/png;base64,AAA',
+    );
   });
 
   it('has nothing to say about nothing', () => {
@@ -261,33 +261,12 @@ describe('absoluteFileUrl', () => {
   });
 
   it('is applied to the gallery, so a portfolio photo can actually load', () => {
-    const work = model({
-      gallery: [{ url: '/api/upload/file/a.jpg', key: 'a', originalName: 'a.jpg' }],
-    }).work;
-    expect(work[0].photo?.startsWith('/')).toBe(false);
-  });
-});
-
-describe('the work strip', () => {
-  it('gives every tile the same fixed width', () => {
-    /*
-     * A strip, not a grid: ten uploads should cost one swipe rather than half
-     * a screen of scrolling before the services and reviews a customer came
-     * for. A percentage width in a horizontal ScrollView measures against the
-     * content, not the screen, which is how tiles used to collapse to nothing.
-     */
-    const tile = workStyles.tile as Record<string, unknown>;
-    expect(tile.width).toBe(WORK_TILE_WIDTH);
-    expect(typeof tile.width).toBe('number');
-  });
-
-  it('falls back to abstract tiles rather than somebody else\'s photos', () => {
-    // A stock wedding photo on a profile is a claim about work this
-    // organizer did not do.
-    const empty = model({ gallery: [] });
-    expect(empty.workIsPlaceholder).toBe(true);
-    expect(empty.work.every((t) => t.photo === null)).toBe(true);
-    expect(model().workIsPlaceholder).toBe(false);
+    const photos = model({
+      gallery: [
+        { url: '/api/upload/file/a.jpg', key: 'a', originalName: 'a.jpg' },
+      ],
+    }).photos;
+    expect(photos[0].startsWith('/')).toBe(false);
   });
 });
 
@@ -311,17 +290,19 @@ describe('ratingBars', () => {
      * "one person gave this two stars" is exactly what a reader is looking for.
      */
     const bars = ratingBars(summary());
-    expect(bars.map((b) => b.percent)).toEqual([100, 19, 6, 2, 1]);
+    expect(bars.map(b => b.percent)).toEqual([100, 19, 6, 2, 1]);
   });
 
   it('always returns all five rows', () => {
     const bars = ratingBars(summary({ histogram: [{ stars: 5, count: 3 }] }));
     expect(bars).toHaveLength(1); // whatever the server sent, unpadded here
-    expect(ratingBars(summary()).map((b) => b.stars)).toEqual([5, 4, 3, 2, 1]);
+    expect(ratingBars(summary()).map(b => b.stars)).toEqual([5, 4, 3, 2, 1]);
   });
 
   it('sizes nothing when there are no reviews', () => {
-    const bars = ratingBars(summary({ total: 0, histogram: [{ stars: 5, count: 0 }] }));
+    const bars = ratingBars(
+      summary({ total: 0, histogram: [{ stars: 5, count: 0 }] }),
+    );
     expect(bars[0].percent).toBe(0);
   });
 });
@@ -336,57 +317,6 @@ describe('filledStars', () => {
   });
 });
 
-describe('CoverBanner and IdentityCard', () => {
-  it('shows who they are and the figures they have earned', () => {
-    const text = textOf(render(<IdentityCard organizer={model()} />));
-
-    expect(text).toContain('Mahendra Events');
-    expect(text).toContain('Silver partner');
-    expect(text).toContain('Kukatpally, Hyderabad');
-    expect(text).toContain('126 reviews');
-    expect(text).toContain('events run');
-    expect(text).toContain('avg reply');
-  });
-
-  it('drops the whole stat strip rather than printing zeros', () => {
-    const text = textOf(
-      render(<IdentityCard organizer={model({ reviews: 0, events: 0, responseHours: 0 })} />),
-    );
-    expect(text).toContain('Mahendra Events');
-    expect(text).not.toContain('avg reply');
-  });
-
-  it('carries the verification pill only when there is one to carry', () => {
-    const verified = textOf(
-      render(
-        <CoverBanner
-          name="Mahendra Events"
-          coverUrl={null}
-          verification={model().verification}
-          onBack={noop}
-        />,
-      ),
-    );
-    expect(verified).toContain('Hypie verified · KYC & GST on file');
-
-    const unverified = textOf(
-      render(
-        <CoverBanner name="Mahendra Events" coverUrl={null} verification={null} onBack={noop} />,
-      ),
-    );
-    // Not "not yet verified" — that is a verdict this app has not reached.
-    expect(unverified).not.toContain('verified');
-  });
-
-  it('offers no favourite control, because nothing would remember it', () => {
-    const tree = render(
-      <CoverBanner name="Mahendra Events" coverUrl={null} verification={null} onBack={noop} />,
-    );
-    const labels = drawnButtons(tree).map((b) => b.props.accessibilityLabel);
-    expect(labels).toEqual(['Go back', 'Share this organizer']);
-  });
-});
-
 describe('AvailabilityCard', () => {
   it('reads as an offer to ask, not as a reservation', () => {
     /*
@@ -395,12 +325,18 @@ describe('AvailabilityCard', () => {
      * a request the organizer can accept.
      */
     const availability = model().availability!;
-    const tree = render(<AvailabilityCard availability={availability} onHoldDate={noop} />);
+    const tree = render(
+      <AvailabilityCard availability={availability} onHoldDate={noop} />,
+    );
     const text = textOf(tree);
 
     expect(text).toContain('Free on 5 Sep 2026');
-    expect(text).toContain('Handles events up to 500 guests · 2 slots left that week');
-    expect(drawnButtons(tree)[0].props.accessibilityLabel).toBe('Hold date — 5 Sep 2026');
+    expect(text).toContain(
+      'Handles events up to 500 guests · 2 slots left that week',
+    );
+    expect(drawnButtons(tree)[0].props.accessibilityLabel).toBe(
+      'Hold date — 5 Sep 2026',
+    );
   });
 });
 
@@ -408,7 +344,9 @@ describe('AssuranceCard', () => {
   it('lists only promises the record supports', () => {
     const text = textOf(render(<AssuranceCard items={model().assurances} />));
     expect(text).toContain('Replies to 92% of requests within 2 hours');
-    expect(text).toContain('Advance refunded by Hypie if the booking falls through');
+    expect(text).toContain(
+      'Advance refunded by Hypie if the booking falls through',
+    );
     expect(text).toContain('Itemised quotes');
   });
 
@@ -425,7 +363,9 @@ describe('RatingPanel', () => {
      * trust with a wedding.
      */
     const text = textOf(
-      render(<RatingPanel rating={0} reviews={0} bars={[]} onPressReviews={noop} />),
+      render(
+        <RatingPanel rating={0} reviews={0} bars={[]} onPressReviews={noop} />,
+      ),
     );
     expect(text).not.toContain('0.0');
     expect(text).toContain('has not been reviewed yet');
@@ -435,58 +375,81 @@ describe('RatingPanel', () => {
     const s = summary();
     const text = textOf(
       render(
-        <RatingPanel rating={4.8} reviews={126} bars={ratingBars(s)} onPressReviews={noop} />,
+        <RatingPanel
+          rating={4.8}
+          reviews={126}
+          bars={ratingBars(s)}
+          onPressReviews={noop}
+        />,
       ),
     );
     expect(text).toContain('4.8');
     expect(text).toContain('126 reviews');
-    ['98', '19', '6', '2', '1'].forEach((n) => expect(text).toContain(n));
+    ['98', '19', '6', '2', '1'].forEach(n => expect(text).toContain(n));
   });
 });
 
 describe('ReviewPreview', () => {
   it('shows one review and a way to the rest', () => {
-    const tree = render(<ReviewPreview review={review()} showAll onPressAll={noop} />);
+    const tree = render(
+      <ReviewPreview review={review()} showAll onPressAll={noop} />,
+    );
     const text = textOf(tree);
     expect(text).toContain('Sandhya P.');
     expect(text).toContain('Naming ceremony · June 2026');
     expect(text).toContain('5.0');
-    expect(drawnButtons(tree).map((b) => b.props.accessibilityLabel)).toContain('All reviews');
+    expect(drawnButtons(tree).map(b => b.props.accessibilityLabel)).toContain(
+      'All reviews',
+    );
   });
 
   it('does not offer "all reviews" when this is the only one', () => {
-    const tree = render(<ReviewPreview review={review()} showAll={false} onPressAll={noop} />);
+    const tree = render(
+      <ReviewPreview review={review()} showAll={false} onPressAll={noop} />,
+    );
     expect(textOf(tree)).not.toContain('All reviews');
   });
 });
 
-describe('RecentWork and Handles', () => {
-  it('Handles disappears rather than showing an empty row of chips', () => {
+describe('Handles', () => {
+  it('disappears rather than showing an empty row of chips', () => {
     expect(render(<Handles items={[]} />).toJSON()).toBeNull();
   });
+});
 
-  it('draws one tile per uploaded photo', () => {
+describe('OrganizerHero and OrganizerStats', () => {
+  it('shows their category, name, rating and a way to message them', () => {
     const tree = render(
-      <RecentWork tiles={model().work} isPlaceholder={false} events={89} />,
+      <OrganizerHero
+        organizer={model()}
+        onMessage={noop}
+        isOpeningMessage={false}
+      />,
     );
-    expect(tree.root.findAllByProps({ resizeMode: 'cover' }).length).toBeGreaterThanOrEqual(2);
-    // No invented caption: nothing records what occasion a photo is from.
-    expect(textOf(tree)).not.toContain('Jubilee Hills');
+    const text = textOf(tree);
+    expect(text).toContain('Mahendra Events');
+    expect(text).toContain('Message');
   });
 
-  it('says so, in as many words, when the tiles are placeholders', () => {
+  it('always shows the four figures, with "New" for an unrated organizer', () => {
     const text = textOf(
-      render(<RecentWork tiles={model({ gallery: [] }).work} isPlaceholder events={89} />),
+      render(
+        <OrganizerStats
+          organizer={model({ rating: 0, events: 0 })}
+          reviews={0}
+        />,
+      ),
     );
-    expect(text).toContain('Placeholders');
-    expect(text).toContain('89 events run');
+    expect(text).toContain('Reviews');
+    expect(text).toContain('Years Ex.');
+    expect(text).toContain('New');
+    expect(text).toContain('Events');
   });
 });
 
 describe('QuoteFooter', () => {
-  it('offers messaging and asking for a quote as separate controls', () => {
-    // One is a question, the other starts a priced conversation — a single
-    // button doing both makes the lighter of the two feel like a commitment.
+  it('offers one action — a quote — beside the reply time', () => {
+    // Messaging is the hero's Message button, so the foot carries one action.
     const tree = render(
       <QuoteFooter
         typicalLabel="₹6.5L – 8L"
@@ -495,13 +458,11 @@ describe('QuoteFooter', () => {
         isRequesting={false}
         errorMessage={null}
         onPress={noop}
-        onPressMessage={noop}
-        isOpeningMessage={false}
       />,
     );
-    const labels = drawnButtons(tree).map((b) => b.props.accessibilityLabel);
-    expect(labels).toContain('Message this organizer');
-    expect(labels).toContain('Request a quote');
+    const labels = drawnButtons(tree).map(b => b.props.accessibilityLabel);
+    expect(labels).toEqual(['Request a quote']);
+    expect(textOf(tree)).toContain('Usually replies in 2h');
   });
 
   it('drops the typical range when nothing is published', () => {
@@ -514,8 +475,6 @@ describe('QuoteFooter', () => {
           isRequesting={false}
           errorMessage={null}
           onPress={noop}
-          onPressMessage={noop}
-          isOpeningMessage={false}
         />,
       ),
     );
@@ -532,14 +491,12 @@ describe('QuoteFooter', () => {
         isRequesting={false}
         errorMessage={null}
         onPress={noop}
-        onPressMessage={noop}
-        isOpeningMessage={false}
       />,
     );
     expect(textOf(tree)).toContain('Request sent');
     // Disabled, so a second tap cannot raise a second request.
     const quote = drawnButtons(tree).find(
-      (b) => b.props.accessibilityLabel === 'Request sent',
+      b => b.props.accessibilityLabel === 'Request sent',
     );
     expect(quote?.props.accessibilityState?.disabled).toBe(true);
   });
@@ -547,21 +504,32 @@ describe('QuoteFooter', () => {
 
 describe('ReviewSummaryCard and ReviewCard', () => {
   it('prints the score, the total and every bar count', () => {
-    const text = textOf(render(<ReviewSummaryCard summary={summary()} bars={ratingBars(summary())} />));
+    const text = textOf(
+      render(
+        <ReviewSummaryCard summary={summary()} bars={ratingBars(summary())} />,
+      ),
+    );
     expect(text).toContain('4.8');
     expect(text).toContain('126 reviews');
-    ['98', '19', '6', '2', '1'].forEach((n) => expect(text).toContain(n));
+    ['98', '19', '6', '2', '1'].forEach(n => expect(text).toContain(n));
   });
 
   it('shows a review with only the parts it carries', () => {
-    const full = textOf(render(<ReviewCard review={review()} avatarColor="#e8633a" />));
+    const full = textOf(
+      render(<ReviewCard review={review()} avatarColor="#e8633a" />),
+    );
     expect(full).toContain('Sandhya P.');
     expect(full).toContain('Naming ceremony · June 2026');
     expect(full).toContain('On time');
 
     // A rating with no words and no context is still a valid review.
     const bare = textOf(
-      render(<ReviewCard review={review({ comment: '', tags: [], contextLabel: '' })} avatarColor="#e8633a" />),
+      render(
+        <ReviewCard
+          review={review({ comment: '', tags: [], contextLabel: '' })}
+          avatarColor="#e8633a"
+        />,
+      ),
     );
     expect(bare).toContain('Sandhya P.');
     expect(bare).not.toContain('·');
@@ -582,20 +550,17 @@ describe('render dump', () => {
         toHtml(
           render(
             <>
-              <CoverBanner
-                name={organizer.name}
-                coverUrl={organizer.coverUrl}
-                verification={organizer.verification}
-                onBack={noop}
+              <OrganizerHero
+                organizer={organizer}
+                onMessage={noop}
+                isOpeningMessage={false}
               />
-              <IdentityCard organizer={organizer} />
-              <AvailabilityCard availability={organizer.availability!} onHoldDate={noop} />
+              <OrganizerStats organizer={organizer} reviews={s.total} />
+              <AvailabilityCard
+                availability={organizer.availability!}
+                onHoldDate={noop}
+              />
               <AssuranceCard items={organizer.assurances} />
-              <RecentWork
-                tiles={organizer.work}
-                isPlaceholder={organizer.workIsPlaceholder}
-                events={organizer.events}
-              />
               <Handles items={organizer.handles} />
               <RatingPanel
                 rating={s.average}
@@ -611,8 +576,6 @@ describe('render dump', () => {
                 isRequesting={false}
                 errorMessage={null}
                 onPress={noop}
-                onPressMessage={noop}
-                isOpeningMessage={false}
               />
             </>,
           ).toJSON(),
@@ -659,16 +622,22 @@ describe('render dump', () => {
         toHtml(
           render(
             <>
-              <CoverBanner name="New Events Co" coverUrl={null} verification={null} onBack={noop} />
-              <IdentityCard
-                organizer={model({ reviews: 0, rating: 0, events: 0, responseHours: 0 })}
+              <OrganizerHero
+                organizer={model({
+                  reviews: 0,
+                  rating: 0,
+                  events: 0,
+                  responseHours: 0,
+                })}
+                onMessage={noop}
+                isOpeningMessage={false}
               />
-              <RecentWork
-                tiles={model({ gallery: [] }).work}
-                isPlaceholder
-                events={0}
+              <RatingPanel
+                rating={0}
+                reviews={0}
+                bars={[]}
+                onPressReviews={noop}
               />
-              <RatingPanel rating={0} reviews={0} bars={[]} onPressReviews={noop} />
             </>,
           ).toJSON(),
         ),
@@ -677,7 +646,12 @@ describe('render dump', () => {
 
     fs.writeFileSync(
       out,
-      page(panels, { title: 'Organizer', width: 390, background: '#faf8f7', padding: 0 }),
+      page(panels, {
+        title: 'Organizer',
+        width: 390,
+        background: '#faf8f7',
+        padding: 0,
+      }),
       'utf8',
     );
     expect(fs.existsSync(out)).toBe(true);
