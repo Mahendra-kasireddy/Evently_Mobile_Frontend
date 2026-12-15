@@ -20,8 +20,8 @@ import {
 } from '../constants';
 import { verifyHeroStyles as s } from '../styles';
 
-const LOGO_MARK = require('../../../assets/images/logo_mark.png');
-const ORGANIZER_ART = require('../../../assets/images/use_choice_organizer.png');
+const LOGO_MARK = require('../../../assets/images/logo_mark.webp');
+const ORGANIZER_ART = require('../../../assets/images/use_choice_organizer.webp');
 
 /** Little rotated pills on the wash: [left, top, colour, angle]. */
 // Kept to the band beside the back button, clear of the copy.

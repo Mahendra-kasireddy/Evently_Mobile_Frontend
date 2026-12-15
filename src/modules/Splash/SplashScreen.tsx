@@ -14,8 +14,8 @@ import {
 } from './constants';
 import { styles } from './styles';
 
-const LOGO = require('../../assets/images/logo_mark.png');
-const FRIENDS = require('../../assets/images/splash_friends.png');
+const LOGO = require('../../assets/images/logo_mark.webp');
+const FRIENDS = require('../../assets/images/splash_friends.webp');
 
 interface SplashScreenProps {
   /** Called once the intro has played, so the app can move on. */

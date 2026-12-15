@@ -16,12 +16,12 @@ import { artFor } from './OccasionArt';
 import { fontWeights, spacing, typography } from '../theme';
 
 const PHOTO = {
-  wedding: require('../assets/images/MrandMrs.jpg'),
-  anniversary: require('../assets/images/MrandMrs.jpg'),
-  birthday: require('../assets/images/login_hero_birthday.jpg'),
+  wedding: require('../assets/images/MrandMrs.webp'),
+  anniversary: require('../assets/images/MrandMrs.webp'),
+  birthday: require('../assets/images/login_hero_birthday.webp'),
   naming: require('../assets/images/login_hero_naming.jpg'),
   corporate: require('../assets/images/Corporate.jpeg'),
-  housewarming: require('../assets/images/flowers_workspace.png'),
+  housewarming: require('../assets/images/flowers_workspace.webp'),
 } as const;
 
 export interface DeckSheetDetail {

@@ -6,10 +6,10 @@ import { cornerStyles } from '../styles';
 
 /** What Evently plans, one celebration at a time. */
 const SLIDES = [
-  { key: 'wedding', source: require('../../../assets/images/login_hero.jpg') },
+  { key: 'wedding', source: require('../../../assets/images/login_hero.webp') },
   {
     key: 'birthday',
-    source: require('../../../assets/images/login_hero_birthday.jpg'),
+    source: require('../../../assets/images/login_hero_birthday.webp'),
   },
   {
     key: 'naming',

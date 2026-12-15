@@ -3,7 +3,7 @@ import { EventlyIcon, AppText } from '../../../Components';
 import { LOGIN_COPY } from '../constants';
 import { AUTH_ACCENT, heroStyles } from '../styles';
 
-const LOGO_MARK = require('../../../assets/images/logo_mark.png');
+const LOGO_MARK = require('../../../assets/images/logo_mark.webp');
 
 /**
  * The sign-in step's heading: the app's mark beside the wordmark, a lotus

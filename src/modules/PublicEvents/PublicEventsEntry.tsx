@@ -15,7 +15,7 @@ import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { MainTabParamList } from '../../navigation/types';
 import { PublicEventsScreen } from './PublicEventsScreen';
 
-const INTRO_IMAGE = require('../../assets/images/events_intro.jpg');
+const INTRO_IMAGE = require('../../assets/images/events_intro.webp');
 
 // Decode the poster before anyone taps Events, so the first intro has it.
 const introUri = Image.resolveAssetSource(INTRO_IMAGE)?.uri;

@@ -320,12 +320,12 @@ export function plannedPercent(planned: number, shared: number): number {
  * photograph bundled yet, so it uses the floral spray until one is added.
  */
 export const OCCASION_PHOTO: Record<OccasionArtKey, number> = {
-  wedding: require('../../assets/images/login_hero.jpg'),
-  birthday: require('../../assets/images/login_hero_birthday.jpg'),
+  wedding: require('../../assets/images/login_hero.webp'),
+  birthday: require('../../assets/images/login_hero_birthday.webp'),
   naming: require('../../assets/images/login_hero_naming.jpg'),
-  anniversary: require('../../assets/images/MrandMrs.jpg'),
+  anniversary: require('../../assets/images/MrandMrs.webp'),
   corporate: require('../../assets/images/Corporate.jpeg'),
-  housewarming: require('../../assets/images/flowers_workspace.png'),
+  housewarming: require('../../assets/images/flowers_workspace.webp'),
 };
 
 /** The line under the poster's title, in the occasion's voice. */

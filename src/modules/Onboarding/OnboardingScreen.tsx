@@ -31,8 +31,8 @@ const AnimatedFlatList = Animated.createAnimatedComponent(
   FlatList<OnboardingSlide>,
 );
 
-const WEDDING = require('../../assets/images/MrandMrs.jpg');
-const BIRTHDAY = require('../../assets/images/login_hero_birthday.jpg');
+const WEDDING = require('../../assets/images/MrandMrs.webp');
+const BIRTHDAY = require('../../assets/images/login_hero_birthday.webp');
 
 type OnboardingNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 

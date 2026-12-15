@@ -15,7 +15,7 @@ import { bookedEventStyles as s } from '../styles';
 import type { BookedEventViewModel } from '../types';
 
 const CORPORATE_PHOTO = require('../../../assets/images/Corporate.jpeg');
-const FLORAL_PHOTO = require('../../../assets/images/flowers_workspace.png');
+const FLORAL_PHOTO = require('../../../assets/images/flowers_workspace.webp');
 
 interface BookedEventCardProps {
   data: BookedEventViewModel;

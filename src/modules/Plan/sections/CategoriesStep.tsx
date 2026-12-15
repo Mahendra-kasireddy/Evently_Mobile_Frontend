@@ -12,7 +12,7 @@ import {
 import { colors } from '../../../theme';
 import type { CategoryOption } from '../utils';
 
-const BANNER_FLOWERS = require('../../../assets/images/flowers_workspace.png');
+const BANNER_FLOWERS = require('../../../assets/images/flowers_workspace.webp');
 
 interface CategoriesStepProps {
   occasionLabel: string;

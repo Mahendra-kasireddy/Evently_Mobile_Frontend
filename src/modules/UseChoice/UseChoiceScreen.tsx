@@ -18,7 +18,7 @@ type Nav = NativeStackNavigationProp<RootStackParamList>;
 
 type UseChoice = 'plan' | 'organize';
 
-const LOGO = require('../../assets/images/logo_mark.png');
+const LOGO = require('../../assets/images/logo_mark.webp');
 
 interface Floater {
   icon: string;
@@ -39,7 +39,7 @@ const CHOICES: Array<{
     key: 'plan',
     title: 'I’m planning an event',
     body: 'Find organizers, get quotes and manage your event',
-    photo: require('../../assets/images/use_choice_planner.png'),
+    photo: require('../../assets/images/use_choice_planner.webp'),
     blob: '#ffe2d3',
     floaters: [
       { icon: 'heart', color: '#ff5f8f', at: { top: 8, right: 14 } },
@@ -55,7 +55,7 @@ const CHOICES: Array<{
     key: 'organize',
     title: 'I’m an organizer',
     body: 'List your services and get more bookings',
-    photo: require('../../assets/images/use_choice_organizer.png'),
+    photo: require('../../assets/images/use_choice_organizer.webp'),
     blob: '#e7e2ff',
     floaters: [
       { icon: 'storefront', color: '#ff5f8f', at: { top: 10, left: -2 } },

@@ -9,7 +9,6 @@ import { Platform, type TextStyle } from 'react-native';
  *
  * Android resolves a family by the asset's file name, iOS by the face's
  * PostScript name; for Poppins the two are the same (`Poppins-SemiBold`).
- * Inter is still bundled but no longer used by the scale.
  */
 const face = (ios: string, android: string): string =>
   Platform.select({ ios, android, default: android }) as string;

@@ -32,14 +32,14 @@ const SLIDES = [
   {
     key: 'wedding',
     tag: 'Weddings',
-    photo: require('../../../assets/images/MrandMrs.jpg'),
+    photo: require('../../../assets/images/MrandMrs.webp'),
     lead: 'Make your big day',
     accent: 'unforgettable.',
   },
   {
     key: 'birthday',
     tag: 'Birthdays',
-    photo: require('../../../assets/images/login_hero_birthday.jpg'),
+    photo: require('../../../assets/images/login_hero_birthday.webp'),
     lead: 'Birthdays they’ll',
     accent: 'talk about for years.',
   },

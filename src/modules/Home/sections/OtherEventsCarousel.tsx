@@ -26,12 +26,12 @@ import type { CurrentEventViewModel, OccasionTile } from '../types';
  * for the occasion — the same bundled pictures the workspace uses.
  */
 const OCCASION_PHOTO: Record<OccasionArtKey, number> = {
-  wedding: require('../../../assets/images/login_hero.jpg'),
-  birthday: require('../../../assets/images/login_hero_birthday.jpg'),
+  wedding: require('../../../assets/images/login_hero.webp'),
+  birthday: require('../../../assets/images/login_hero_birthday.webp'),
   naming: require('../../../assets/images/login_hero_naming.jpg'),
-  anniversary: require('../../../assets/images/MrandMrs.jpg'),
+  anniversary: require('../../../assets/images/MrandMrs.webp'),
   corporate: require('../../../assets/images/Corporate.jpeg'),
-  housewarming: require('../../../assets/images/flowers_workspace.png'),
+  housewarming: require('../../../assets/images/flowers_workspace.webp'),
 };
 
 interface OtherEventsCarouselProps {

@@ -14,7 +14,7 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     key: 'discover',
     art: 'discover',
-    image: require('../../assets/images/onboarding_discover.png'),
+    image: require('../../assets/images/onboarding_discover.webp'),
     glow: '#ffe4d6',
     heading: 'Discover & Book\nYour Celebrations',
     subtitle:
@@ -23,7 +23,7 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     key: 'platform',
     art: 'platform',
-    image: require('../../assets/images/onboarding_platform.png'),
+    image: require('../../assets/images/onboarding_platform.webp'),
     glow: '#ece6ff',
     heading: 'One Platform,\nEndless Possibilities',
     subtitle:
@@ -32,7 +32,7 @@ export const ONBOARDING_SLIDES: OnboardingSlide[] = [
   {
     key: 'celebrate',
     art: 'celebrate',
-    image: require('../../assets/images/onboarding_celebrate.png'),
+    image: require('../../assets/images/onboarding_celebrate.webp'),
     glow: '#ffe3ee',
     heading: 'Let’s Make\nYour Moments Special!',
     subtitle: 'Celebrate More. Stress Less.',

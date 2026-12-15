@@ -1,6 +1,14 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+/*
+ * Pack only the icon font the app draws with. By default this plugin copies
+ * every icon set it ships (~3 MB); the app imports MaterialCommunityIcons
+ * alone. Add a name here if another set is ever imported.
+ */
+project.ext.vectoricons = [
+    iconFontNames: ["MaterialCommunityIcons.ttf"]
+]
 apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 
 /**
@@ -43,15 +51,44 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        /*
+         * The production key. Its path and passwords are read from
+         * ~/.gradle/gradle.properties (never this repo):
+         *   EVENTLY_UPLOAD_STORE_FILE=/absolute/path/evently-upload.keystore
+         *   EVENTLY_UPLOAD_KEY_ALIAS=evently
+         *   EVENTLY_UPLOAD_STORE_PASSWORD=...
+         *   EVENTLY_UPLOAD_KEY_PASSWORD=...
+         * Without them a release build falls back to the debug key, which is
+         * fine for testing and refused by the Play Store.
+         */
+        if (project.hasProperty('EVENTLY_UPLOAD_STORE_FILE')) {
+            release {
+                storeFile file(EVENTLY_UPLOAD_STORE_FILE)
+                storePassword EVENTLY_UPLOAD_STORE_PASSWORD
+                keyAlias EVENTLY_UPLOAD_KEY_ALIAS
+                keyPassword EVENTLY_UPLOAD_KEY_PASSWORD
+            }
+        }
     }
 
     /**
-     * Build a single universal APK (all CPU architectures in one file).
-     * CPU types included come from reactNativeArchitectures in gradle.properties.
+     * One APK per phone type instead of one universal APK.
+     *
+     * Real phones are ARM: arm64-v8a (nearly every phone since ~2017) and
+     * armeabi-v7a (older ones). The x86 builds exist only for emulators, so
+     * they are not shipped. Each APK carries only its own native libraries —
+     * roughly half the size of the old universal file.
+     *
+     * Also one universal APK holding both ARM types (still no x86): the file
+     * to share when you do not know the phone — it installs everywhere. For
+     * the Play Store, upload the AAB (bundleRelease); it splits by itself.
      */
     splits {
         abi {
-            enable false
+            reset()
+            enable true
+            include "armeabi-v7a", "arm64-v8a"
+            universalApk true
         }
     }
 
@@ -61,9 +98,7 @@ android {
         }
 
         release {
-            // Replace debug signing with a production keystore
-            // before publishing to the Play Store.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.findByName('release') ?: signingConfigs.debug
 
             minifyEnabled enableProguardInReleaseBuilds
             shrinkResources true
@@ -82,5 +117,20 @@ dependencies {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
+    }
+}
+
+/*
+ * Each per-phone-type APK needs its own versionCode so a store (or Android
+ * itself) can tell them apart and upgrade from one to the next:
+ * versionCode * 1000 + an ABI number.
+ */
+def abiCodes = ["armeabi-v7a": 1, "arm64-v8a": 2]
+android.applicationVariants.configureEach { variant ->
+    variant.outputs.each { output ->
+        def abi = output.getFilter(com.android.build.OutputFile.ABI)
+        if (abi != null) {
+            output.versionCodeOverride = variant.versionCode * 1000 + abiCodes.get(abi)
+        }
     }
 }

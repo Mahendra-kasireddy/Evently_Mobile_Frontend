@@ -4,7 +4,7 @@ import { AppText } from '../../../Components';
 import { PLAN_BG } from '../constants';
 import { heroStyles } from '../styles';
 
-const HERO_FLOWERS = require('../../../assets/images/flowers_workspace.png');
+const HERO_FLOWERS = require('../../../assets/images/flowers_workspace.webp');
 
 interface PlanHeroProps {
   occasionLabel: string;

@@ -20,13 +20,13 @@ interface EventCardProps {
 /* A photo per occasion for the card's thumbnail; anything else gets the
    general celebration photo. */
 const OCCASION_PHOTO: Record<string, ImageSourcePropType> = {
-  wedding: require('../../../assets/images/MrandMrs.jpg'),
-  anniversary: require('../../../assets/images/MrandMrs.jpg'),
-  birthday: require('../../../assets/images/login_hero_birthday.jpg'),
+  wedding: require('../../../assets/images/MrandMrs.webp'),
+  anniversary: require('../../../assets/images/MrandMrs.webp'),
+  birthday: require('../../../assets/images/login_hero_birthday.webp'),
   naming: require('../../../assets/images/login_hero_naming.jpg'),
   corporate: require('../../../assets/images/Corporate.jpeg'),
 };
-const PHOTO_FALLBACK: ImageSourcePropType = require('../../../assets/images/login_hero.jpg');
+const PHOTO_FALLBACK: ImageSourcePropType = require('../../../assets/images/login_hero.webp');
 
 const PROGRESS_GRADIENT: [string, string] = ['#ff8a5c', '#e8436f'];
 const FOCUS_RING: [string, string] = ['#ffb3c7', '#c9b6ff'];
