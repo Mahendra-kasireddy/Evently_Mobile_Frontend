@@ -199,16 +199,6 @@ export const heroStyles = StyleSheet.create({
   organizerText: { flex: 1, minWidth: 0 },
   organizerLead: { color: 'rgba(255,255,255,0.75)', ...typography.caption },
   organizerName: { color: textColor.textOnPrimary, ...typography.h3 },
-  messageButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: '#ffffff',
-  },
-  messageText: { ...typography.bodySmall, ...fontWeights.semibold },
 
   statsCard: {
     flexDirection: 'row',
@@ -852,15 +842,6 @@ export const posterUi = StyleSheet.create({
   },
   organizerText: { flex: 1, minWidth: 0 },
   organizerName: { color: textColor.textPrimary },
-  messageButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    height: 42,
-    borderRadius: 21,
-    overflow: 'hidden',
-  },
 
   progressCard: {
     marginHorizontal: spacing.md,

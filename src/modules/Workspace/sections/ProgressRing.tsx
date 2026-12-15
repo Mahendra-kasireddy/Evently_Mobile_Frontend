@@ -26,13 +26,22 @@ interface ProgressRingProps {
  * sweeps in once on mount (and on any change), and simply sits at its value
  * with Reduce Motion on.
  */
-export function ProgressRing({ percent, size, stroke, colors, trackColor, children }: ProgressRingProps) {
+export function ProgressRing({
+  percent,
+  size,
+  stroke,
+  colors,
+  trackColor,
+  children,
+}: ProgressRingProps) {
   const id = `ring${useId().replace(/:/g, '')}`;
   const reduceMotion = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent));
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
-  const progress = useRef(new Animated.Value(reduceMotion ? clamped : 0)).current;
+  const progress = useRef(
+    new Animated.Value(reduceMotion ? clamped : 0),
+  ).current;
 
   useEffect(() => {
     if (reduceMotion) {
@@ -63,7 +72,14 @@ export function ProgressRing({ percent, size, stroke, colors, trackColor, childr
             <Stop offset="1" stopColor={colors[1]} />
           </LinearGradient>
         </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={radius} stroke={trackColor} strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          stroke={trackColor}
+          strokeWidth={stroke}
+          fill="none"
+        />
         <AnimatedCircle
           cx={size / 2}
           cy={size / 2}

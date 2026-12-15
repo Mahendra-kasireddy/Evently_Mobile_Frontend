@@ -31,6 +31,7 @@ import { ReviewPrompt } from './sections/ReviewPrompt';
 import { LeaveReviewSheet, useCanReview } from '../Organizer';
 import { styles } from './styles';
 import { screenUi, tabsWrap } from './premium.styles';
+import { MessageFab } from './sections/MessageFab';
 import type { WorkspaceTab } from './types';
 
 type WorkspaceNavigationProp = NativeStackNavigationProp<
@@ -193,12 +194,7 @@ export function WorkspaceScreen() {
           <RefreshControl refreshing={isLoading} onRefresh={refetch} />
         }
       >
-        <WorkspaceOverview
-          data={workspace}
-          onBack={goBack}
-          onMessage={workspace.organizerId ? messageOrganizer : undefined}
-          isOpeningMessage={openThread.loading}
-        />
+        <WorkspaceOverview data={workspace} onBack={goBack} />
         <View
           style={tabsWrap.wrap}
           onLayout={e => setTabsY(e.nativeEvent.layout.y)}
@@ -290,6 +286,18 @@ export function WorkspaceScreen() {
         tab={tab}
         onSelectTab={setTab}
       />
+
+      {/* Message the organizer: a round button floating over the bottom
+          right, on every tab, rather than one more button in the header. */}
+      {workspace.organizerId && workspace.organizerName ? (
+        <MessageFab
+          name={workspace.organizerName}
+          initials={workspace.organizerInitials}
+          color={workspace.organizerAvatarColor}
+          busy={openThread.loading}
+          onPress={messageOrganizer}
+        />
+      ) : null}
 
       <LeaveReviewSheet
         visible={reviewOpen}

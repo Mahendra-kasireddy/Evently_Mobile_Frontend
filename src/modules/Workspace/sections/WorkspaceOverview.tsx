@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   EventlyIcon,
   AppText,
-  GradientFill,
   PressableScale,
   useReducedMotion,
 } from '../../../Components';
@@ -24,9 +23,6 @@ import { ProgressRing } from './ProgressRing';
 interface WorkspaceOverviewProps {
   data: WorkspaceViewModel;
   onBack: () => void;
-  /** Opens the conversation with the organizer; absent when there is none. */
-  onMessage?: () => void;
-  isOpeningMessage?: boolean;
 }
 
 /** A slow breath for the status dot while something is still pending. */
@@ -164,15 +160,10 @@ function Progress({
  * A poster in the occasion's colours with the category's own photograph on
  * the right, melting into the gradient; the status and the occasion's name
  * on the left. Under it, one card with the facts (when, where, budget) and the
- * organizer with a way to message them; then the event's progress in three
+ * organizer (messaged from the floating button); then the event's progress in three
  * rings — planning, payments, tasks — with a word for where each one stands.
  */
-export function WorkspaceOverview({
-  data,
-  onBack,
-  onMessage,
-  isOpeningMessage = false,
-}: WorkspaceOverviewProps) {
+export function WorkspaceOverview({ data, onBack }: WorkspaceOverviewProps) {
   const insets = useSafeAreaInsets();
   const theme = OCCASION_THEME[data.art] ?? OCCASION_THEME.birthday;
   const photo = OCCASION_PHOTO[data.art] ?? OCCASION_PHOTO.birthday;
@@ -351,28 +342,6 @@ export function WorkspaceOverview({
                 </AppText>
               </View>
             </View>
-            {onMessage ? (
-              <PressableScale
-                style={s.messageButton}
-                onPress={onMessage}
-                disabled={isOpeningMessage}
-                accessibilityRole="button"
-                accessibilityLabel={`${P.message} ${data.organizerName}`}
-              >
-                <GradientFill
-                  colors={['#8f5cf7', '#6a3be0']}
-                  direction="across"
-                />
-                <EventlyIcon
-                  name="message-text-outline"
-                  size={16}
-                  color="#ffffff"
-                />
-                <AppText variant="buttonSmall" color="textOnPrimary">
-                  {P.message}
-                </AppText>
-              </PressableScale>
-            ) : null}
           </View>
         ) : null}
       </View>

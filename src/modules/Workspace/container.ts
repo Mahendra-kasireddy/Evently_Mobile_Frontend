@@ -1,7 +1,18 @@
 import { useCallback, useMemo } from 'react';
-import { useBookingDetail, useGuests, useIdeaBoard, useInvitation } from './hooks';
+import {
+  useBookingDetail,
+  useGuests,
+  useIdeaBoard,
+  useInvitation,
+} from './hooks';
 import { mapWorkspace } from './utils';
-import type { GuestSummary, IdeaCounts, IdeaDTO, InvitationDTO, WorkspaceViewModel } from './types';
+import type {
+  GuestSummary,
+  IdeaCounts,
+  IdeaDTO,
+  InvitationDTO,
+  WorkspaceViewModel,
+} from './types';
 
 export interface WorkspaceContainerResult {
   workspace: WorkspaceViewModel | null;
@@ -24,7 +35,9 @@ export interface WorkspaceContainerResult {
 }
 
 /** Workspace's business logic: load one booking and shape it for the screen. */
-export function useWorkspaceContainer(bookingId: string): WorkspaceContainerResult {
+export function useWorkspaceContainer(
+  bookingId: string,
+): WorkspaceContainerResult {
   const { data, loading, error, refetch } = useBookingDetail(bookingId);
 
   /*
@@ -45,7 +58,10 @@ export function useWorkspaceContainer(bookingId: string): WorkspaceContainerResu
     };
   }, [guests.data]);
 
-  const workspace = useMemo<WorkspaceViewModel | null>(() => (data ? mapWorkspace(data) : null), [data]);
+  const workspace = useMemo<WorkspaceViewModel | null>(
+    () => (data ? mapWorkspace(data) : null),
+    [data],
+  );
 
   /*
    * Newest first by date rather than trusting the feed's order, and the
@@ -53,7 +69,9 @@ export function useWorkspaceContainer(bookingId: string): WorkspaceContainerResu
    * read back to them on the card they would use to write another.
    */
   const latestFromOrganizer = useMemo<IdeaDTO | null>(() => {
-    const mine = (board.data?.items ?? []).filter(item => item.authorRole === 'organizer');
+    const mine = (board.data?.items ?? []).filter(
+      item => item.authorRole === 'organizer',
+    );
     if (mine.length === 0) return null;
     return mine.reduce((newest, item) =>
       Date.parse(item.createdAt) > Date.parse(newest.createdAt) ? item : newest,

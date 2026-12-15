@@ -18,14 +18,20 @@ import type {
 } from './types';
 
 /** One booking, with its milestones, tasks and timeline. */
-export async function fetchBookingDetail(bookingId: string): Promise<BookingDetailDTO> {
-  const { data } = await apiClient.get<BookingDetailDTO>(`${BOOKING_DETAIL_ENDPOINT}/${bookingId}`);
+export async function fetchBookingDetail(
+  bookingId: string,
+): Promise<BookingDetailDTO> {
+  const { data } = await apiClient.get<BookingDetailDTO>(
+    `${BOOKING_DETAIL_ENDPOINT}/${bookingId}`,
+  );
   return data;
 }
 
 /** The ideas & planning board for one booking. */
 export async function fetchIdeaBoard(bookingId: string): Promise<IdeaBoardDTO> {
-  const { data } = await apiClient.get<IdeaBoardDTO>(`${IDEA_BOARD_ENDPOINT}/${bookingId}`);
+  const { data } = await apiClient.get<IdeaBoardDTO>(
+    `${IDEA_BOARD_ENDPOINT}/${bookingId}`,
+  );
   return data;
 }
 
@@ -36,9 +42,13 @@ export async function fetchIdeaBoard(bookingId: string): Promise<IdeaBoardDTO> {
  * endpoint 404s that case, and it is the normal early state rather than a
  * failure the workspace should report as one.
  */
-export async function fetchInvitation(bookingId: string): Promise<InvitationDTO | null> {
+export async function fetchInvitation(
+  bookingId: string,
+): Promise<InvitationDTO | null> {
   try {
-    const { data } = await apiClient.get<InvitationDTO>(`${INVITATION_ENDPOINT}/${bookingId}`);
+    const { data } = await apiClient.get<InvitationDTO>(
+      `${INVITATION_ENDPOINT}/${bookingId}`,
+    );
     return data;
   } catch (error) {
     // The client's interceptor normalizes every failure, so this is a status
@@ -49,13 +59,19 @@ export async function fetchInvitation(bookingId: string): Promise<InvitationDTO 
 }
 
 /** Post to the board — text, kind, whether it stays private, and any photos. */
-export async function createIdea(bookingId: string, draft: DraftPost): Promise<IdeaDTO> {
-  const { data } = await apiClient.post<IdeaDTO>(`${IDEA_BOARD_ENDPOINT}/${bookingId}`, {
-    text: draft.text,
-    type: draft.type,
-    confidential: draft.confidential,
-    images: draft.images,
-  });
+export async function createIdea(
+  bookingId: string,
+  draft: DraftPost,
+): Promise<IdeaDTO> {
+  const { data } = await apiClient.post<IdeaDTO>(
+    `${IDEA_BOARD_ENDPOINT}/${bookingId}`,
+    {
+      text: draft.text,
+      type: draft.type,
+      confidential: draft.confidential,
+      images: draft.images,
+    },
+  );
   return data;
 }
 
@@ -69,18 +85,30 @@ export async function createIdea(bookingId: string, draft: DraftPost): Promise<I
 export async function uploadIdeaImage(file: PickedImage): Promise<IdeaImage> {
   const form = new FormData();
   // React Native's FormData takes this {uri,name,type} shape for file parts.
-  form.append('file', { uri: file.uri, name: file.name, type: file.type } as unknown as Blob);
+  form.append('file', {
+    uri: file.uri,
+    name: file.name,
+    type: file.type,
+  } as unknown as Blob);
   form.append('purpose', IDEA_IMAGE_PURPOSE);
-  const { data } = await apiClient.post<{ url: string; key: string; originalName?: string }>(
-    UPLOAD_ENDPOINT,
-    form,
-    { headers: { 'Content-Type': 'multipart/form-data' } },
-  );
-  return { url: data.url, key: data.key, originalName: data.originalName ?? file.name };
+  const { data } = await apiClient.post<{
+    url: string;
+    key: string;
+    originalName?: string;
+  }>(UPLOAD_ENDPOINT, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return {
+    url: data.url,
+    key: data.key,
+    originalName: data.originalName ?? file.name,
+  };
 }
 
 /** Sign off on a post the organizer flagged as needing the customer's approval. */
 export async function approveIdea(ideaId: string): Promise<IdeaDTO> {
-  const { data } = await apiClient.post<IdeaDTO>(`${IDEA_BOARD_ENDPOINT}/${ideaId}/approve`);
+  const { data } = await apiClient.post<IdeaDTO>(
+    `${IDEA_BOARD_ENDPOINT}/${ideaId}/approve`,
+  );
   return data;
 }

@@ -449,7 +449,6 @@ export const WORKSPACE_PREMIUM_COPY = {
   paid: 'Paid',
   tasks: 'Tasks',
   noTasksShort: 'None yet',
-  message: 'Message',
   organizedBy: 'Organized by',
   estimatedBudget: 'Estimated Budget',
   progressTitle: 'Event Progress',
