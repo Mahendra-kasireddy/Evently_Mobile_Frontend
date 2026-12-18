@@ -1,10 +1,10 @@
 /** Events on the customer Home's palette, plus one tone per booking status. */
 export {
-  HOME_ACCENT as ORG_ACCENT,
-  HOME_ACTION_GRADIENT as ORG_ACTION_GRADIENT,
-  HOME_INK as ORG_INK,
-  HOME_ORB_COLORS as ORG_ORB_COLORS,
-} from '../../modules/Home/design';
+  ORG_ACCENT,
+  ORG_ACTION_GRADIENT,
+  ORG_INK,
+  ORG_ORB_COLORS,
+} from '../Shared/palette';
 /** The organizer app's white page (the customer side keeps its ivory). */
 export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 import type { ImageSourcePropType } from 'react-native';
@@ -12,11 +12,11 @@ import type { OccasionArtKey } from '../../Components/OccasionArt';
 import type { StatusTone } from './types';
 
 export const STATUS_TONE: Record<StatusTone, { ink: string; soft: string }> = {
-  amber: { ink: '#b8680f', soft: '#fdeccf' },
-  green: { ink: '#0f7a5c', soft: '#dff2ea' },
-  blue: { ink: '#2b5aa8', soft: '#e5ebf8' },
-  grey: { ink: '#6b6275', soft: '#efedf1' },
-  red: { ink: '#c2361f', soft: '#fde4df' },
+  amber: { ink: '#b7790a', soft: '#fdf3dc' },
+  green: { ink: '#1f9d6b', soft: '#e7f6ee' },
+  blue: { ink: '#2b6fd6', soft: '#eaf1fd' },
+  grey: { ink: '#6b7385', soft: '#f3f3f6' },
+  red: { ink: '#e0533d', soft: '#fdecea' },
 };
 
 /**
@@ -34,7 +34,7 @@ export const EVENT_PHOTO: Record<OccasionArtKey, ImageSourcePropType> = {
 };
 
 /** The dark wash at the foot of a card photo, so its badges read. */
-export const PHOTO_SCRIM: [string, string] = ['#1c1326', '#1c1326'];
+export const PHOTO_SCRIM: [string, string] = ['#0e1a33', '#0e1a33'];
 
 /** Search bar, back button and chips. */
 export const SEARCH_LOOK = {

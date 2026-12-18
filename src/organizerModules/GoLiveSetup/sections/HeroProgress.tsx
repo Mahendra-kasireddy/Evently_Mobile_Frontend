@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { AppText, GradientFill } from '../../../Components';
+import { AppText } from '../../../Components';
+import { OUI, OrgFill } from '../../Shared/ui';
 import { SETUP_COPY as COPY } from '../constants';
-import { ORG_ACTION_GRADIENT } from '../design';
 import { heroStyles as s } from '../styles';
 import type { HubModel } from '../types';
 
@@ -29,7 +29,7 @@ export function HeroProgress({ hub }: { hub: HubModel }) {
       </View>
       <View style={s.track}>
         <View style={[s.fill, fillWidth]}>
-          <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
+          <OrgFill colors={[OUI.accent]} />
         </View>
       </View>
       <AppText variant="bodySmall" style={s.body}>

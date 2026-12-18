@@ -56,7 +56,8 @@ export function EventsHubScreen() {
   }, [asked, route.params, show]);
 
   const countEnquiries = useCallback(
-    (n: number) => setFilters(f => (f.enquiries === n ? f : { ...f, enquiries: n })),
+    (n: number) =>
+      setFilters(f => (f.enquiries === n ? f : { ...f, enquiries: n })),
     [],
   );
   const countEvents = useCallback(

@@ -7,7 +7,6 @@ import {
 } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
@@ -15,8 +14,9 @@ import {
   KeyboardAvoider,
   ThinkingOrbs,
 } from '../../Components';
-import { boardStyles as b } from '../../modules/Workspace/styles';
+import { orgBoard as b } from './board.styles';
 import type { RootStackParamList } from '../../navigation/types';
+import { OrgScreenHeader } from '../Shared/ui';
 import { IDEAS_COPY as COPY } from './constants';
 import {
   useComposer,
@@ -57,9 +57,10 @@ export function IdeasScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={WHITE} />
-      <AppHeader
+      <OrgScreenHeader
         title={COPY.title}
         {...(params.title ? { subtitle: params.title } : {})}
+        onBack={() => navigation.goBack()}
       />
       {body}
     </SafeAreaView>

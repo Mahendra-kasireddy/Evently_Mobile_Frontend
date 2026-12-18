@@ -1,17 +1,10 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { OUI } from '../Shared/ui';
 import { fontWeights, spacing, typography } from '../../theme';
 import { ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 const card = {
   backgroundColor: ORG_PAPER.card,
@@ -38,48 +31,39 @@ export const styles = StyleSheet.create({
     marginBottom: spacing.md,
     padding: spacing.s12,
     borderRadius: 12,
-    backgroundColor: '#fde4df',
+    backgroundColor: '#fdecea',
   },
-  noticeText: { color: '#a3301c', ...typography.caption },
+  noticeText: { color: '#e0533d', ...typography.caption },
 });
 
 export const identityStyles = StyleSheet.create({
-  card: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
-    borderRadius: 24,
-    overflow: 'hidden',
-    padding: spacing.md,
-    gap: spacing.md,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s12,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
   },
-  blob: {
-    position: 'absolute',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-  },
-  blobOne: { width: 160, height: 160, top: -70, right: -40 },
-  blobTwo: { width: 100, height: 100, bottom: -50, left: 100 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
-  avatarRing: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.35)',
+  ring: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    borderWidth: 2,
+    borderColor: OUI.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatar: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: ORG_PAPER.card,
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
+    backgroundColor: OUI.accentSoft,
   },
   avatarImage: { width: '100%', height: '100%' },
-  avatarText: { color: ORG_INK.ink, ...typography.h2 },
+  avatarText: { color: OUI.accent, ...typography.h2 },
   camera: {
     position: 'absolute',
     right: -2,
@@ -87,52 +71,29 @@ export const identityStyles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: ORG_INK.ink,
     borderWidth: 2,
-    borderColor: '#ffffff',
+    borderColor: OUI.page,
+    backgroundColor: OUI.accent,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: { flex: 1, minWidth: 0, gap: 3 },
-  name: { color: '#ffffff', ...typography.h2 },
-  subtitle: { color: 'rgba(255,255,255,0.88)', ...typography.caption },
-  badges: { flexDirection: 'row', gap: 6, marginTop: 2, flexWrap: 'wrap' },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-  },
-  badgeText: { color: '#ffffff', ...typography.label, ...fontWeights.semibold },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  dotLive: { backgroundColor: '#75cfa7' },
-  dotOff: { backgroundColor: '#ffd27a' },
+  name: { color: OUI.ink, ...typography.h3 },
+  subtitle: { color: OUI.muted, ...typography.caption },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   edit: {
-    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.45)',
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  editText: { color: '#ffffff', ...typography.label },
-  stats: {
-    flexDirection: 'row',
+    height: 32,
+    paddingHorizontal: spacing.s12,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    paddingVertical: spacing.s12,
+    borderWidth: 1,
+    borderColor: OUI.hairline,
   },
-  stat: { flex: 1, alignItems: 'center', gap: 2 },
-  statDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.25)' },
-  statValue: { color: '#ffffff', ...typography.h3 },
-  statLabel: { color: 'rgba(255,255,255,0.8)', ...typography.label },
+  pressed: { opacity: 0.7 },
+  editText: { color: OUI.accent, ...typography.caption, fontWeight: '600' },
+  stats: { marginTop: spacing.lg },
 });
 
 const TILE = 92;
@@ -195,40 +156,8 @@ export const workStyles = StyleSheet.create({
 });
 
 export const groupStyles = StyleSheet.create({
-  group: { marginBottom: spacing.lg },
-  title: {
-    color: ORG_INK.inkFaint,
-    ...typography.overline,
-    marginHorizontal: spacing.md,
-    marginBottom: 8,
-  },
-  card: {
-    backgroundColor: ORG_PAPER.card,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: ORG_PAPER.hairline,
-    marginHorizontal: spacing.md,
-    overflow: 'hidden',
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    paddingHorizontal: spacing.s12,
-    minHeight: 54,
-  },
-  divider: { height: 1, backgroundColor: ORG_PAPER.hairline, marginLeft: 58 },
-  iconTile: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: { flex: 1, color: ORG_INK.ink, ...typography.body },
-  labelDanger: { color: '#d93b3b', ...fontWeights.semibold },
-  hint: { color: ORG_INK.inkSoft, ...typography.caption },
+  group: { marginTop: spacing.lg },
+  hint: { color: OUI.muted, ...typography.caption },
 });
 
 export const editStyles = StyleSheet.create({
@@ -261,9 +190,9 @@ export const editStyles = StyleSheet.create({
     ...typography.body,
   },
   inputMulti: { minHeight: 130, textAlignVertical: 'top' },
-  inputError: { borderColor: '#d9462f' },
+  inputError: { borderColor: '#e0533d' },
   hint: { color: ORG_INK.inkSoft, ...typography.caption },
-  error: { color: '#c2361f', ...typography.caption },
+  error: { color: '#e0533d', ...typography.caption },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     paddingVertical: 9,
@@ -276,12 +205,9 @@ export const editStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  chipOn: {
-    borderColor: ORG_ACCENT.saffron,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
+  chipOn: { borderColor: ORG_ACCENT.saffron },
   chipText: { color: ORG_INK.ink, ...typography.bodySmall },
-  chipTextOn: { color: '#a8560f', ...fontWeights.semibold },
+  chipTextOn: { color: ORG_ACCENT.saffron, ...fontWeights.semibold },
   footer: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.s12,
@@ -290,5 +216,5 @@ export const editStyles = StyleSheet.create({
     backgroundColor: ORG_PAPER.canvas,
     gap: spacing.sm,
   },
-  saveError: { color: '#c2361f', ...typography.caption, textAlign: 'center' },
+  saveError: { color: '#e0533d', ...typography.caption, textAlign: 'center' },
 });

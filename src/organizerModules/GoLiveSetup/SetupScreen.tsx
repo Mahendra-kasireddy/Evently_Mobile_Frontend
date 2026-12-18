@@ -16,13 +16,13 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
+import { OrgScreenHeader } from '../Shared/ui';
 import type { RootStackParamList } from '../../navigation/types';
 import { SETUP_COPY as COPY, STEP_META } from './constants';
 import { useSetupContainer } from './container';
@@ -117,7 +117,7 @@ export function SetupScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={title} onBackPress={onBack} />
+      <OrgScreenHeader title={title} onBack={onBack} />
       {body}
     </SafeAreaView>
   );

@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AUTOSAVE_DEBOUNCE_MS, MAX_ORGANIZERS } from './constants';
+import {
+  AUTOSAVE_DEBOUNCE_MS,
+  DEFAULT_SHORTLIST,
+  MAX_ORGANIZERS,
+} from './constants';
 import { fetchBriefToEdit } from './services';
 import {
   useCreatePlanCallback,
@@ -12,8 +16,12 @@ import {
 } from './hooks';
 import {
   blockReasonFor,
+  cleanSpecs,
   detailOf,
   draftToUpsert,
+  EMPTY_SPECS,
+  hasSpecs,
+  specsFrom,
   ensureReviewStep,
   isMeaningful,
   locationLabel,
@@ -27,6 +35,7 @@ import {
 } from './utils';
 import type { NormalizedApiError } from '../../services/errors';
 import type {
+  EventSpecs,
   PlanDraft,
   PlanOrganizerDTO,
   PlanScreenDTO,
@@ -44,6 +53,7 @@ const DEFAULT_DRAFT: PlanDraft = {
   ideas: '',
   categories: [],
   selectedOrganizerIds: [],
+  specs: EMPTY_SPECS,
   step: 0,
 };
 
@@ -107,6 +117,7 @@ export interface PlanContainerResult {
   ) => void;
   selectGuests: (value: string) => void;
   selectBudget: (value: string) => void;
+  setSpec: <K extends keyof EventSpecs>(key: K, value: EventSpecs[K]) => void;
   addIdea: (suggestion: string) => void;
   toggleCategory: (id: string) => void;
   goToStep: (index: number) => void;
@@ -116,6 +127,10 @@ export interface PlanContainerResult {
     occasionId?: string;
     organizerId?: string;
     eventDate?: string;
+    guests?: string;
+    budget?: string;
+    city?: string;
+    area?: string;
   }) => void;
   continueStep: () => void;
   canContinue: boolean;
@@ -125,6 +140,8 @@ export interface PlanContainerResult {
   searchOrganizers: (args: RecommendationArgs) => Promise<PlanOrganizerDTO[]>;
   /** Adds or removes one organizer from the shortlist. Stays on the step. */
   toggleOrganizer: (id: string) => void;
+  /** Ticks the best matches the first time the step loads with nobody chosen. */
+  preselectOrganizers: (ids: string[]) => void;
   /** Done choosing — moves on to the review. */
   reviewShortlist: () => void;
   /** False once the shortlist is full, so the UI can say why. */
@@ -200,12 +217,23 @@ export function usePlanContainer(
       occasionId?: string;
       organizerId?: string;
       eventDate?: string;
+      guests?: string;
+      budget?: string;
+      city?: string;
+      area?: string;
     }) => {
       if (entry.occasionId) entryOccasionRef.current = true;
       setDraft(prev => ({
         ...prev,
         ...(entry.occasionId ? { occasionId: entry.occasionId, step: 0 } : {}),
         ...(entry.eventDate ? { eventDate: entry.eventDate } : {}),
+        // Home's quick form: what the customer already answered there.
+        ...(entry.guests ? { guests: entry.guests } : {}),
+        ...(entry.budget ? { budget: entry.budget } : {}),
+        ...(entry.city ? { city: entry.city } : {}),
+        ...(entry.area !== undefined && entry.city ? { area: entry.area } : {}),
+        // Coming in with answers means starting from the details step.
+        ...(entry.guests || entry.city ? { step: 0 } : {}),
         ...(entry.organizerId &&
         !prev.selectedOrganizerIds.includes(entry.organizerId)
           ? {
@@ -235,6 +263,7 @@ export function usePlanContainer(
     if (myDraft.budget) patch.budget = myDraft.budget;
     if (myDraft.ideas) patch.ideas = myDraft.ideas;
     if (myDraft.categories?.length) patch.categories = myDraft.categories;
+    if (myDraft.specs) patch.specs = specsFrom(myDraft.specs);
     if (Object.keys(patch).length > 0)
       setDraft(prev => ({ ...prev, ...patch }));
   }, [myDraft]);
@@ -291,6 +320,20 @@ export function usePlanContainer(
         ...prev,
         budget: value === prev.budget ? '' : value,
       })),
+    [],
+  );
+  /*
+   * One event specific. Choices toggle — tapping the chosen chip clears it —
+   * while the two text fields (venue name, style) take what is typed.
+   */
+  const setSpec = useCallback(
+    <K extends keyof EventSpecs>(key: K, value: EventSpecs[K]) =>
+      setDraft(prev => {
+        const typed = key === 'venueName' || key === 'style';
+        const next =
+          !typed && prev.specs[key] === value ? ('' as EventSpecs[K]) : value;
+        return { ...prev, specs: { ...prev.specs, [key]: next } };
+      }),
     [],
   );
   const addIdea = useCallback(
@@ -352,6 +395,29 @@ export function usePlanContainer(
       if (chosen.length >= MAX_ORGANIZERS) return prev;
       return { ...prev, selectedOrganizerIds: [...chosen, id] };
     });
+  }, []);
+
+  /*
+   * The first time the customer reaches "Find organizers" with nobody chosen,
+   * the best matches start ticked — a brief to compare in one tap. Once only:
+   * a customer who unticks everyone has decided, and is not overruled when
+   * the list refreshes or they come back to the step.
+   */
+  const autoShortlistedRef = useRef(false);
+  const preselectOrganizers = useCallback((ids: string[]) => {
+    if (autoShortlistedRef.current || ids.length === 0) return;
+    autoShortlistedRef.current = true;
+    setDraft(prev =>
+      prev.selectedOrganizerIds.length > 0
+        ? prev
+        : {
+            ...prev,
+            selectedOrganizerIds: ids.slice(
+              0,
+              Math.min(DEFAULT_SHORTLIST, MAX_ORGANIZERS),
+            ),
+          },
+    );
   }, []);
 
   const reviewShortlist = useCallback(
@@ -441,6 +507,7 @@ export function usePlanContainer(
           budget: brief.budget ?? '',
           categories: brief.categories ?? [],
           ideas: brief.ideas ?? '',
+          specs: specsFrom(brief.specs),
           step: 0,
         }));
       })
@@ -481,6 +548,7 @@ export function usePlanContainer(
           budget: draft.budget || '',
           categories: draft.categories,
           ideas: draft.ideas.trim(),
+          specs: cleanSpecs(draft.specs),
         })
         .then(() => {
           setSubmitPhase('idle');
@@ -529,6 +597,7 @@ export function usePlanContainer(
           budget: draft.budget || undefined,
           categories: draft.categories.length ? draft.categories : undefined,
           ideas: draft.ideas.trim() || undefined,
+          specs: hasSpecs(draft.specs) ? cleanSpecs(draft.specs) : undefined,
         });
         setSubmitPhase('idle');
         setSubmitSucceeded(true);
@@ -598,6 +667,7 @@ export function usePlanContainer(
     setField,
     selectGuests,
     selectBudget,
+    setSpec,
     addIdea,
     toggleCategory,
     goToStep,
@@ -609,6 +679,7 @@ export function usePlanContainer(
 
     searchOrganizers,
     toggleOrganizer,
+    preselectOrganizers,
     reviewShortlist,
     canAddOrganizer: draft.selectedOrganizerIds.length < MAX_ORGANIZERS,
 

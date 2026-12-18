@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { ACADEMY_COPY as COPY } from '../constants';
 import { HERO_GRADIENT } from '../design';
 import { heroStyles as s } from '../styles';
@@ -15,7 +16,7 @@ export function AcademyHero({
 }) {
   return (
     <View style={s.card}>
-      <GradientFill colors={HERO_GRADIENT} direction="diagonal" />
+      <OrgFill colors={HERO_GRADIENT} />
       <View style={s.glow} pointerEvents="none" />
       <View style={s.text}>
         <View style={s.tag}>

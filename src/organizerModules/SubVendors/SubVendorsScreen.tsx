@@ -1,31 +1,32 @@
 import type { ReactNode } from 'react';
 import { Alert, FlatList, RefreshControl, StatusBar, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
+import { OUI, OrgRoundButton, OrgScreenHeader } from '../Shared/ui';
 import { ALL_FILTER, SUBVENDORS_COPY as COPY } from './constants';
 import { useSubVendorsContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
-import { ActionButton } from './sections/ActionButton';
 import { EmptyState } from './sections/EmptyState';
 import { InviteSheet } from './sections/InviteSheet';
 import { MemberCard } from './sections/MemberCard';
 import { PendingInvites } from './sections/PendingInvites';
 import { Toolbar } from './sections/Toolbar';
-import { actionStyles as a, styles as s } from './styles';
+import { styles as s } from './styles';
 import type { MemberItem, PendingItem } from './types';
 
 /**
  * The organizer's team of sub-vendors — caterers, decorators, photographers
  * they hand tasks to. Big cards, a category filter, the invites still out,
- * and one main action: invite someone by mobile number.
+ * and one main action in the header: invite someone by mobile number.
  */
 export function SubVendorsScreen() {
+  const navigation = useNavigation();
   const c = useSubVendorsContainer();
 
   const confirmRemove = (item: MemberItem) =>
@@ -51,7 +52,21 @@ export function SubVendorsScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.title} />
+      <OrgScreenHeader
+        title={COPY.title}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+        right={
+          c.isLoading || c.errorMessage ? undefined : (
+            <OrgRoundButton
+              icon="account-plus-outline"
+              label={COPY.invite}
+              onPress={c.openInvite}
+              color={OUI.accent}
+              testID="subvendors-invite"
+            />
+          )
+        }
+      />
       {body}
     </SafeAreaView>
   );
@@ -142,12 +157,6 @@ export function SubVendorsScreen() {
           />
         }
       />
-
-      {c.isEmpty ? null : (
-        <SafeAreaView edges={['bottom']} style={a.footer}>
-          <ActionButton title={COPY.invite} onPress={c.openInvite} />
-        </SafeAreaView>
-      )}
 
       <InviteSheet
         visible={c.sheetOpen}

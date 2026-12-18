@@ -1,12 +1,7 @@
 import { Fragment } from 'react';
 import { Pressable, View } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
-import { INVITATION_COPY as COPY, SECTION_META } from '../constants';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { INVITATION_COPY as COPY } from '../constants';
 import {
   CHANGES_TONE,
   DANGER,
@@ -106,10 +101,6 @@ export function StatusCard({ hub, title }: { hub: HubModel; title: string }) {
               <View style={[s.dot, step.done && s.dotDone]}>
                 {step.done ? (
                   <>
-                    <GradientFill
-                      colors={[ORG_ACCENT.jade, '#14745b']}
-                      direction="diagonal"
-                    />
                     <EventlyIcon name="check" size={14} color={WHITE} />
                   </>
                 ) : (
@@ -228,13 +219,7 @@ export function SectionCard({
         {done ? (
           <EventlyIcon name="check" size={22} color={ORG_ACCENT.jade} />
         ) : (
-          <>
-            <GradientFill
-              colors={SECTION_META[card.id].gradient}
-              direction="diagonal"
-            />
-            <EventlyIcon name={card.icon} size={21} color={WHITE} />
-          </>
+          <EventlyIcon name={card.icon} size={21} color={ORG_INK.ink} />
         )}
       </View>
       <View style={c.text}>

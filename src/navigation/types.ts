@@ -19,6 +19,19 @@ export type MainTabParamList = {
          * of raising a second request — see PlanContainer's edit mode.
          */
         requestId?: string;
+        /**
+         * Home's quick form, carried into the wizard so nothing is asked
+         * twice. The occasion is the label Home shows ("Wedding"); `where` is
+         * "Area, City". The customer then adds the details and picks who it
+         * goes to — Home itself never sends a brief.
+         */
+        fromHome?: {
+          occasion: string;
+          when: string;
+          where: string;
+          guests: string;
+          budget?: string;
+        };
       }
     | undefined;
   /**

@@ -172,3 +172,38 @@ export const SORT_OPTIONS: Array<{ label: string; value: RecommendationSort }> =
  * screen-space decision.
  */
 export const MAX_ORGANIZERS = 6;
+
+/**
+ * How many organizers the shortlist starts with when the customer reaches
+ * "Find organizers" with none chosen: the best few matches, ticked, so one
+ * tap sends a brief that can be compared — and every tick can be undone.
+ */
+export const DEFAULT_SHORTLIST = 3;
+
+/** The words for each event specific, on the form, the review and the organizer's card. */
+export const SPEC_LABELS = {
+  venue: {
+    booked: 'Venue booked',
+    need: 'Need a venue',
+    home: 'At home',
+    unsure: 'Not sure yet',
+  },
+  setting: { indoor: 'Indoor', outdoor: 'Outdoor', both: 'Indoor & outdoor' },
+  timeOfDay: {
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    evening: 'Evening',
+    night: 'Night',
+    full_day: 'Full day',
+  },
+} as const;
+
+/** One-tap styles; the customer can also type their own. */
+export const STYLE_SUGGESTIONS = [
+  'Traditional',
+  'Modern',
+  'Minimal',
+  'Royal',
+  'Boho',
+  'Theme party',
+];

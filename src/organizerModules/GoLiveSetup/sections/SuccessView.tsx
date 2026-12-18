@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill, PopIn } from '../../../Components';
+import { AppText, EventlyIcon, PopIn } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { SETUP_COPY as COPY } from '../constants';
 import { PHASE_TONE } from '../design';
 import { successStyles as s } from '../styles';
@@ -11,10 +12,7 @@ export function SuccessView({ onDone }: { onDone: () => void }) {
     <View style={s.wrap}>
       <PopIn>
         <View style={s.badge}>
-          <GradientFill
-            colors={PHASE_TONE.approved.gradient}
-            direction="diagonal"
-          />
+          <OrgFill colors={PHASE_TONE.approved.gradient} />
           <EventlyIcon name="check-bold" size={44} color="#ffffff" />
         </View>
       </PopIn>

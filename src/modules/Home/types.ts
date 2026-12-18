@@ -20,17 +20,6 @@ export interface HeroDraft {
   guests: string;
 }
 
-/**
- * What "Get quotes" actually posts.
- *
- * `HeroDraft` stays the four rows the card draws — several maps are keyed on
- * it — and the budget rides along separately, because it is optional to the
- * customer and therefore optional on the wire.
- */
-export interface HeroBrief extends HeroDraft {
-  budget?: string;
-}
-
 export interface HeroOptions {
   occasion: string[];
   when: string[];

@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, View } from 'react-native';
 import { AppText, EventlyIcon } from '../../../Components';
 import { SUBVENDORS_COPY as COPY } from '../constants';
-import { ORG_ACCENT } from '../design';
+import { OUI } from '../../Shared/ui';
 import { toolbarStyles as s } from '../styles';
 import type { CategoryFilter, FilterChip } from '../types';
 
@@ -28,7 +28,7 @@ export function Toolbar({
           <EventlyIcon
             name="check-circle-outline"
             size={16}
-            color={ORG_ACCENT.saffron}
+            color={OUI.accent}
           />
           <AppText variant="caption" style={s.noticeText}>
             {notice}
@@ -39,7 +39,7 @@ export function Toolbar({
             accessibilityRole="button"
             accessibilityLabel={COPY.dismiss}
           >
-            <EventlyIcon name="close" size={16} color="#8a5410" />
+            <EventlyIcon name="close" size={16} color={OUI.accent} />
           </Pressable>
         </View>
       ) : null}
@@ -66,7 +66,7 @@ export function Toolbar({
                 onPress={() => onFilter(chip.key)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
-                accessibilityLabel={`${chip.label}, ${chip.count}`}
+                accessibilityLabel={chip.label}
               >
                 <AppText
                   variant="bodySmall"
@@ -74,14 +74,6 @@ export function Toolbar({
                 >
                   {chip.label}
                 </AppText>
-                <View style={[s.count, on && s.countOn]}>
-                  <AppText
-                    variant="label"
-                    style={[s.countText, on && s.countTextOn]}
-                  >
-                    {chip.count}
-                  </AppText>
-                </View>
               </Pressable>
             );
           })}

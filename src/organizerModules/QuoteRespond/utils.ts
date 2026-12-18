@@ -10,7 +10,7 @@
  * plates × rate, both whole numbers), so every figure is an integer and the
  * number the organizer sees is the number the customer gets.
  */
-import { formatInr } from '../Shared';
+import { formatInr, specsFacts } from '../Shared';
 import {
   ADVANCE_PRESETS,
   CATEGORY_TEMPLATES,
@@ -426,6 +426,7 @@ export function summaryFor(r: QuoteRequestDTO): EnquirySummary {
       ? { icon: 'account-group-outline', text: COPY.guests(r.guests) }
       : null,
     r.budget ? { icon: 'wallet-outline', text: COPY.budget(r.budget) } : null,
+    ...specsFacts(r.specs),
   ].filter((f): f is { icon: string; text: string } => f !== null);
   return {
     title: r.customerName || r.occasion || 'Enquiry',

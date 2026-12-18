@@ -38,37 +38,32 @@ export const STEP_ORDER: StepId[] = [
 
 export const STEP_META: Record<
   StepId,
-  { title: string; icon: string; blurb: string; gradient: [string, string] }
+  { title: string; icon: string; blurb: string }
 > = {
   basic: {
     title: 'Basic info',
     icon: 'account-outline',
     blurb: 'Who you are and where you work.',
-    gradient: ['#ff8a5c', '#e8433a'],
   },
   services: {
     title: 'Services',
     icon: 'tag-multiple-outline',
     blurb: 'What you offer, when, and for how much.',
-    gradient: ['#a084ff', '#5a35e0'],
   },
   portfolio: {
     title: 'Profile & portfolio',
     icon: 'image-multiple-outline',
     blurb: 'Your story and your best photos.',
-    gradient: ['#ff6f9f', '#c2416b'],
   },
   verification: {
     title: 'Verification',
     icon: 'shield-check-outline',
     blurb: 'Your ID — never shown to customers.',
-    gradient: ['#5b9bff', '#2554b8'],
   },
   bank: {
     title: 'Bank details',
     icon: 'bank-outline',
     blurb: 'Where your payouts go.',
-    gradient: ['#3cc9a1', '#0e8a68'],
   },
 };
 

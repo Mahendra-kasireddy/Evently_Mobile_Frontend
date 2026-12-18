@@ -20,13 +20,12 @@ import { EventMix } from './sections/EventMix';
 import { MonthlyChart } from './sections/MonthlyChart';
 import { PaymentsList } from './sections/PaymentsList';
 import { PeriodChips } from './sections/PeriodChips';
-import { SummaryTiles } from './sections/SummaryTiles';
 import { styles as s } from './styles';
 
 /**
  * What the organizer has earned.
  *
- * The period chips drive the money card, the two tiles and the payments list
+ * The period chips drive the take-home figure, its stat row and the payments list
  * together, so the numbers on screen always add up. The six-month chart and
  * the event mix are the bigger picture, whatever the period.
  */
@@ -93,17 +92,13 @@ export function EarningsScreen() {
         <EarningsHero summary={e.summary} />
       </FadeInUp>
 
-      <FadeInUp delay={60} style={s.section}>
-        <SummaryTiles summary={e.summary} />
-      </FadeInUp>
-
-      <FadeInUp delay={120} style={s.section}>
+      <FadeInUp delay={60}>
         <MonthlyChart bars={e.bars} />
         {e.mix.length > 0 ? <EventMix slices={e.mix} /> : null}
         <CouponsCard onPress={() => navigation.navigate('OrganizerCoupons')} />
       </FadeInUp>
 
-      <FadeInUp delay={180}>
+      <FadeInUp delay={120}>
         <PaymentsList payments={e.payments} hasAny={e.hasAny} />
       </FadeInUp>
     </ScrollView>,

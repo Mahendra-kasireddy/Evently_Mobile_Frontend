@@ -10,7 +10,8 @@ import {
 import type { IncomingRequestDTO } from '../src/organizerModules/Enquiries/types';
 
 const NOW = new Date(2026, 9, 29, 12, 0);
-const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString();
+const hoursAgo = (h: number) =>
+  new Date(NOW.getTime() - h * 3_600_000).toISOString();
 
 const req = (over: Partial<IncomingRequestDTO> = {}): IncomingRequestDTO => ({
   id: 'r1',
@@ -29,7 +30,7 @@ const req = (over: Partial<IncomingRequestDTO> = {}): IncomingRequestDTO => ({
 });
 
 const quoted = (status: string, grandTotal = 125000) =>
-  ({ id: 'q', status, grandTotal }) as IncomingRequestDTO['myQuotation'];
+  ({ id: 'q', status, grandTotal } as IncomingRequestDTO['myQuotation']);
 
 describe('stage', () => {
   it('sorts each enquiry by where the organizer is with it', () => {
@@ -46,10 +47,22 @@ describe('stage', () => {
 
 describe('reply-time chip', () => {
   it('counts down the 24 hours, turning red near the end and after', () => {
-    expect(slaChip(hoursAgo(0.5), NOW.getTime())).toEqual({ label: 'New', tone: 'violet' });
-    expect(slaChip(hoursAgo(10), NOW.getTime())).toEqual({ label: '14h left', tone: 'amber' });
-    expect(slaChip(hoursAgo(20), NOW.getTime())).toEqual({ label: '4h left', tone: 'red' });
-    expect(slaChip(hoursAgo(30), NOW.getTime())).toEqual({ label: 'Reply overdue', tone: 'red' });
+    expect(slaChip(hoursAgo(0.5), NOW.getTime())).toEqual({
+      label: 'New',
+      tone: 'violet',
+    });
+    expect(slaChip(hoursAgo(10), NOW.getTime())).toEqual({
+      label: '14h left',
+      tone: 'amber',
+    });
+    expect(slaChip(hoursAgo(20), NOW.getTime())).toEqual({
+      label: '4h left',
+      tone: 'red',
+    });
+    expect(slaChip(hoursAgo(30), NOW.getTime())).toEqual({
+      label: 'Reply overdue',
+      tone: 'red',
+    });
   });
 });
 
@@ -65,7 +78,9 @@ describe('card', () => {
   });
 
   it('shows the quote and its status once sent', () => {
-    expect(mapEnquiry(req({ myQuotation: quoted('sent', 125000) }), NOW)).toMatchObject({
+    expect(
+      mapEnquiry(req({ myQuotation: quoted('sent', 125000) }), NOW),
+    ).toMatchObject({
       action: 'View quote',
       quoteTotal: '₹1,25,000',
       chip: { label: 'Sent', tone: 'violet' },
@@ -84,8 +99,17 @@ describe('list', () => {
   const items = mapEnquiries(
     [
       req({ id: 'old', createdAt: hoursAgo(40), myQuotation: quoted('sent') }),
-      req({ id: 'new', createdAt: hoursAgo(1), customerName: 'Arjun K.', where: 'Pune' }),
-      req({ id: 'draft', createdAt: hoursAgo(5), myQuotation: quoted('draft') }),
+      req({
+        id: 'new',
+        createdAt: hoursAgo(1),
+        customerName: 'Arjun K.',
+        where: 'Pune',
+      }),
+      req({
+        id: 'draft',
+        createdAt: hoursAgo(5),
+        myQuotation: quoted('draft'),
+      }),
     ],
     NOW,
   );
@@ -95,7 +119,9 @@ describe('list', () => {
   });
 
   it('counts every chip', () => {
-    expect(Object.fromEntries(filterChips(items).map(c => [c.key, c.count]))).toEqual({
+    expect(
+      Object.fromEntries(filterChips(items).map(c => [c.key, c.count])),
+    ).toEqual({
       new: 1,
       draft: 1,
       sent: 1,
@@ -114,5 +140,38 @@ describe('list', () => {
   it('opens on New when something waits for a reply', () => {
     expect(defaultFilter(items)).toBe('new');
     expect(defaultFilter(items.filter(i => i.stage !== 'new'))).toBe('all');
+  });
+});
+
+import { specsFacts } from '../src/organizerModules/Shared';
+
+describe('event specifics on an enquiry', () => {
+  it('reads nothing from an older brief', () => {
+    expect(specsFacts(undefined)).toEqual([]);
+    expect(
+      specsFacts({ venue: '', setting: '', timeOfDay: '', style: '' }),
+    ).toEqual([]);
+  });
+
+  it('lists venue, setting & time, and style', () => {
+    expect(
+      specsFacts({
+        venue: 'booked',
+        venueName: 'Taj Krishna',
+        setting: 'outdoor',
+        timeOfDay: 'evening',
+        style: 'Traditional',
+      }).map(f => f.text),
+    ).toEqual([
+      'Venue booked · Taj Krishna',
+      'Outdoor · Evening',
+      'Traditional',
+    ]);
+  });
+
+  it('ignores a venue name unless the venue is booked', () => {
+    expect(specsFacts({ venue: 'need', venueName: 'Taj' })[0].text).toBe(
+      'Needs a venue',
+    );
   });
 });

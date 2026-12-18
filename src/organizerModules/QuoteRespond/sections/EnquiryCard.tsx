@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgPill } from '../../Shared/ui';
 import { QUOTE_COPY as COPY } from '../constants';
-import { ORG_ACTION_GRADIENT, ORG_INK } from '../design';
+import { ORG_INK } from '../design';
 import { enquiryStyles as s } from '../styles';
 import type { EnquirySummary } from '../types';
 
@@ -18,21 +19,14 @@ export function EnquiryCard({ summary }: { summary: EnquirySummary }) {
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <GradientFill colors={ORG_ACTION_GRADIENT} direction="diagonal" />
         <AppText variant="overline" style={s.eyebrow}>
           {COPY.enquiryEyebrow}
         </AppText>
         <View style={s.titleRow}>
-          <AppText variant="h2" style={s.title} numberOfLines={1}>
+          <AppText variant="h3" style={s.title} numberOfLines={1}>
             {summary.title}
           </AppText>
-          {summary.occasion ? (
-            <View style={s.occasion}>
-              <AppText variant="label" style={s.occasionText}>
-                {summary.occasion}
-              </AppText>
-            </View>
-          ) : null}
+          {summary.occasion ? <OrgPill label={summary.occasion} /> : null}
         </View>
       </View>
 
@@ -40,8 +34,8 @@ export function EnquiryCard({ summary }: { summary: EnquirySummary }) {
         {summary.facts.length ? (
           <View style={s.facts}>
             {summary.facts.map(f => (
-              <View key={f.icon} style={s.fact}>
-                <EventlyIcon name={f.icon} size={18} color={ORG_INK.inkSoft} />
+              <View key={`${f.icon}-${f.text}`} style={s.fact}>
+                <EventlyIcon name={f.icon} size={16} color={ORG_INK.inkSoft} />
                 <AppText variant="body" style={s.factText}>
                   {f.text}
                 </AppText>

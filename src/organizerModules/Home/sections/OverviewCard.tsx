@@ -1,18 +1,17 @@
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, EventlyIcon } from '../../../Components';
+import { spacing, typography } from '../../../theme';
+import { OUI, OrgStatStrip } from '../../Shared/ui';
 import { HOME_COPY } from '../constants';
-import { ORG_ACCENT, STAT_LOOK } from '../design';
-import { overviewStyles as s } from '../styles';
 import type { HomeStats } from '../types';
 
 const COPY = HOME_COPY.overview;
 type StatKey = 'enquiries' | 'bookings' | 'earnings' | 'rating';
 
 /**
- * The business at a glance, drawn flat on the page rather than in a card:
- * this month's earnings big with the change on last month, then a hairline
- * and three numbers — new enquiries, active bookings, rating — side by side.
- * Each opens its screen.
+ * This month at a glance, flat on the page: the earnings figure with its
+ * change, then three figures under round coloured marks — the same strip the
+ * customer sees on an organizer's profile. Each one opens where it lives.
  */
 export function OverviewCard({
   stats,
@@ -21,100 +20,118 @@ export function OverviewCard({
   stats: HomeStats;
   onOpen: (key: StatKey) => void;
 }) {
-  const minis: Array<{ key: StatKey; value: string; label: string }> = [
-    { key: 'enquiries', value: String(stats.newEnquiries), label: COPY.enquiries },
-    { key: 'bookings', value: String(stats.activeBookings), label: COPY.bookings },
-    { key: 'rating', value: stats.rating, label: COPY.rating },
-  ];
-
   return (
-    <View style={s.wrap}>
-      <View style={s.top}>
-        <View style={s.topRow}>
-          <AppText variant="overline" style={s.eyebrow}>
+    <View>
+      <Pressable
+        style={({ pressed }) => [s.money, pressed && s.pressed]}
+        onPress={() => onOpen('earnings')}
+        accessibilityRole="button"
+        accessibilityLabel={`${COPY.title}: ${stats.monthEarnings}. Open earnings`}
+        testID="org-home-earnings"
+      >
+        <View style={s.moneyText}>
+          <AppText variant="caption" style={s.label}>
             {COPY.title}
           </AppText>
-          <Pressable
-            style={({ pressed }) => [s.link, pressed && s.pressed]}
-            onPress={() => onOpen('earnings')}
-            hitSlop={8}
-            accessibilityRole="button"
-          >
-            <AppText variant="bodySmall" style={s.linkText}>
-              {COPY.open}
+          <View style={s.amountRow}>
+            <AppText variant="h1" style={s.amount}>
+              {stats.monthEarnings}
             </AppText>
-            <EventlyIcon
-              name="chevron-right"
-              size={18}
-              color={ORG_ACCENT.saffron}
-            />
-          </Pressable>
-        </View>
-        <View style={s.amountRow}>
-          <AppText variant="display" style={s.amount}>
-            {stats.monthEarnings}
-          </AppText>
-          {stats.earningsChange ? (
-            <View
-              style={[s.change, stats.earningsUp ? s.changeUp : s.changeDown]}
-            >
-              <EventlyIcon
-                name={stats.earningsUp ? 'trending-up' : 'trending-down'}
-                size={14}
-                color={stats.earningsUp ? ORG_ACCENT.jade : '#c2361f'}
-              />
-              <AppText
-                variant="label"
-                style={[s.changeText, stats.earningsUp ? s.upText : s.downText]}
-              >
-                {stats.earningsChange}
-              </AppText>
-            </View>
+            {stats.earningsChange ? (
+              <View style={[s.change, stats.earningsUp ? s.up : s.down]}>
+                <EventlyIcon
+                  name={stats.earningsUp ? 'trending-up' : 'trending-down'}
+                  size={13}
+                  color={stats.earningsUp ? OUI.green : OUI.red}
+                />
+                <AppText
+                  variant="caption"
+                  style={[
+                    s.changeText,
+                    { color: stats.earningsUp ? OUI.green : OUI.red },
+                  ]}
+                >
+                  {stats.earningsChange}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+          {!stats.earningsChange && stats.earningsZero ? (
+            <AppText variant="caption" style={s.label}>
+              {COPY.nothingYet}
+            </AppText>
           ) : null}
         </View>
-        {!stats.earningsChange && stats.earningsZero ? (
-          <AppText variant="caption" style={s.hint}>
-            {COPY.nothingYet}
-          </AppText>
-        ) : null}
-      </View>
+        <AppText variant="bodySmall" style={s.link}>
+          {COPY.open}
+        </AppText>
+        <EventlyIcon name="chevron-right" size={18} color={OUI.accent} />
+      </Pressable>
 
-      <View style={s.stats}>
-        {minis.map((m, i) => {
-          const look = STAT_LOOK[m.key];
-          return (
-            <Pressable
-              key={m.key}
-              style={({ pressed }) => [
-                s.stat,
-                i > 0 && s.statSplit,
-                pressed && s.pressed,
-              ]}
-              onPress={() => onOpen(m.key)}
-              accessibilityRole="button"
-              accessibilityLabel={`${m.label}: ${m.value}`}
-            >
-              <View style={[s.statIcon, { backgroundColor: look.soft }]}>
-                <EventlyIcon
-                  name={m.key === 'rating' ? 'star' : look.icon}
-                  size={17}
-                  color={look.ink}
-                />
-              </View>
-              <View style={s.statText}>
-                <AppText variant="h3" style={s.statValue}>
-                  {m.value}
-                </AppText>
-                <AppText variant="caption" style={s.statLabel} numberOfLines={2}>
-                  {m.label}
-                </AppText>
-              </View>
-            </Pressable>
-          );
-        })}
+      <View style={s.strip}>
+        <OrgStatStrip
+          items={[
+            {
+              key: 'enquiries',
+              icon: 'message-text-outline',
+              tone: 'accent',
+              value: String(stats.newEnquiries),
+              label: COPY.enquiries,
+              onPress: () => onOpen('enquiries'),
+            },
+            {
+              key: 'bookings',
+              icon: 'calendar-check-outline',
+              tone: 'blue',
+              value: String(stats.activeBookings),
+              label: COPY.bookings,
+              onPress: () => onOpen('bookings'),
+            },
+            {
+              key: 'rating',
+              icon: 'star-outline',
+              tone: 'amber',
+              value: stats.rating,
+              label: COPY.rating,
+              onPress: () => onOpen('rating'),
+            },
+          ]}
+        />
       </View>
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  money: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.md,
+  },
+  pressed: { opacity: 0.7 },
+  moneyText: { flex: 1 },
+  label: { color: OUI.muted, ...typography.caption },
+  amountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: 2,
+  },
+  amount: { color: OUI.ink, ...typography.h1 },
+  change: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    paddingHorizontal: 8,
+    height: 24,
+    borderRadius: 12,
+  },
+  up: { backgroundColor: OUI.greenSoft },
+  down: { backgroundColor: OUI.redSoft },
+  changeText: { ...typography.caption, fontWeight: '600' },
+  link: { color: OUI.accent, ...typography.bodySmall, fontWeight: '600' },
+  strip: { marginTop: spacing.lg },
+});
 
 export default OverviewCard;

@@ -13,7 +13,6 @@ import {
 } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
@@ -21,6 +20,7 @@ import {
   ThinkingOrbs,
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
+import { OrgScreenHeader } from '../Shared/ui';
 import { PUBLIC_EVENTS_COPY as COPY } from './constants';
 import {
   useAttendees,
@@ -84,7 +84,10 @@ export function PublicEventScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={w.event?.title ?? params.title ?? COPY.fallbackTitle} />
+      <OrgScreenHeader
+        title={w.event?.title ?? params.title ?? COPY.fallbackTitle}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
       {body}
     </SafeAreaView>
   );

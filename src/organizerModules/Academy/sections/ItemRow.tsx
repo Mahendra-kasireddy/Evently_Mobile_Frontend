@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
-import { ORG_ACCENT, ORG_ACTION_GRADIENT, ORG_INK } from '../design';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OUI, OrgFill } from '../../Shared/ui';
+import { ORG_ACCENT, ORG_INK } from '../design';
 import { stageStyles as s } from '../styles';
 
 /**
@@ -70,9 +71,7 @@ export function ItemRow({
           accessibilityLabel={`${actionLabel}: ${title}`}
           accessibilityState={{ disabled: disabled || busy, busy }}
         >
-          {primary ? (
-            <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-          ) : null}
+          {primary ? <OrgFill colors={[OUI.accent]} /> : null}
           {busy ? (
             <ActivityIndicator
               size="small"

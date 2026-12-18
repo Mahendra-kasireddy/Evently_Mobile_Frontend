@@ -37,6 +37,8 @@ interface FindOrganizersProps {
   /** Everyone on the shortlist so far, in the order they were ticked. */
   selectedOrganizerIds: string[];
   onToggleOrganizer: (id: string) => void;
+  /** Offered the best matches of the first unfiltered search, to tick by default. */
+  onPreselect?: (ids: string[]) => void;
   /** False once the shortlist is full — the card then says so. */
   canAddOrganizer: boolean;
   /** Done choosing; moves to the review. Used when the search finds a single
@@ -447,6 +449,7 @@ export function FindOrganizers({
   searchOrganizers,
   selectedOrganizerIds,
   onToggleOrganizer,
+  onPreselect,
   canAddOrganizer,
   onReviewShortlist,
 }: FindOrganizersProps) {
@@ -485,6 +488,16 @@ export function FindOrganizers({
         if (requestIdRef.current === requestId) {
           setOrganizers(result);
           setIsLoading(false);
+          // Only the plain best-match list chooses the defaults — never a
+          // filtered or re-sorted one the customer is still exploring.
+          const unfiltered =
+            sort === 'best' &&
+            !rating &&
+            tiers.length === 0 &&
+            categoryFilters.length === 0;
+          if (unfiltered && result.length > 1) {
+            onPreselect?.(result.map(o => o.id));
+          }
         }
       })
       .catch(() => {

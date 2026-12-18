@@ -1,12 +1,13 @@
 import { ActivityIndicator, Pressable, View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OUI, OrgPill } from '../../Shared/ui';
 import { SUBVENDORS_COPY as COPY } from '../constants';
-import { AVATAR_TINTS, ORG_ACCENT, ORG_INK, PERFORMANCE_TONE } from '../design';
-import { cardStyles as s, chipToneStyles } from '../styles';
+import { AVATAR_TINTS, CHIP_OUI, PERFORMANCE_TONE } from '../design';
+import { cardStyles as s } from '../styles';
 import type { MemberItem } from '../types';
 import { performanceTone } from '../utils';
 
-function tintFor(id: string): [string, string] {
+function tintFor(id: string): string {
   let sum = 0;
   for (let i = 0; i < id.length; i += 1) sum += id.charCodeAt(i);
   return AVATAR_TINTS[sum % AVATAR_TINTS.length];
@@ -25,72 +26,52 @@ export function MemberCard({
   removing: boolean;
   onRemove: () => void;
 }) {
-  const tone = chipToneStyles[item.chip.tone];
   const perf = item.performance;
   const barColor =
-    perf === null ? ORG_INK.inkFaint : PERFORMANCE_TONE[performanceTone(perf)];
+    perf === null ? OUI.faint : PERFORMANCE_TONE[performanceTone(perf)];
+  const facts = [item.serviceArea, item.rate || COPY.rateMissing]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <View style={s.card}>
       <View style={s.head}>
-        <View style={s.avatar}>
-          <GradientFill colors={tintFor(item.linkId)} direction="diagonal" />
+        <View style={[s.avatar, { backgroundColor: tintFor(item.linkId) }]}>
           <AppText variant="body" style={s.initials}>
             {item.initials}
           </AppText>
         </View>
         <View style={s.headText}>
-          <AppText variant="h3" style={s.name} numberOfLines={1}>
+          <AppText variant="body" style={s.name} numberOfLines={1}>
             {item.name}
           </AppText>
           <View style={s.category}>
-            <EventlyIcon
-              name={item.categoryIcon}
-              size={15}
-              color={ORG_INK.inkSoft}
-            />
-            <AppText variant="bodySmall" style={s.categoryText}>
+            <EventlyIcon name={item.categoryIcon} size={14} color={OUI.muted} />
+            <AppText variant="caption" style={s.categoryText}>
               {item.categoryLabel}
             </AppText>
           </View>
         </View>
-        <View style={[s.chip, tone.box]}>
-          <AppText variant="label" style={[s.chipText, tone.text]}>
-            {item.chip.label}
-          </AppText>
-        </View>
+        <OrgPill label={item.chip.label} tone={CHIP_OUI[item.chip.tone]} />
       </View>
 
-      <View style={s.facts}>
-        {item.serviceArea ? (
-          <View style={s.fact}>
-            <EventlyIcon
-              name="map-marker-outline"
-              size={15}
-              color={ORG_INK.inkSoft}
-            />
-            <AppText variant="bodySmall" style={s.factText}>
-              {item.serviceArea}
-            </AppText>
-          </View>
-        ) : null}
-        <View style={s.fact}>
-          <EventlyIcon name="tag-outline" size={15} color={ORG_INK.inkSoft} />
-          <AppText
-            variant="bodySmall"
-            style={[s.factText, !item.rate && s.factMuted]}
-          >
-            {item.rate || COPY.rateMissing}
-          </AppText>
-        </View>
+      <View style={s.fact}>
+        <EventlyIcon name="map-marker-outline" size={15} color={OUI.muted} />
+        <AppText
+          variant="caption"
+          style={[s.factText, !item.rate && s.factMuted]}
+          numberOfLines={1}
+        >
+          {facts}
+        </AppText>
       </View>
 
       <View style={s.perf}>
         <View style={s.perfRow}>
-          <AppText variant="label" style={s.perfLabel}>
+          <AppText variant="caption" style={s.perfLabel}>
             {COPY.performance}
           </AppText>
-          <AppText variant="label" style={s.perfValue}>
+          <AppText variant="caption" style={s.perfValue}>
             {perf === null ? COPY.noJobsYet : `${perf}%`}
           </AppText>
         </View>
@@ -112,36 +93,30 @@ export function MemberCard({
       </View>
 
       <View style={s.foot}>
-        <View style={s.events}>
-          <EventlyIcon
-            name="calendar-check-outline"
-            size={16}
-            color={ORG_ACCENT.jade}
-          />
-          <AppText variant="bodySmall" style={s.eventsText}>
-            {COPY.eventsDone(item.eventsDone)}
-          </AppText>
-        </View>
+        <EventlyIcon
+          name="calendar-check-outline"
+          size={16}
+          color={OUI.green}
+        />
+        <AppText variant="caption" style={s.eventsText}>
+          {COPY.eventsDone(item.eventsDone)}
+        </AppText>
         <Pressable
-          style={s.ghost}
+          style={s.remove}
           onPress={onRemove}
           disabled={removing}
+          hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel={`${COPY.remove} ${item.name}`}
           accessibilityState={{ disabled: removing, busy: removing }}
         >
           {removing ? (
-            <ActivityIndicator size="small" color={ORG_ACCENT.sindoor} />
+            <ActivityIndicator size="small" color={OUI.red} />
           ) : (
-            <EventlyIcon
-              name="account-remove-outline"
-              size={16}
-              color={ORG_ACCENT.sindoor}
-            />
+            <AppText variant="bodySmall" style={s.removeText}>
+              {COPY.remove}
+            </AppText>
           )}
-          <AppText variant="bodySmall" style={s.ghostText}>
-            {COPY.remove}
-          </AppText>
         </Pressable>
       </View>
     </View>

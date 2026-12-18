@@ -1,7 +1,7 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon } from '../../../Components';
+import { AppText } from '../../../Components';
+import { OrgEmpty, OrgPill, OrgRow, OrgSectionHead, ui } from '../../Shared/ui';
 import { EARNINGS_COPY as COPY } from '../constants';
-import { ORG_ACCENT, ORG_INK } from '../design';
 import { paymentStyles as s, styles as base } from '../styles';
 import type { PaymentItem } from '../types';
 
@@ -14,70 +14,42 @@ export function PaymentsList({
   hasAny: boolean;
 }) {
   return (
-    <View style={base.section}>
-      <AppText variant="h3" style={base.sectionTitle}>
-        {COPY.payments}
-      </AppText>
+    <View style={base.sectionFlush}>
+      <OrgSectionHead title={COPY.payments} />
       {payments.length === 0 ? (
-        <View style={s.empty}>
-          <EventlyIcon
-            name="wallet-outline"
-            size={26}
-            color={ORG_INK.inkFaint}
-          />
-          <AppText variant="body" style={s.emptyTitle}>
-            {hasAny ? COPY.paymentsEmpty : COPY.noneTitle}
-          </AppText>
-          <AppText variant="caption" style={base.muted}>
-            {hasAny ? COPY.paymentsEmptyHint : COPY.noneBody}
-          </AppText>
-        </View>
+        <OrgEmpty
+          icon="wallet-outline"
+          title={hasAny ? COPY.paymentsEmpty : COPY.noneTitle}
+          text={hasAny ? COPY.paymentsEmptyHint : COPY.noneBody}
+        />
       ) : (
-        <View style={s.card}>
+        <View style={ui.list}>
           {payments.map((p, i) => (
-            <View
+            <OrgRow
               key={p.id}
-              style={[s.row, i > 0 && s.divider]}
-              accessible
+              icon={p.paid ? 'check' : 'clock-outline'}
+              tone={p.paid ? 'green' : 'amber'}
+              title={p.customerName}
+              meta={[p.ref, p.date].filter(Boolean).join(' · ')}
+              last={i === payments.length - 1}
               accessibilityLabel={`${p.customerName}, ${p.amount}, ${
                 p.paid ? COPY.paid : COPY.pendingChip
               }`}
-            >
-              <View style={[s.icon, p.paid ? s.iconPaid : s.iconPending]}>
-                <EventlyIcon
-                  name={p.paid ? 'check' : 'clock-outline'}
-                  size={18}
-                  color={p.paid ? ORG_ACCENT.jade : ORG_ACCENT.saffron}
-                />
-              </View>
-              <View style={s.body}>
-                <AppText variant="body" style={s.name} numberOfLines={1}>
-                  {p.customerName}
-                </AppText>
-                <AppText variant="caption" style={s.meta} numberOfLines={1}>
-                  {[p.ref, p.date].filter(Boolean).join(' · ')}
-                </AppText>
-              </View>
-              <View style={s.side}>
-                <AppText variant="body" style={s.amount}>
-                  {p.amount}
-                </AppText>
-                <AppText variant="label" style={s.net}>
-                  {p.net}
-                </AppText>
-                <View style={[s.chip, p.paid ? s.chipPaid : s.chipPending]}>
-                  <AppText
-                    variant="label"
-                    style={[
-                      s.chipText,
-                      p.paid ? s.chipTextPaid : s.chipTextPending,
-                    ]}
-                  >
-                    {p.paid ? COPY.paid : COPY.pendingChip}
+              right={
+                <View style={s.side}>
+                  <AppText variant="body" style={s.amount}>
+                    {p.amount}
                   </AppText>
+                  <AppText variant="caption" style={s.net}>
+                    {p.net}
+                  </AppText>
+                  <OrgPill
+                    label={p.paid ? COPY.paid : COPY.pendingChip}
+                    tone={p.paid ? 'green' : 'amber'}
+                  />
                 </View>
-              </View>
-            </View>
+              }
+            />
           ))}
         </View>
       )}

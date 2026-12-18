@@ -1,6 +1,6 @@
 import { artFor } from '../../Components/OccasionArt';
 import { absoluteFileUrl } from '../../services/urls';
-import { serverArt } from '../Shared';
+import { serverArt, specsFacts } from '../Shared';
 import { relativeTime } from '../../modules/Notification/utils';
 import { formatInr } from '../Shared';
 import { ENQUIRIES_COPY as COPY, FILTER_ORDER } from './constants';
@@ -89,6 +89,7 @@ export function mapEnquiry(
     guests: r.guests,
     budget: r.budget,
     categories: r.categories ?? [],
+    specs: specsFacts(r.specs),
     receivedAgo: relativeTime(r.createdAt, now),
     chip:
       stage === 'new'

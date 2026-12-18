@@ -3,13 +3,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
-import { ORG_ACTION_GRADIENT } from '../design';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
 import { actionStyles as s } from '../styles';
 
 /** The screen's one "do this" button: marigold into sindoor. */
@@ -39,7 +33,6 @@ export function ActionButton({
       accessibilityLabel={title}
       accessibilityState={{ disabled: off, busy: loading }}
     >
-      <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
       {loading ? (
         <ActivityIndicator color="#ffffff" />
       ) : (

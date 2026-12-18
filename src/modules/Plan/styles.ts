@@ -1123,3 +1123,39 @@ export const reviewStyles = StyleSheet.create({
   footnoteRow: { ...globalStyles.row, gap: spacing.xs, marginTop: spacing.md },
   footnoteText: { color: textColor.textSecondary, flex: 1 },
 });
+
+/* "About the event": chip rows for venue, setting, time of day and style. */
+export const specsStyles = StyleSheet.create({
+  section: { marginBottom: spacing.lg },
+  title: { ...sectionTitle, color: textColor.textPrimary },
+  subtitle: { color: PLAN_TEXT_MUTED, ...typography.caption, marginTop: 2 },
+  group: { marginTop: spacing.md, gap: spacing.sm },
+  groupTitle: {
+    color: textColor.textPrimary,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: PLAN_BORDER,
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  chipOn: { borderColor: PLAN_ACCENT },
+  chipText: { color: PLAN_TEXT_MUTED, ...typography.bodySmall },
+  chipTextOn: { color: PLAN_ACCENT, ...fontWeights.semibold },
+  input: {
+    height: 48,
+    borderWidth: 1,
+    borderColor: PLAN_BORDER,
+    borderRadius: 14,
+    paddingHorizontal: spacing.md,
+    color: textColor.textPrimary,
+    ...inputTypography.body,
+    backgroundColor: colors.background,
+  },
+});

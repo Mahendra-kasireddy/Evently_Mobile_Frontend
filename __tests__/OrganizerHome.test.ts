@@ -4,8 +4,6 @@ import {
   mapGoLive,
   mapStats,
   mapTier,
-  mapWeek,
-  weekStrip,
 } from '../src/organizerModules/Home/utils';
 import type {
   DashboardDTO,
@@ -181,65 +179,20 @@ describe('tier', () => {
   });
 });
 
-describe('week', () => {
-  it('labels the week ahead and drops undated items', () => {
-    const now = new Date(2026, 9, 29, 10);
-    const week = mapWeek(
-      dashboard({
-        next7Days: [
-          {
-            id: 'b1',
-            eventDate: new Date(2026, 9, 30).toISOString(),
-            title: 'Wedding',
-            customerName: 'Priya R.',
-          },
-          {
-            id: 'b2',
-            eventDate: 'not a date',
-            title: 'Broken',
-            customerName: '',
-          },
-        ],
-      }),
-      now,
-    );
-    expect(week).toHaveLength(1);
-    expect(week[0]).toMatchObject({ id: 'b1', when: 'Tomorrow', day: '30' });
-  });
-});
-
 describe('home redesign', () => {
   it('drops the change line when nothing was earned this month', () => {
     expect(
-      mapStats(dashboard({ monthEarnings: 0, monthEarningsChangePercent: -100 })),
-    ).toMatchObject({ earningsChange: '', earningsUp: null, earningsZero: true });
-    expect(mapStats(dashboard())).toMatchObject({ earningsUp: true, earningsZero: false });
-  });
-
-  it('builds a seven-day strip from today with event counts', () => {
-    const now = new Date(2026, 10, 24, 10, 0);
-    const days = weekStrip(
-      [
-        { id: 'a', iso: new Date(2026, 10, 26, 18).toISOString(), title: 'A', customerName: '', day: '26', month: 'NOV', when: '' },
-        { id: 'b', iso: new Date(2026, 10, 26, 9).toISOString(), title: 'B', customerName: '', day: '26', month: 'NOV', when: '' },
-        { id: 'c', iso: 'bad', title: 'C', customerName: '', day: '', month: '', when: '' },
-      ],
-      now,
-    );
-    expect(days).toHaveLength(7);
-    expect(days[0]).toMatchObject({ day: '24', isToday: true, count: 0 });
-    expect(days[2]).toMatchObject({ day: '26', isToday: false, count: 2 });
-    expect(days[6].day).toBe('30');
-  });
-
-  it('cleans a raw date off a week event title', () => {
-    const week = mapWeek(
-      dashboard({
-        next7Days: [
-          { id: 'x', eventDate: new Date().toISOString(), title: 'Housewarming · 2026-11-30', customerName: 'Ravi' },
-        ],
-      }),
-    );
-    expect(week[0].title).toBe('Housewarming');
+      mapStats(
+        dashboard({ monthEarnings: 0, monthEarningsChangePercent: -100 }),
+      ),
+    ).toMatchObject({
+      earningsChange: '',
+      earningsUp: null,
+      earningsZero: true,
+    });
+    expect(mapStats(dashboard())).toMatchObject({
+      earningsUp: true,
+      earningsZero: false,
+    });
   });
 });

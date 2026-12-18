@@ -1,6 +1,6 @@
 import { View, type ViewStyle } from 'react-native';
 import { AppText, EventlyIcon, PressableScale } from '../../../Components';
-import { boardStyles as b } from '../../../modules/Workspace/styles';
+import { orgBoard as b } from '../board.styles';
 import { colors } from '../../../theme';
 import { IDEAS_COPY } from '../constants';
 import { BOARD_ACCENT, BOARD_VIOLET } from '../design';

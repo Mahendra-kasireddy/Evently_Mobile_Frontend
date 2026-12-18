@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { ACADEMY_COPY as COPY } from '../constants';
 import { ORG_INK, STAGE_TINT } from '../design';
 import { stageStyles as s, stageTintStyles } from '../styles';
@@ -27,10 +28,7 @@ export function StageCard({
       <View style={s.head}>
         <View style={[s.badge, !stage.unlocked && s.badgeLocked]}>
           {stage.unlocked ? (
-            <GradientFill
-              colors={STAGE_TINT[stage.number].gradient}
-              direction="diagonal"
-            />
+            <OrgFill colors={STAGE_TINT[stage.number].gradient} />
           ) : null}
           {stage.unlocked ? (
             <AppText variant="h3" style={s.badgeText}>

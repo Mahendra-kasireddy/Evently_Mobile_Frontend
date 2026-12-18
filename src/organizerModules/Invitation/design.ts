@@ -1,10 +1,5 @@
 /** The invitation editor on the customer app's look: ivory paper, ink, marigold action. */
-export {
-  HOME_ACCENT as ORG_ACCENT,
-  HOME_ACTION_GRADIENT as ORG_ACTION_GRADIENT,
-  HOME_INK as ORG_INK,
-  HOME_ORB_COLORS as ORG_ORB_COLORS,
-} from '../../modules/Home/design';
+export { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS } from '../Shared/palette';
 /** The organizer app's white page (the customer side keeps its ivory). */
 export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 

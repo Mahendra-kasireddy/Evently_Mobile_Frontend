@@ -16,19 +16,20 @@ import type {
 } from '../../navigation/types';
 import { HOME_COPY as COPY } from './constants';
 import { useOrganizerHomeContainer } from './container';
-import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
+import { ORG_ORB_COLORS, ORG_PAPER } from './design';
 import { GoLiveCard } from './sections/GoLiveCard';
 import { HomeHeader } from './sections/HomeHeader';
 import { NeedsYouList } from './sections/NeedsYouList';
 import { OverviewCard } from './sections/OverviewCard';
 import { QuickActions, type QuickKey } from './sections/QuickActions';
-import { SectionTitle } from './sections/SectionTitle';
+import { OUI, OrgSectionHead } from '../Shared/ui';
 import { TierCard } from './sections/TierCard';
 import { TodayTasks } from './sections/TodayTasks';
-import { WeekStrip } from './sections/WeekStrip';
+import { ComingUp } from './sections/ComingUp';
+import { HostPromoCard } from './sections/HostPromoCard';
+import { NextEventCard } from './sections/NextEventCard';
 import { styles as s } from './styles';
-import type { UpcomingEvent } from './types';
-import { weekStrip } from './utils';
+import type { EventItem } from '../Events/types';
 
 type Nav = CompositeNavigationProp<
   BottomTabNavigationProp<OrganizerTabParamList, 'OrgHome'>,
@@ -74,7 +75,7 @@ export function HomeScreen() {
     else navigation.navigate('OrganizerCoupons');
   };
 
-  const openEvent = (event: UpcomingEvent) =>
+  const openBooking = (event: EventItem) =>
     navigation.navigate('OrganizerEvent', {
       bookingId: event.id,
       title: event.title,
@@ -120,7 +121,7 @@ export function HomeScreen() {
           <EventlyButton
             title={COPY.retry}
             onPress={home.refresh}
-            accentColor={ORG_ACCENT.saffron}
+            accentColor={OUI.accent}
           />
         </View>
       </SafeAreaView>
@@ -142,8 +143,8 @@ export function HomeScreen() {
           <RefreshControl
             refreshing={home.isRefreshing}
             onRefresh={home.refresh}
-            tintColor={ORG_ACCENT.saffron}
-            colors={[ORG_ACCENT.saffron]}
+            tintColor={OUI.accent}
+            colors={[OUI.accent]}
           />
         }
       >
@@ -153,11 +154,18 @@ export function HomeScreen() {
           </FadeInUp>
         ) : null}
 
-        {home.stats ? (
-          <FadeInUp delay={next()} style={s.section}>
-            <OverviewCard stats={home.stats} onOpen={openStat} />
-          </FadeInUp>
-        ) : null}
+        <FadeInUp delay={next()} style={s.section}>
+          {home.upcoming[0] ? (
+            <NextEventCard
+              event={home.upcoming[0]}
+              onOpen={() => openBooking(home.upcoming[0])}
+            />
+          ) : (
+            <HostPromoCard
+              onPress={() => navigation.navigate('OrganizerPublicEvents')}
+            />
+          )}
+        </FadeInUp>
 
         {showNeeds ? (
           <FadeInUp delay={next()} style={s.section}>
@@ -175,24 +183,31 @@ export function HomeScreen() {
         ) : null}
 
         <FadeInUp delay={next()} style={s.section}>
-          <SectionTitle title={COPY.quickTitle} />
+          <OrgSectionHead title={COPY.quickTitle} />
           <QuickActions onOpen={openQuick} />
         </FadeInUp>
+
+        {home.upcoming.length > 1 ? (
+          <FadeInUp delay={next()} style={s.section}>
+            <ComingUp
+              events={home.upcoming.slice(1)}
+              onOpen={openBooking}
+              onSeeAll={() => navigation.navigate('OrganizerCalendar')}
+            />
+          </FadeInUp>
+        ) : null}
+
+        {home.stats ? (
+          <FadeInUp delay={next()} style={s.section}>
+            <OverviewCard stats={home.stats} onOpen={openStat} />
+          </FadeInUp>
+        ) : null}
 
         {home.tasks.length > 0 ? (
           <FadeInUp delay={next()} style={s.section}>
             <TodayTasks tasks={home.tasks} onToggle={home.toggleTask} />
           </FadeInUp>
         ) : null}
-
-        <FadeInUp delay={next()} style={s.section}>
-          <WeekStrip
-            days={weekStrip(home.week)}
-            events={home.week}
-            onOpenEvent={openEvent}
-            onOpenCalendar={() => navigation.navigate('OrganizerCalendar')}
-          />
-        </FadeInUp>
 
         {home.tier ? (
           <FadeInUp delay={next()} style={s.section}>

@@ -2,7 +2,7 @@ import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppText, EventlyIcon } from '../../../Components';
-import { HOME_INK } from '../../../modules/Home/design';
+import { ORG_INK as HOME_INK } from '../../Shared/palette';
 import type { RootStackParamList } from '../../../navigation/types';
 import { ORGANIZER_SHELL_COPY as COPY } from '../constants';
 import { useUnreadCount } from '../hooks';

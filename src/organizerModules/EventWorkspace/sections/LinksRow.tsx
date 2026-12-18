@@ -1,74 +1,58 @@
-import { View } from 'react-native';
-import {
-  AppText,
-  CornerBloom,
-  EventlyIcon,
-  PressableScale,
-} from '../../../Components';
+import { Pressable, View } from 'react-native';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OUI, OrgSectionHead } from '../../Shared/ui';
 import { EVENT_COPY } from '../constants';
-import { LINK_TINT } from '../design';
-import { linkStyles as s, styles as screen } from '../styles';
+import { linkStyles as s } from '../styles';
 
 const COPY = EVENT_COPY.links;
 
-function LinkTile({
+function LinkRow({
   icon,
   tint,
   title,
-  count,
+  state,
   sub,
   onPress,
   testID,
 }: {
   icon: string;
-  tint: { soft: string; ink: string; petal: string; stem: string };
+  tint: { ink: string; soft: string };
   title: string;
-  count?: string;
+  state?: string;
   sub: string;
   onPress: () => void;
   testID: string;
 }) {
   return (
-    <PressableScale
-      style={[s.tile, { backgroundColor: tint.soft }]}
-      containerStyle={s.wrap}
+    <Pressable
+      style={({ pressed }) => [s.row, pressed && s.pressed]}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={[title, count].filter(Boolean).join(', ')}
+      accessibilityLabel={[title, state, sub].filter(Boolean).join(', ')}
       testID={testID}
     >
-      <View style={s.bloom} pointerEvents="none">
-        <CornerBloom size={84} flip petal={tint.petal} stem={tint.stem} />
+      <View style={[s.thumb, { backgroundColor: tint.soft }]}>
+        <EventlyIcon name={icon} size={26} color={tint.ink} />
       </View>
-      <View style={s.topRow}>
-        <View style={s.icon}>
-          <EventlyIcon name={icon} size={22} color={tint.ink} />
-        </View>
-        {count ? (
-          <View style={s.count}>
-            <AppText variant="label" style={[s.countText, { color: tint.ink }]}>
-              {count}
-            </AppText>
-          </View>
-        ) : null}
-      </View>
-      <AppText variant="body" style={s.title} numberOfLines={1}>
-        {title}
-      </AppText>
-      <AppText variant="caption" style={s.sub} numberOfLines={2}>
-        {sub}
-      </AppText>
-      <View style={s.openRow}>
-        <AppText variant="label" style={[s.openText, { color: tint.ink }]}>
-          {COPY.open}
+      <View style={s.text}>
+        <AppText variant="body" style={s.title}>
+          {title}
         </AppText>
-        <EventlyIcon name="arrow-right" size={14} color={tint.ink} />
+        {state ? (
+          <AppText variant="caption" style={[s.state, { color: tint.ink }]}>
+            {state}
+          </AppText>
+        ) : null}
+        <AppText variant="caption" style={s.sub} numberOfLines={2}>
+          {sub}
+        </AppText>
       </View>
-    </PressableScale>
+      <EventlyIcon name="chevron-right" size={22} color={OUI.muted} />
+    </Pressable>
   );
 }
 
-/** The two pages built with the customer, as two tiles side by side. */
+/** The two pages built with the customer, one tappable row each. */
 export function LinksRow({
   ideasLabel,
   onInvitation,
@@ -79,29 +63,25 @@ export function LinksRow({
   onIdeas: () => void;
 }) {
   return (
-    <View style={screen.section}>
-      <AppText variant="h3" style={screen.sectionTitle}>
-        {COPY.title}
-      </AppText>
-      <View style={s.row}>
-        <LinkTile
-          icon="email-open-outline"
-          tint={LINK_TINT.invitation}
-          title={COPY.invitation}
-          sub={COPY.invitationSub}
-          onPress={onInvitation}
-          testID="link-invitation"
-        />
-        <LinkTile
-          icon="lightbulb-on-outline"
-          tint={LINK_TINT.ideas}
-          title={COPY.ideas}
-          count={ideasLabel}
-          sub={COPY.ideasSub}
-          onPress={onIdeas}
-          testID="link-ideas"
-        />
-      </View>
+    <View style={s.section}>
+      <OrgSectionHead title={COPY.title} />
+      <LinkRow
+        icon="email-heart-outline"
+        tint={{ ink: OUI.accent, soft: OUI.accentSoft }}
+        title={COPY.invitation}
+        sub={COPY.invitationSub}
+        onPress={onInvitation}
+        testID="link-invitation"
+      />
+      <LinkRow
+        icon="lightbulb-on-outline"
+        tint={{ ink: OUI.blue, soft: OUI.blueSoft }}
+        title={COPY.ideas}
+        state={ideasLabel}
+        sub={COPY.ideasSub}
+        onPress={onIdeas}
+        testID="link-ideas"
+      />
     </View>
   );
 }

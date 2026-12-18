@@ -1,53 +1,71 @@
-import { Image, Pressable, View } from 'react-native';
+import { Image, Share, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  AppText,
-  CornerBloom,
-  EventlyIcon,
-  GradientFill,
-} from '../../../Components';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { OUI, TONE } from '../../Shared/ui';
 import { EVENT_COPY } from '../constants';
-import {
-  DETAIL_TINT,
-  EVENT_PHOTO,
-  HERO_SCRIM,
-  ORG_ACCENT,
-  STATUS_TONE,
-  WHITE,
-} from '../design';
+import { EVENT_PHOTO } from '../design';
 import { heroStyles as s } from '../styles';
-import type { HeaderModel } from '../types';
+import type { HeaderModel, TaskProgress } from '../types';
 
 const COPY = EVENT_COPY.hero;
 
-function DetailRow({
+function Fact({
   icon,
-  tint,
-  label,
-  value,
-  faint,
+  text,
+  muted,
 }: {
   icon: string;
-  tint: { ink: string; soft: string };
-  label: string;
-  value: string;
-  faint?: boolean;
+  text: string;
+  muted?: boolean;
 }) {
   return (
-    <View style={s.row} accessible accessibilityLabel={`${label}: ${value}`}>
-      <View style={[s.rowIcon, { backgroundColor: tint.soft }]}>
-        <EventlyIcon name={icon} size={19} color={tint.ink} />
+    <View style={s.fact}>
+      <EventlyIcon name={icon} size={20} color={OUI.ink} />
+      <AppText
+        variant="bodySmall"
+        style={[s.factText, muted && s.factMuted]}
+        numberOfLines={2}
+      >
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+function Stat({
+  icon,
+  tint,
+  value,
+  label,
+  first,
+}: {
+  icon: string;
+  tint: string;
+  value: string;
+  label: string;
+  first?: boolean;
+}) {
+  return (
+    <View
+      style={[s.stat, !first && s.statRule]}
+      accessible
+      accessibilityLabel={`${label} ${value}`}
+    >
+      <View style={[s.statMark, { backgroundColor: tint }]}>
+        <EventlyIcon name={icon} size={18} color="#ffffff" />
       </View>
-      <View style={s.rowText}>
-        <AppText variant="label" style={s.rowLabel}>
-          {label}
-        </AppText>
+      <View style={s.statText}>
         <AppText
-          variant="body"
-          style={[s.rowValue, faint && s.rowValueFaint]}
+          variant="h3"
+          style={[s.statValue, { color: tint }]}
           numberOfLines={1}
+          adjustsFontSizeToFit
         >
           {value}
+        </AppText>
+        <AppText variant="caption" style={s.statLabel} numberOfLines={1}>
+          {label}
         </AppText>
       </View>
     </View>
@@ -55,166 +73,194 @@ function DetailRow({
 }
 
 /**
- * The top of the event: its photo edge to edge with the back button, status,
- * "In 14 days" and the title over it; then a details card lapping over the
- * photo's foot — date, customer, venue — and the money, with a bar for how
- * much of it is paid.
+ * The top of the event, drawn like the customer's workspace: the occasion's
+ * photo with back and share over it, a card rising over its foot — status,
+ * title, when, where, who — then the money, and three numbers under it.
  */
 export function EventHero({
   header,
+  progress,
   muted,
   onBack,
 }: {
   header: HeaderModel;
+  progress: TaskProgress;
   /** Closed events dim their photo. */
   muted: boolean;
   onBack: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const tone = STATUS_TONE[header.status.tone];
-  const subline = [header.occasion, header.customerName]
-    .filter(Boolean)
-    .join('  •  ');
+  const tone = TONE[toneKey(header.status.tone)];
+  const when = [header.longDate, header.when].filter(Boolean).join(' · ');
+
+  const share = () => {
+    Share.share({
+      message: [header.title, header.longDate, header.location]
+        .filter(Boolean)
+        .join(' · '),
+    }).catch(() => undefined);
+  };
 
   return (
     <View>
-      <View style={[s.hero, { paddingTop: insets.top }]}>
+      <View style={s.hero}>
         <Image
           source={
             header.photoUri ? { uri: header.photoUri } : EVENT_PHOTO[header.art]
           }
           style={[s.photo, muted && s.photoMuted]}
           resizeMode="cover"
+          accessible={false}
         />
-        <View style={s.topScrim} pointerEvents="none">
-          <GradientFill
-            colors={HERO_SCRIM}
-            opacities={[0.55, 0]}
-            direction="down"
+        <Svg
+          style={s.shade}
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+        >
+          <Defs>
+            <LinearGradient id="orgEvShade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor="#000000" stopOpacity={0.45} />
+              <Stop offset="0.35" stopColor="#000000" stopOpacity={0} />
+              <Stop offset="0.7" stopColor={OUI.page} stopOpacity={0} />
+              <Stop offset="1" stopColor={OUI.page} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect
+            x={0}
+            y={0}
+            width="100%"
+            height="100%"
+            fill="url(#orgEvShade)"
           />
-        </View>
-        <View style={s.bottomScrim} pointerEvents="none">
-          <GradientFill
-            colors={HERO_SCRIM}
-            opacities={[0, 0.85]}
-            direction="down"
-          />
-        </View>
-
-        <View style={s.topBar}>
-          <Pressable
+        </Svg>
+        <View style={[s.topRow, { top: insets.top + 8 }]}>
+          <PressableScale
+            style={s.glass}
             onPress={onBack}
-            style={({ pressed }) => [s.back, pressed && s.pressed]}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel={COPY.back}
             testID="event-back"
           >
-            <EventlyIcon name="chevron-left" size={26} color={WHITE} />
-          </Pressable>
-          <View style={[s.status, { backgroundColor: tone.soft }]}>
-            <View style={[s.statusDot, { backgroundColor: tone.ink }]} />
-            <AppText
-              variant="label"
-              style={[s.statusText, { color: tone.ink }]}
-            >
-              {header.status.label}
-            </AppText>
-          </View>
-        </View>
-
-        <View style={s.heroText}>
-          <View style={s.when}>
-            <EventlyIcon name="calendar-clock" size={13} color={WHITE} />
-            <AppText variant="label" style={s.whenText}>
-              {header.when}
-            </AppText>
-          </View>
-          <AppText variant="h1" style={s.title} numberOfLines={2}>
-            {header.title}
-          </AppText>
-          {subline ? (
-            <AppText variant="bodySmall" style={s.subline} numberOfLines={1}>
-              {subline}
-            </AppText>
-          ) : null}
+            <EventlyIcon name="chevron-left" size={26} color="#ffffff" />
+          </PressableScale>
+          <PressableScale
+            style={s.glass}
+            onPress={share}
+            accessibilityRole="button"
+            accessibilityLabel={COPY.share}
+          >
+            <EventlyIcon name="share-variant" size={20} color="#ffffff" />
+          </PressableScale>
         </View>
       </View>
 
       <View style={s.card}>
-        <View style={s.bloom} pointerEvents="none">
-          <CornerBloom
-            size={92}
-            petal={ORG_ACCENT.marigold}
-            stem={ORG_ACCENT.jade}
-          />
-        </View>
-
-        <DetailRow
-          icon="calendar-blank-outline"
-          tint={DETAIL_TINT.date}
-          label={COPY.date}
-          value={header.longDate || COPY.noDate}
-          faint={!header.longDate}
-        />
-        <DetailRow
-          icon="account-outline"
-          tint={DETAIL_TINT.customer}
-          label={COPY.customer}
-          value={header.customerName || COPY.notGiven}
-          faint={!header.customerName}
-        />
-        <DetailRow
-          icon="map-marker-outline"
-          tint={DETAIL_TINT.venue}
-          label={COPY.venue}
-          value={header.location || COPY.notGiven}
-          faint={!header.location}
-        />
-
-        <View style={s.divider} />
-
-        <View style={s.payHead}>
-          <AppText variant="bodySmall" style={s.payTitle}>
-            {COPY.payment}
-          </AppText>
-          <AppText variant="caption" style={s.payPercent}>
-            {COPY.paid(header.paidPercent)}
+        <View style={s.status}>
+          <View style={[s.statusDot, { backgroundColor: tone.ink }]} />
+          <AppText variant="caption" style={s.statusText} numberOfLines={1}>
+            {header.status.label}
           </AppText>
         </View>
-        <View
-          style={s.track}
-          accessibilityRole="progressbar"
-          accessibilityValue={{ min: 0, max: 100, now: header.paidPercent }}
+
+        <AppText
+          variant="h1"
+          style={s.title}
+          numberOfLines={2}
+          accessibilityRole="header"
         >
-          <View style={[s.fill, { width: `${header.paidPercent}%` }]} />
-        </View>
+          {header.title}
+        </AppText>
 
-        <View style={s.money}>
-          {header.money.map((line, i) => (
-            <View
-              key={line.key}
-              style={[s.moneyCell, i > 0 && s.moneyCellSplit]}
-              accessible
-              accessibilityLabel={`${line.label} ${line.value}`}
-            >
-              <AppText variant="label" style={s.moneyLabel} numberOfLines={1}>
-                {line.label}
-              </AppText>
-              <AppText
-                variant="h3"
-                style={[s.moneyValue, line.settled && s.moneySettled]}
-                numberOfLines={1}
-                adjustsFontSizeToFit
-              >
-                {line.value}
-              </AppText>
+        <Fact
+          icon="calendar-clock"
+          text={when || COPY.noDate}
+          muted={!header.longDate}
+        />
+        <Fact
+          icon="map-marker"
+          text={header.location || `${COPY.venue}: ${COPY.notGiven}`}
+          muted={!header.location}
+        />
+        {header.customerName ? (
+          <Fact icon="account" text={COPY.forCustomer(header.customerName)} />
+        ) : null}
+        {header.occasion ? (
+          <Fact icon="party-popper" text={header.occasion} />
+        ) : null}
+
+        {header.money.length > 0 ? (
+          <>
+            <View style={s.divider} />
+            <View style={s.money}>
+              {header.money.map((line, i) => (
+                <View
+                  key={line.key}
+                  style={[s.moneyCell, i > 0 && s.statRule]}
+                  accessible
+                  accessibilityLabel={`${line.label} ${line.value}`}
+                >
+                  <AppText
+                    variant="h3"
+                    style={[s.moneyValue, line.settled && s.moneySettled]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {line.value}
+                  </AppText>
+                  <AppText
+                    variant="caption"
+                    style={s.moneyLabel}
+                    numberOfLines={1}
+                  >
+                    {line.label}
+                  </AppText>
+                </View>
+              ))}
             </View>
-          ))}
-        </View>
+          </>
+        ) : null}
+      </View>
+
+      <View style={s.stats}>
+        <Stat
+          first
+          icon="cash-check"
+          tint={OUI.red}
+          value={`${header.paidPercent}%`}
+          label={COPY.paidLabel}
+        />
+        <Stat
+          icon="clipboard-check-outline"
+          tint={OUI.amber}
+          value={`${progress.done}/${progress.total}`}
+          label={COPY.tasksLabel}
+        />
+        <Stat
+          icon="calendar-clock"
+          tint={OUI.blue}
+          value={header.when || '—'}
+          label={COPY.whenLabel}
+        />
       </View>
     </View>
   );
+}
+
+/** The booking's status tones, in the organizer kit's names. */
+function toneKey(tone: HeaderModel['status']['tone']): keyof typeof TONE {
+  switch (tone) {
+    case 'green':
+      return 'green';
+    case 'blue':
+      return 'blue';
+    case 'amber':
+      return 'amber';
+    case 'red':
+      return 'red';
+    default:
+      return 'neutral';
+  }
 }
 
 export default EventHero;

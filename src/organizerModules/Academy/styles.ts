@@ -1,17 +1,9 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fontWeights, spacing, typography } from '../../theme';
 import { ORG_ACCENT, ORG_INK, ORG_PAPER, STAGE_TINT } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
@@ -28,9 +20,9 @@ export const styles = StyleSheet.create({
   notice: {
     padding: spacing.s12,
     borderRadius: 12,
-    backgroundColor: '#fde4df',
+    backgroundColor: '#fdecea',
   },
-  noticeText: { color: '#a3301c', ...typography.caption },
+  noticeText: { color: '#e0533d', ...typography.caption },
 });
 
 export const heroStyles = StyleSheet.create({

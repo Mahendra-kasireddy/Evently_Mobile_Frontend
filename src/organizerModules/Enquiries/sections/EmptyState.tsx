@@ -1,11 +1,8 @@
-import { Pressable, View } from 'react-native';
-import { AppText, EventlyIcon } from '../../../Components';
+import { OrgEmpty } from '../../Shared/ui';
 import { ENQUIRIES_COPY as COPY } from '../constants';
-import { ORG_ACCENT } from '../design';
-import { emptyStyles as s, styles as base } from '../styles';
 import type { EnquiryFilter } from '../types';
 
-/** What an empty list means, for the chip the organizer is on — or the search. */
+/** Nothing under this filter, or nothing matching the search. */
 export function EmptyState({
   filter,
   query,
@@ -17,40 +14,19 @@ export function EmptyState({
 }) {
   const searching = query.trim().length > 0;
   const copy = COPY.empty[filter];
-  return (
-    <View style={s.wrap}>
-      <View style={s.icon}>
-        <EventlyIcon
-          name={
-            searching
-              ? 'magnify-close'
-              : filter === 'new'
-              ? 'check-all'
-              : 'inbox-outline'
-          }
-          size={26}
-          color={ORG_ACCENT.saffron}
-        />
-      </View>
-      <AppText variant="h3" style={base.title}>
-        {searching ? COPY.noMatch(query.trim()) : copy.title}
-      </AppText>
-      {searching ? (
-        <Pressable
-          onPress={onClearSearch}
-          hitSlop={8}
-          accessibilityRole="button"
-        >
-          <AppText variant="bodySmall" style={s.link}>
-            {COPY.clearSearch}
-          </AppText>
-        </Pressable>
-      ) : (
-        <AppText variant="body" style={base.muted}>
-          {copy.body}
-        </AppText>
-      )}
-    </View>
+  return searching ? (
+    <OrgEmpty
+      icon="magnify-close"
+      title={COPY.noMatch(query.trim())}
+      action={COPY.clearSearch}
+      onAction={onClearSearch}
+    />
+  ) : (
+    <OrgEmpty
+      icon={filter === 'new' ? 'check-all' : 'inbox-outline'}
+      title={copy.title}
+      text={copy.body}
+    />
   );
 }
 

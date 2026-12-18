@@ -22,6 +22,7 @@ import { useProfileContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
 import { IdentityCard } from './sections/IdentityCard';
 import { MenuGroup } from './sections/MenuGroup';
+import { SwitchConfirm } from './sections/SwitchConfirm';
 import { WorkPhotos } from './sections/WorkPhotos';
 import { styles as s } from './styles';
 import type { ProfileAction } from './types';
@@ -167,6 +168,12 @@ export function ProfileScreen() {
           <MenuGroup group={group} hintFor={hintFor} onPress={go} />
         </FadeInUp>
       ))}
+      <SwitchConfirm
+        identity={p.switchPrompt}
+        busy={p.switching}
+        onConfirm={p.confirmSwitch}
+        onCancel={p.cancelSwitch}
+      />
     </ScrollView>,
   );
 }

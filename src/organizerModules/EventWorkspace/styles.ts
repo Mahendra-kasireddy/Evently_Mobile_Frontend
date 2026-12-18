@@ -1,14 +1,6 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { fontWeights, spacing, typography } from '../../theme';
 import {
-  fontWeights,
-  headingWeights,
-  spacing,
-  typography,
-  sectionTitle,
-  TAG,
-} from '../../theme';
-import {
-  COLUMN_DOT,
   DANGER,
   DANGER_SOFT,
   ORG_ACCENT,
@@ -21,30 +13,19 @@ import {
   WARM_INK,
   WHITE,
 } from './design';
-import type { StatusTone, TaskStatus } from './types';
-
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+import { TAB_BLUE } from '../EventsHub/styles';
+import { OUI } from '../Shared/ui';
+import type { StatusTone } from './types';
 
 const card = {
   backgroundColor: ORG_PAPER.card,
   borderRadius: 20,
   borderWidth: 1,
   borderColor: ORG_PAPER.hairline,
-  ...cardShadow,
 };
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
-  content: { paddingTop: spacing.sm, paddingBottom: spacing.s40 },
   /* The hero runs to the top edge; the bottom clears the home indicator. */
   heroContent: { paddingBottom: spacing.s40 + spacing.lg },
   centered: {
@@ -60,18 +41,6 @@ export const styles = StyleSheet.create({
     marginTop: spacing.lg,
     paddingHorizontal: spacing.md,
     gap: spacing.s12,
-  },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
-  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
-  sectionMeta: {
-    color: ORG_INK.inkSoft,
-    ...typography.caption,
-    ...fontWeights.semibold,
   },
   notice: {
     marginTop: spacing.s12,
@@ -90,140 +59,101 @@ export const styles = StyleSheet.create({
   noticeTextError: { color: DANGER },
 });
 
+/* The customer workspace's look: photo, a card rising over it, a stat row. */
 export const heroStyles = StyleSheet.create({
-  hero: {
-    height: 300,
-    justifyContent: 'space-between',
-    backgroundColor: ORG_INK.night,
-    overflow: 'hidden',
-  },
-  photo: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
+  hero: { height: 300, backgroundColor: OUI.ink },
+  photo: { width: '100%', height: '100%' },
   photoMuted: { opacity: 0.55 },
-  topScrim: { position: 'absolute', top: 0, left: 0, right: 0, height: 130 },
-  bottomScrim: {
+  shade: { ...StyleSheet.absoluteFill },
+  topRow: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 220,
-  },
-  topBar: {
+    left: spacing.md,
+    right: spacing.md,
     flexDirection: 'row',
-    alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
   },
-  back: {
+  glass: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    alignItems: 'center',
-    justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.22)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.35)',
-  },
-  pressed: { opacity: 0.7 },
-  status: {
-    flexDirection: 'row',
+    borderColor: 'rgba(255,255,255,0.3)',
     alignItems: 'center',
-    gap: 6,
-    height: TAG.height,
-    paddingHorizontal: TAG.padX,
-    borderRadius: TAG.radius,
+    justifyContent: 'center',
   },
-  statusDot: { width: 7, height: 7, borderRadius: 4 },
-  statusText: { ...typography.label, ...fontWeights.bold },
-  heroText: {
-    paddingHorizontal: spacing.md,
-    /* Room for the details card that laps over the photo. */
-    paddingBottom: spacing.s40 + spacing.sm,
-    gap: 6,
+  card: {
+    marginTop: -56,
+    marginHorizontal: spacing.md,
+    padding: spacing.md,
+    borderRadius: 24,
+    backgroundColor: OUI.page,
+    shadowColor: OUI.ink,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 3,
   },
-  when: {
+  status: {
     alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    height: TAG.height,
-    paddingHorizontal: TAG.padX,
-    borderRadius: TAG.radius,
-    backgroundColor: ORG_ACCENT.saffron,
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: OUI.well,
   },
-  whenText: { color: WHITE, ...typography.label, ...fontWeights.bold },
-  title: { color: WHITE, ...typography.h1 },
-  subline: { color: 'rgba(255,255,255,0.85)', ...typography.bodySmall },
-
-  card: {
-    ...card,
-    marginTop: -spacing.xl,
+  statusDot: { width: 7, height: 7, borderRadius: 4 },
+  statusText: { color: OUI.ink, ...typography.caption, fontWeight: '600' },
+  title: { color: OUI.ink, ...typography.h1, marginTop: spacing.s12 },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: spacing.s12,
+  },
+  factText: { flex: 1, color: OUI.ink, ...typography.bodySmall },
+  factMuted: { color: OUI.muted },
+  divider: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: OUI.hairline,
+    marginVertical: spacing.md,
+  },
+  money: { flexDirection: 'row' },
+  moneyCell: { flex: 1, minWidth: 0, alignItems: 'center', gap: 2 },
+  moneyValue: { color: OUI.ink, ...typography.body, fontWeight: '700' },
+  moneySettled: { color: OUI.green },
+  moneyLabel: { color: OUI.muted, ...typography.caption },
+  stats: {
+    flexDirection: 'row',
     marginHorizontal: spacing.md,
-    padding: spacing.md,
-    gap: spacing.s12,
-    borderRadius: 24,
-    overflow: 'hidden',
+    marginTop: spacing.s12,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: OUI.hairline,
+    backgroundColor: OUI.page,
   },
-  bloom: { position: 'absolute', top: -6, right: -6 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
-  rowIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+  stat: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 6,
+  },
+  statRule: { borderLeftWidth: 1, borderLeftColor: OUI.hairline },
+  statMark: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rowText: { flex: 1, minWidth: 0 },
-  rowLabel: { color: ORG_INK.inkFaint, ...typography.label },
-  rowValue: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
-  rowValueFaint: { color: ORG_INK.inkFaint, ...fontWeights.medium },
-  divider: {
-    height: 1,
-    marginVertical: spacing.xs,
-    borderTopWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: ORG_PAPER.hairline,
-  },
-  payHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  payTitle: {
-    color: ORG_INK.ink,
-    ...typography.bodySmall,
-    ...fontWeights.bold,
-  },
-  payPercent: {
-    color: ORG_ACCENT.jade,
-    ...typography.caption,
-    ...fontWeights.bold,
-  },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: ORG_PAPER.well,
-    overflow: 'hidden',
-  },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: ORG_ACCENT.jade },
-  money: {
-    flexDirection: 'row',
-    marginTop: spacing.xs,
-    padding: spacing.s12,
-    borderRadius: 16,
-    backgroundColor: ORG_PAPER.well,
-  },
-  moneyCell: { flex: 1, minWidth: 0, gap: 2, alignItems: 'center' },
-  moneyCellSplit: { borderLeftWidth: 1, borderLeftColor: ORG_PAPER.hairline },
-  moneyLabel: { color: ORG_INK.inkSoft, ...typography.label },
-  moneyValue: { color: ORG_INK.ink, ...typography.h3, ...headingWeights.bold },
-  moneySettled: { color: ORG_ACCENT.jade },
+  statText: { flex: 1, minWidth: 0 },
+  statValue: { ...typography.body, fontWeight: '700' },
+  statLabel: { color: OUI.muted, ...typography.caption },
 });
 
 export const chipStyles = StyleSheet.create({
@@ -292,6 +222,7 @@ export const buttonStyles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: 26,
     overflow: 'hidden',
+    backgroundColor: OUI.accent,
   },
   ghost: {
     borderWidth: 1.5,
@@ -305,116 +236,41 @@ export const buttonStyles = StyleSheet.create({
 });
 
 export const boardStyles = StyleSheet.create({
-  headLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  headCount: {
-    minWidth: TAG.height,
-    height: TAG.height,
-    paddingHorizontal: TAG.padX,
-    borderRadius: TAG.radius,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  headCountText: { color: WARM_INK, ...typography.label, ...fontWeights.bold },
-  addPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    height: 34,
-    paddingLeft: 10,
-    paddingRight: 14,
-    borderRadius: 17,
-    overflow: 'hidden',
-  },
-  addPillText: { color: WHITE, ...typography.bodySmall, ...fontWeights.bold },
-  emptyAction: { alignSelf: 'stretch', marginTop: spacing.sm },
-  progressCard: { ...card, padding: spacing.md, gap: spacing.sm },
-  progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  progressLabel: {
-    color: ORG_INK.ink,
-    ...typography.body,
-    ...fontWeights.bold,
-  },
-  progressPercent: {
-    color: ORG_ACCENT.jade,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: ORG_PAPER.well,
-    overflow: 'hidden',
-  },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: ORG_ACCENT.jade },
+  section: { marginTop: spacing.lg },
+  /* Underline tabs, like the Enquiries | Events hub. */
   tabs: {
     flexDirection: 'row',
-    padding: 4,
-    borderRadius: 14,
-    backgroundColor: ORG_PAPER.well,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.s12,
+    borderBottomWidth: 1,
+    borderBottomColor: OUI.hairline,
   },
   tab: {
     flex: 1,
-    height: 40,
-    borderRadius: 11,
     alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    gap: 6,
+    paddingVertical: spacing.s12,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
   },
-  tabOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
-  tabDot: { width: 7, height: 7, borderRadius: 4 },
-  tabText: {
-    color: ORG_INK.inkSoft,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  tabTextOn: { color: ORG_INK.ink },
-  list: { gap: spacing.s12 },
-  empty: {
-    padding: spacing.lg,
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: '#f1c99a',
-    backgroundColor: '#fffaf3',
-  },
-  emptyIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  emptyTitle: { color: ORG_INK.ink, ...typography.h3, textAlign: 'center' },
+  tabOn: { borderBottomColor: TAB_BLUE },
+  tabText: { color: OUI.muted, ...typography.bodySmall, fontWeight: '600' },
+  tabTextOn: { color: OUI.ink, fontWeight: '700' },
+  list: { gap: spacing.s12, paddingHorizontal: spacing.md },
   emptyText: {
-    color: ORG_INK.inkSoft,
+    color: OUI.muted,
     ...typography.bodySmall,
     textAlign: 'center',
+    paddingVertical: spacing.lg,
   },
   readOnly: {
-    color: ORG_INK.inkSoft,
+    color: OUI.muted,
     ...typography.caption,
     textAlign: 'center',
+    marginTop: spacing.s12,
+    paddingHorizontal: spacing.md,
   },
 });
-
-/** One dot colour per column. */
-export const columnDotStyles = StyleSheet.create(
-  Object.fromEntries(
-    (Object.keys(COLUMN_DOT) as TaskStatus[]).map(c => [
-      c,
-      { backgroundColor: COLUMN_DOT[c] },
-    ]),
-  ) as Record<TaskStatus, { backgroundColor: string }>,
-);
 
 export const taskStyles = StyleSheet.create({
   card: { ...card, padding: spacing.md, gap: spacing.s12 },
@@ -465,6 +321,7 @@ export const taskStyles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: 19,
     overflow: 'hidden',
+    backgroundColor: OUI.accent,
   },
   moveGhost: {
     borderWidth: 1.5,
@@ -476,51 +333,31 @@ export const taskStyles = StyleSheet.create({
 });
 
 export const linkStyles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: spacing.s12 },
-  wrap: { flex: 1 },
-  tile: {
-    minHeight: 158,
-    padding: spacing.md,
-    borderRadius: 22,
-    gap: spacing.sm,
-    overflow: 'hidden',
-  },
-  bloom: { position: 'absolute', right: -10, bottom: -10 },
-  topRow: {
+  section: { marginTop: spacing.lg },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.s12,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.s12,
+    padding: spacing.s12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: OUI.hairline,
+    backgroundColor: OUI.page,
   },
-  icon: {
-    width: 44,
-    height: 44,
+  pressed: { opacity: 0.7 },
+  thumb: {
+    width: 56,
+    height: 56,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: WHITE,
   },
-  count: {
-    paddingHorizontal: TAG.padX,
-    height: TAG.height,
-    justifyContent: 'center',
-    borderRadius: TAG.radius,
-    backgroundColor: WHITE,
-  },
-  countText: { ...typography.label, ...fontWeights.bold },
-  title: {
-    marginTop: spacing.xs,
-    color: ORG_INK.ink,
-    ...typography.body,
-    ...fontWeights.bold,
-  },
-  sub: { color: ORG_INK.inkSoft, ...typography.caption },
-  openRow: {
-    marginTop: 'auto',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  openText: { ...typography.label, ...fontWeights.bold },
+  text: { flex: 1, gap: 2 },
+  title: { color: OUI.ink, ...typography.body, fontWeight: '600' },
+  state: { ...typography.caption, fontWeight: '600' },
+  sub: { color: OUI.muted, ...typography.caption },
 });
 
 export const closingStyles = StyleSheet.create({
@@ -666,7 +503,11 @@ export const sheetStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
+  segmentOn: {
+    backgroundColor: ORG_PAPER.card,
+    borderWidth: 1,
+    borderColor: OUI.accent,
+  },
   segmentText: {
     color: ORG_INK.inkSoft,
     ...typography.bodySmall,

@@ -11,7 +11,50 @@ import {
 } from '../constants';
 import { reviewStyles } from '../styles';
 import { colors } from '../../../theme';
-import { categoryTitles, formatEventDate, locationLabel } from '../utils';
+import { SPEC_LABELS } from '../constants';
+import type { EventSpecs } from '../types';
+import {
+  categoryTitles,
+  cleanSpecs,
+  formatEventDate,
+  locationLabel,
+} from '../utils';
+
+/** The event specifics the customer gave, one review row each; skipped ones are left out. */
+function specsItems(
+  specs: EventSpecs,
+): Array<{ label: string; value: string; muted: boolean; full?: boolean }> {
+  const c = cleanSpecs(specs);
+  const rows: Array<{
+    label: string;
+    value: string;
+    muted: boolean;
+    full?: boolean;
+  }> = [];
+  if (c.venue)
+    rows.push({
+      label: 'Venue',
+      value: [SPEC_LABELS.venue[c.venue], c.venueName]
+        .filter(Boolean)
+        .join(' · '),
+      muted: false,
+      full: c.venue === 'booked' && c.venueName !== '',
+    });
+  if (c.setting)
+    rows.push({
+      label: 'Setting',
+      value: SPEC_LABELS.setting[c.setting],
+      muted: false,
+    });
+  if (c.timeOfDay)
+    rows.push({
+      label: 'Time of day',
+      value: SPEC_LABELS.timeOfDay[c.timeOfDay],
+      muted: false,
+    });
+  if (c.style) rows.push({ label: 'Style', value: c.style, muted: false });
+  return rows;
+}
 import type { CategoryOption } from '../utils';
 import type {
   PlanDraft,
@@ -155,6 +198,7 @@ export function ReviewStep({
       value: draft.budget || 'Not specified',
       muted: !draft.budget,
     },
+    ...specsItems(draft.specs),
     {
       label: 'Special requests',
       value: draft.ideas || 'None added',

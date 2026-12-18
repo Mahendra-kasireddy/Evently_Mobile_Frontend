@@ -1,31 +1,12 @@
-import { Platform, StyleSheet } from 'react-native';
-import { fontWeights, spacing, typography, sectionTitle } from '../../theme';
-import {
-  DAY_LOOK,
-  ORG_ACCENT,
-  ORG_INK,
-  ORG_PAPER,
-  STATUS_TONE,
-} from './design';
-import type { StatusTone } from './types';
-
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+import { StyleSheet } from 'react-native';
+import { fontWeights, spacing, typography } from '../../theme';
+import { DAY_LOOK, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
 const card = {
   backgroundColor: ORG_PAPER.card,
   borderRadius: 20,
   borderWidth: 1,
   borderColor: ORG_PAPER.hairline,
-  ...cardShadow,
 };
 
 export const styles = StyleSheet.create({
@@ -43,10 +24,9 @@ export const styles = StyleSheet.create({
   notice: {
     padding: spacing.s12,
     borderRadius: 12,
-    backgroundColor: '#fde4df',
+    backgroundColor: '#fdecea',
   },
-  noticeText: { color: '#a3301c', ...typography.caption },
-  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
+  noticeText: { color: '#e0533d', ...typography.caption },
 });
 
 export const monthStyles = StyleSheet.create({
@@ -185,27 +165,10 @@ export const dayStyles = StyleSheet.create({
 
 export const bookingStyles = StyleSheet.create({
   card: { ...card, padding: spacing.md, gap: spacing.s12 },
-  head: { flexDirection: 'row', gap: spacing.s12 },
-  date: {
-    width: 54,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  day: { color: ORG_ACCENT.saffron, ...typography.h2 },
-  month: { color: ORG_ACCENT.saffron, ...typography.label },
+  head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.s12 },
   body: { flex: 1, minWidth: 0, gap: 3 },
-  title: { color: ORG_INK.ink, ...typography.h3 },
+  title: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
   meta: { color: ORG_INK.inkSoft, ...typography.caption },
-  chip: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  chipText: { ...typography.label, ...fontWeights.semibold },
   foot: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -214,30 +177,24 @@ export const bookingStyles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: ORG_PAPER.hairline,
   },
-  amount: { flex: 1, color: ORG_INK.ink, ...typography.h3 },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 40,
-    paddingHorizontal: spacing.md,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.card,
-  },
-  buttonText: {
+  amount: {
+    flex: 1,
     color: ORG_INK.ink,
-    ...typography.bodySmall,
+    ...typography.body,
     ...fontWeights.bold,
+  },
+  open: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  openText: {
+    color: ORG_ACCENT.saffron,
+    ...typography.bodySmall,
+    ...fontWeights.semibold,
   },
 });
 
 export const selectStyles = StyleSheet.create({
   card: {
     ...card,
-    borderColor: '#f5c9a8',
-    backgroundColor: '#fffaf4',
+    borderColor: ORG_ACCENT.saffron,
     padding: spacing.md,
     gap: spacing.sm,
   },
@@ -253,44 +210,11 @@ export const selectStyles = StyleSheet.create({
 });
 
 export const upcomingStyles = StyleSheet.create({
-  wrap: { gap: spacing.s12 },
-  card: { ...card, paddingVertical: spacing.xs },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    minHeight: 56,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  divider: { borderTopWidth: 1, borderTopColor: ORG_PAPER.hairline },
-  tile: {
-    width: 44,
-    paddingVertical: 4,
-    borderRadius: 12,
-    alignItems: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  tileDay: { color: ORG_ACCENT.saffron, ...typography.h3 },
-  tileWeekday: { color: ORG_ACCENT.saffron, ...typography.label },
-  body: { flex: 1, minWidth: 0 },
-  title: { color: ORG_INK.ink, ...typography.body, ...fontWeights.semibold },
-  more: { color: ORG_INK.inkSoft, ...typography.caption },
+  /* The kit's section head and list carry their own side padding. */
+  wrap: { marginHorizontal: -spacing.md },
   empty: {
     color: ORG_INK.inkSoft,
-    ...typography.body,
-    padding: spacing.md,
-    textAlign: 'center',
+    ...typography.bodySmall,
+    paddingHorizontal: spacing.md,
   },
 });
-
-/** A status chip's colours, one pair per tone. */
-export const statusToneStyles = Object.fromEntries(
-  (Object.keys(STATUS_TONE) as StatusTone[]).map(tone => [
-    tone,
-    StyleSheet.create({
-      box: { backgroundColor: STATUS_TONE[tone].soft },
-      text: { color: STATUS_TONE[tone].ink },
-    }),
-  ]),
-) as Record<StatusTone, { box: object; text: object }>;

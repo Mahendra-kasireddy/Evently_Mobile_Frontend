@@ -1,11 +1,6 @@
 import { View } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
-import { SETUP_COPY as COPY, STEP_META } from '../constants';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { SETUP_COPY as COPY } from '../constants';
 import { ORG_ACCENT, ORG_INK } from '../design';
 import { stepCardStyles as s } from '../styles';
 import type { StepCardModel } from '../types';
@@ -31,13 +26,7 @@ export function StepCard({
         {step.done ? (
           <EventlyIcon name="check" size={22} color={ORG_ACCENT.jade} />
         ) : (
-          <>
-            <GradientFill
-              colors={STEP_META[step.id].gradient}
-              direction="diagonal"
-            />
-            <EventlyIcon name={step.icon} size={21} color="#ffffff" />
-          </>
+          <EventlyIcon name={step.icon} size={21} color={ORG_INK.ink} />
         )}
       </View>
       <View style={s.text}>

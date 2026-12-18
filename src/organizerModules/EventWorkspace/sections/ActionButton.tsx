@@ -3,13 +3,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
-import { ORG_ACTION_GRADIENT, ORG_INK, WHITE } from '../design';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { ORG_INK, WHITE } from '../design';
 import { buttonStyles as s } from '../styles';
 
 export type ActionKind = 'primary' | 'ghost' | 'danger';
@@ -52,9 +47,6 @@ export function ActionButton({
       accessibilityLabel={title}
       accessibilityState={{ disabled: off, busy: loading }}
     >
-      {kind === 'primary' ? (
-        <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-      ) : null}
       {loading ? (
         <ActivityIndicator color={ink} />
       ) : icon ? (

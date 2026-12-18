@@ -5,7 +5,7 @@ import {
   EventlyImage,
   PressableScale,
 } from '../../../Components';
-import { boardStyles as b } from '../../../modules/Workspace/styles';
+import { orgBoard as b } from '../board.styles';
 import { colors } from '../../../theme';
 import { IDEAS_COPY } from '../constants';
 import { BOARD_ACCENT, BOARD_GREEN, IDEA_TYPE_META } from '../design';
@@ -48,13 +48,13 @@ export function Filters({
             onPress={() => onChange(chip.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={`${chip.label}, ${chip.count}`}
+            accessibilityLabel={chip.label}
           >
             <AppText
               variant="label"
               style={[b.filterText, on && b.filterTextOn]}
             >
-              {`${chip.label} · ${chip.count}`}
+              {chip.label}
             </AppText>
           </PressableScale>
         );

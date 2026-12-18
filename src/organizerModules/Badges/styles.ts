@@ -1,17 +1,9 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fontWeights, spacing, typography } from '../../theme';
 import { ORG_ACCENT, ORG_INK, ORG_PAPER, TIER_LOOK } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 const card = {
   backgroundColor: ORG_PAPER.card,

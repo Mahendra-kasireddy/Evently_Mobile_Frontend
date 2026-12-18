@@ -1,45 +1,13 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { spacing, typography } from '../../../theme';
+import { OrgSectionHead, TONE, type OuiTone } from '../../Shared/ui';
 import { HOME_COPY as COPY } from '../constants';
-import { NEEDS_LOOK } from '../design';
-import { needsStyles as s } from '../styles';
-
-function NeedPill({
-  kind,
-  count,
-  label,
-  onPress,
-}: {
-  kind: keyof typeof NEEDS_LOOK;
-  count: number;
-  label: string;
-  onPress: () => void;
-}) {
-  const look = NEEDS_LOOK[kind];
-  return (
-    <PressableScale
-      style={[s.pill, { backgroundColor: look.soft }]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${count} ${label}`}
-    >
-      <View style={s.pillIcon}>
-        <EventlyIcon name={look.icon} size={19} color={look.ink} />
-      </View>
-      <AppText variant="bodySmall" style={[s.pillText, { color: look.ink }]}>
-        <AppText variant="bodySmall" style={[s.pillCount, { color: look.ink }]}>
-          {`${count} `}
-        </AppText>
-        {label}
-      </AppText>
-      <EventlyIcon name="arrow-right" size={16} color={look.ink} />
-    </PressableScale>
-  );
-}
 
 /**
- * What customers are waiting on — not a card, but tinted pills under a
- * heading with a red dot: "1 enquiry to quote →", "2 bookings to confirm →".
+ * What customers are waiting on, as two bright tiles side by side: enquiries
+ * to quote (orange) and bookings to confirm (blue) — a big number, what it
+ * means, and the action. Tap to clear it.
  */
 export function NeedsYouList({
   toQuote,
@@ -52,34 +20,109 @@ export function NeedsYouList({
   onQuote: () => void;
   onConfirm: () => void;
 }) {
+  const tiles: Array<{
+    key: string;
+    count: number;
+    icon: string;
+    label: string;
+    action: string;
+    tone: OuiTone;
+    onPress: () => void;
+  }> = [];
+  if (toQuote > 0)
+    tiles.push({
+      key: 'quote',
+      count: toQuote,
+      icon: 'message-reply-text-outline',
+      label: COPY.toQuote(toQuote),
+      action: COPY.needsQuote,
+      tone: 'accent',
+      onPress: onQuote,
+    });
+  if (toConfirm > 0)
+    tiles.push({
+      key: 'confirm',
+      count: toConfirm,
+      icon: 'calendar-alert',
+      label: COPY.toConfirm(toConfirm),
+      action: COPY.needsConfirm,
+      tone: 'blue',
+      onPress: onConfirm,
+    });
+
   return (
     <View>
-      <View style={s.head}>
-        <AppText variant="h3" style={s.title} accessibilityRole="header">
-          {COPY.needsTitle}
-        </AppText>
-        <View style={s.pulse} />
-      </View>
-      <View style={s.pills}>
-        {toQuote > 0 ? (
-          <NeedPill
-            kind="quote"
-            count={toQuote}
-            label={COPY.toQuote(toQuote)}
-            onPress={onQuote}
-          />
-        ) : null}
-        {toConfirm > 0 ? (
-          <NeedPill
-            kind="confirm"
-            count={toConfirm}
-            label={COPY.toConfirm(toConfirm)}
-            onPress={onConfirm}
-          />
-        ) : null}
+      <OrgSectionHead title={COPY.needsTitle} />
+      <View style={s.row}>
+        {tiles.map(t => {
+          const tone = TONE[t.tone];
+          return (
+            <PressableScale
+              key={t.key}
+              style={[s.tile, { backgroundColor: tone.soft }]}
+              containerStyle={s.wrap}
+              onPress={t.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={`${t.count} ${t.label}. ${t.action}`}
+              testID={`org-needs-${t.key}`}
+            >
+              <View style={s.head}>
+                <AppText variant="h1" style={[s.count, { color: tone.ink }]}>
+                  {String(t.count)}
+                </AppText>
+                <View style={[s.mark, { backgroundColor: tone.ink }]}>
+                  <EventlyIcon name={t.icon} size={18} color="#ffffff" />
+                </View>
+              </View>
+              <AppText variant="bodySmall" style={s.label} numberOfLines={2}>
+                {t.label}
+              </AppText>
+              <View style={s.action}>
+                <AppText
+                  variant="caption"
+                  style={[s.actionText, { color: tone.ink }]}
+                >
+                  {t.action}
+                </AppText>
+                <EventlyIcon name="arrow-right" size={14} color={tone.ink} />
+              </View>
+            </PressableScale>
+          );
+        })}
       </View>
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    gap: spacing.s12,
+    paddingHorizontal: spacing.md,
+  },
+  wrap: { flex: 1 },
+  tile: { borderRadius: 20, padding: spacing.md, gap: 4, minHeight: 132 },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+  },
+  count: { ...typography.h1 },
+  mark: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { color: '#0e1a33', ...typography.bodySmall, fontWeight: '600' },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 'auto',
+  },
+  actionText: { ...typography.caption, fontWeight: '700' },
+});
 
 export default NeedsYouList;

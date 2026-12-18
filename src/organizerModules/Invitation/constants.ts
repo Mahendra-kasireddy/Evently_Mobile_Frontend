@@ -93,7 +93,6 @@ export const SECTION_META: Record<
     title: string;
     icon: string;
     blurb: string;
-    gradient: readonly [string, string];
   }
 > = {
   artwork: {
@@ -101,42 +100,36 @@ export const SECTION_META: Record<
     icon: 'image-frame',
     blurb:
       'Design the invitation wherever you normally design, then upload the finished image or video. It is what your customer approves and what guests open.',
-    gradient: ['#f29a3b', '#d9462f'],
   },
   details: {
     title: 'Details',
     icon: 'card-text-outline',
     blurb:
       'The template, names, date and venue on the cover — and the timezone the countdown is worked out in.',
-    gradient: ['#a084ff', '#5a35e0'],
   },
   story: {
     title: 'Story',
     icon: 'image-multiple-outline',
     blurb:
       'A few photos, in the order guests swipe through them. Each can carry a short line.',
-    gradient: ['#ff8fb1', '#d35d7e'],
   },
   dates: {
     title: 'Save the date',
     icon: 'calendar-heart',
     blurb:
       'One card per event — guests see them in this order, each with its own Add to calendar button.',
-    gradient: ['#3cc9a1', '#0e8a68'],
   },
   countdown: {
     title: 'Countdown',
     icon: 'timer-sand',
     blurb:
       'Guests see a live countdown to the event you choose, in that event’s own timezone.',
-    gradient: ['#6fa8ff', '#3557a8'],
   },
   memories: {
     title: 'Shared memories',
     icon: 'camera-burst',
     blurb:
       'What everyone photographed. You can add your own — the gallery itself is your customer’s.',
-    gradient: ['#ffc65c', '#e8902a'],
   },
 };
 

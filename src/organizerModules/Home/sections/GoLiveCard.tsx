@@ -1,12 +1,7 @@
 import { View } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
 import { HOME_COPY as COPY } from '../constants';
-import { ORG_ACCENT, ORG_ACTION_GRADIENT } from '../design';
+import { OUI, TONE } from '../../Shared/ui';
 import { goLiveStyles as s } from '../styles';
 import type { GoLiveCardModel } from '../types';
 
@@ -41,15 +36,16 @@ export function GoLiveCard({
         }. ${COPY.progress(model.done, model.total)}`}
       >
         <View style={s.head}>
-          <View style={s.badge}>
-            <GradientFill
-              colors={changes ? ['#ffc65c', '#e8902a'] : ORG_ACTION_GRADIENT}
-              direction="diagonal"
-            />
+          <View
+            style={[
+              s.badge,
+              { backgroundColor: changes ? TONE.amber.soft : TONE.accent.soft },
+            ]}
+          >
             <EventlyIcon
               name={changes ? 'alert-outline' : 'rocket-launch-outline'}
               size={22}
-              color="#ffffff"
+              color={changes ? TONE.amber.ink : TONE.accent.ink}
             />
           </View>
           <View style={s.headText}>
@@ -60,16 +56,10 @@ export function GoLiveCard({
               {model.note}
             </AppText>
           </View>
-          <EventlyIcon
-            name="chevron-right"
-            size={22}
-            color={ORG_ACCENT.saffron}
-          />
+          <EventlyIcon name="chevron-right" size={22} color={OUI.accent} />
         </View>
         <View style={s.track}>
-          <View style={[s.fill, { width: `${Math.max(4, model.percent)}%` }]}>
-            <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-          </View>
+          <View style={[s.fill, { width: `${Math.max(4, model.percent)}%` }]} />
         </View>
         <View style={s.footer}>
           <AppText variant="caption" style={s.count}>
@@ -93,20 +83,20 @@ export function GoLiveCard({
     model.kind === 'submitted'
       ? {
           icon: 'clock-outline',
-          tone: ['#a084ff', '#5a35e0'] as [string, string],
+          tone: TONE.blue,
           title: COPY.submittedTitle,
           body: COPY.submittedBody,
         }
       : model.kind === 'payout'
       ? {
           icon: 'bank-outline',
-          tone: ['#3cc9a1', '#0e8a68'] as [string, string],
+          tone: TONE.green,
           title: COPY.payoutTitle,
           body: COPY.payoutBody,
         }
       : {
           icon: 'close-circle-outline',
-          tone: ['#ff8a8a', '#d9462f'] as [string, string],
+          tone: TONE.red,
           title: COPY.rejectedTitle,
           body: model.note,
         };
@@ -115,9 +105,8 @@ export function GoLiveCard({
 
   const content = (
     <View style={s.head}>
-      <View style={s.badge}>
-        <GradientFill colors={note.tone} direction="diagonal" />
-        <EventlyIcon name={note.icon} size={22} color="#ffffff" />
+      <View style={[s.badge, { backgroundColor: note.tone.soft }]}>
+        <EventlyIcon name={note.icon} size={22} color={note.tone.ink} />
       </View>
       <View style={s.headText}>
         <AppText variant="h3" style={s.title}>
@@ -128,11 +117,7 @@ export function GoLiveCard({
         </AppText>
       </View>
       {tappable ? (
-        <EventlyIcon
-          name="chevron-right"
-          size={22}
-          color={ORG_ACCENT.saffron}
-        />
+        <EventlyIcon name="chevron-right" size={22} color={OUI.accent} />
       ) : null}
     </View>
   );

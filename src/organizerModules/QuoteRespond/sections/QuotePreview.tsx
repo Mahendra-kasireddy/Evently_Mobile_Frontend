@@ -1,8 +1,8 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
 import { formatInr } from '../../Shared';
 import { QUOTE_COPY as COPY } from '../constants';
-import { AMBER_INK, ORG_ACTION_GRADIENT, ORG_INK } from '../design';
+import { AMBER_INK, ORG_INK } from '../design';
 import { previewStyles as s } from '../styles';
 import type { PreviewLine, QuoteTotals } from '../types';
 
@@ -83,7 +83,6 @@ export function QuotePreview({
         </AppText>
       </View>
       <View style={s.advance}>
-        <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
         <AppText variant="body" style={s.advanceText}>
           {COPY.previewAdvance(totals.advancePercentage)}
         </AppText>

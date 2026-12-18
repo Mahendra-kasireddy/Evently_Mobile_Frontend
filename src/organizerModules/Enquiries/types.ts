@@ -1,3 +1,4 @@
+import type { EventSpecsDTO } from '../Shared';
 import type { OccasionArtName } from '../Shared';
 /*
  * `GET /quote/incoming` as the organizer receives it, then the view models the
@@ -35,6 +36,8 @@ export interface IncomingRequestDTO {
   budget: string;
   categories: string[];
   ideas: string;
+  /** Venue, setting, time of day, style — absent on older briefs. */
+  specs?: EventSpecsDTO;
   status: QuoteRequestStatus;
   createdAt?: string;
   myQuotation: {
@@ -66,6 +69,8 @@ export interface EnquiryItem {
   guests: string;
   budget: string;
   categories: string[];
+  /** The event specifics as icon lines — venue, setting & time, style. */
+  specs: Array<{ icon: string; text: string }>;
   receivedAgo: string;
   /** The small chip at the top right: time left to reply, or the quote's status. */
   chip: { label: string; tone: ChipTone };

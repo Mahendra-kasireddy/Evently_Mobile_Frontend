@@ -1,12 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { OUI, OrgFill } from '../../Shared/ui';
 import { COUPONS_COPY as COPY } from '../constants';
-import { ORG_ACTION_GRADIENT } from '../design';
 import { createStyles as s } from '../styles';
 
 /** The screen's one action, in the app's marigold "do this" gradient. */
@@ -33,7 +28,7 @@ export function CreateButton({
       accessibilityLabel={title}
       accessibilityState={{ disabled }}
     >
-      <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
+      <OrgFill colors={[OUI.accent]} />
       {icon ? <EventlyIcon name={icon} size={20} color="#ffffff" /> : null}
       <AppText variant="button" style={s.text}>
         {title}

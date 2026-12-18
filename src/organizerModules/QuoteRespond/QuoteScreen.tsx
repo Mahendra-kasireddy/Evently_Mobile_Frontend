@@ -8,7 +8,6 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
@@ -20,13 +19,7 @@ import type { RootStackParamList } from '../../navigation/types';
 import { formatInr } from '../Shared';
 import { QUOTE_COPY as COPY, SUCCESS_PAUSE_MS } from './constants';
 import { useQuoteContainer } from './container';
-import {
-  AMBER_INK,
-  DANGER,
-  ORG_ACCENT,
-  ORG_ORB_COLORS,
-  ORG_PAPER,
-} from './design';
+import { AMBER_INK, DANGER, ORG_ORB_COLORS, ORG_PAPER } from './design';
 import { AddService } from './sections/AddService';
 import { EnquiryCard } from './sections/EnquiryCard';
 import { LineCard } from './sections/LineCard';
@@ -36,6 +29,7 @@ import { ServiceChips } from './sections/ServiceChips';
 import { SummaryFooter } from './sections/SummaryFooter';
 import { TermsCard } from './sections/TermsCard';
 import { styles as s } from './styles';
+import { OUI, OrgRoundButton, OrgScreenHeader } from '../Shared/ui';
 
 function Section({
   title,
@@ -194,23 +188,23 @@ export function QuoteScreen() {
 
   const previewButton =
     q.form && editable ? (
-      <Pressable
-        style={s.headerAction}
+      <OrgRoundButton
+        icon="eye-outline"
+        label={COPY.previewA11y}
         onPress={() => setPreviewOpen(true)}
-        accessibilityRole="button"
-        accessibilityLabel={COPY.previewA11y}
-      >
-        <EventlyIcon name="eye-outline" size={16} color={AMBER_INK} />
-        <AppText variant="label" style={s.headerActionText}>
-          {COPY.preview}
-        </AppText>
-      </Pressable>
+        testID="quote-preview"
+      />
     ) : undefined;
 
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={title} rightElement={previewButton} />
+      <OrgScreenHeader
+        title={title}
+        subtitle={q.request?.customerName || undefined}
+        onBack={() => navigation.goBack()}
+        right={previewButton}
+      />
       {body}
     </SafeAreaView>
   );
@@ -239,7 +233,7 @@ export function QuoteScreen() {
         <EventlyButton
           title={COPY.retry}
           onPress={q.retry}
-          accentColor={ORG_ACCENT.saffron}
+          accentColor={OUI.accent}
         />
       </View>,
     );
@@ -251,7 +245,7 @@ export function QuoteScreen() {
         <EventlyIcon
           name="file-question-outline"
           size={40}
-          color={ORG_ACCENT.saffron}
+          color={OUI.accent}
         />
         <AppText variant="h3" style={s.title}>
           {COPY.notFoundTitle}
@@ -263,7 +257,7 @@ export function QuoteScreen() {
           title={COPY.back}
           onPress={() => navigation.goBack()}
           variant="outline"
-          accentColor={ORG_ACCENT.saffron}
+          accentColor={OUI.accent}
         />
       </View>,
     );

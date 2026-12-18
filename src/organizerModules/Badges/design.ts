@@ -1,9 +1,5 @@
 /** Badges on the customer Home's palette, plus each tier's metal. */
-export {
-  HOME_ACCENT as ORG_ACCENT,
-  HOME_INK as ORG_INK,
-  HOME_ORB_COLORS as ORG_ORB_COLORS,
-} from '../../modules/Home/design';
+export { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS } from '../Shared/palette';
 /** The organizer app's white page (the customer side keeps its ivory). */
 export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 
@@ -20,7 +16,7 @@ export const TIER_LOOK: Record<string, TierLook> = {
   Platinum: {
     gradient: ['#b8c8ef', '#4f6bbd'],
     ink: '#3557a8',
-    soft: '#e5ebf8',
+    soft: '#eaf1fd',
   },
 };
 

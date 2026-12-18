@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import {
   fontWeights,
   headingWeights,
@@ -15,16 +15,8 @@ import {
   TICKET_INK,
 } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 const card = {
   backgroundColor: ORG_PAPER.card,
@@ -34,7 +26,7 @@ const card = {
   ...cardShadow,
 };
 
-const ERROR_RED = '#c2361f';
+const ERROR_RED = '#e0533d';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
@@ -59,9 +51,9 @@ export const styles = StyleSheet.create({
     marginTop: spacing.md,
     padding: spacing.s12,
     borderRadius: 12,
-    backgroundColor: '#fde4df',
+    backgroundColor: '#fdecea',
   },
-  noticeText: { color: '#a3301c', ...typography.caption },
+  noticeText: { color: '#e0533d', ...typography.caption },
 });
 
 export const summaryStyles = StyleSheet.create({
@@ -170,7 +162,7 @@ export const chipInk = StyleSheet.create({
   active: { color: ORG_ACCENT.jade },
   scheduled: { color: ORG_ACCENT.lapis },
   paused: { color: ORG_INK.inkSoft },
-  usedUp: { color: '#a8620f' },
+  usedUp: { color: '#b7790a' },
   expired: { color: ORG_INK.inkFaint },
 });
 
@@ -178,7 +170,7 @@ export const chipDot = StyleSheet.create({
   active: { backgroundColor: ORG_ACCENT.jade },
   scheduled: { backgroundColor: ORG_ACCENT.lapis },
   paused: { backgroundColor: ORG_INK.inkSoft },
-  usedUp: { backgroundColor: '#a8620f' },
+  usedUp: { backgroundColor: '#b7790a' },
   expired: { backgroundColor: ORG_INK.inkFaint },
 });
 
@@ -239,13 +231,6 @@ export const emptyStyles = StyleSheet.create({
 export const formStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: ORG_PAPER.canvas },
   flex: { flex: 1 },
-  close: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   content: {
     padding: spacing.md,
     paddingBottom: spacing.xl * 2,
@@ -280,7 +265,7 @@ export const formStyles = StyleSheet.create({
     letterSpacing: 1.5,
   },
   inputMulti: { minHeight: 96, textAlignVertical: 'top' },
-  inputError: { borderColor: '#d9462f' },
+  inputError: { borderColor: '#e0533d' },
   hint: { color: ORG_INK.inkSoft, ...typography.caption },
   error: { color: ERROR_RED, ...typography.caption },
   segment: {
@@ -297,13 +282,17 @@ export const formStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
+  segmentOn: {
+    backgroundColor: ORG_PAPER.card,
+    borderWidth: 1,
+    borderColor: ORG_ACCENT.saffron,
+  },
   segmentText: {
     color: ORG_INK.inkSoft,
     ...typography.body,
     ...fontWeights.semibold,
   },
-  segmentTextOn: { color: '#a8560f' },
+  segmentTextOn: { color: ORG_ACCENT.saffron },
   dates: { flexDirection: 'row', gap: spacing.s12 },
   date: {
     flex: 1,

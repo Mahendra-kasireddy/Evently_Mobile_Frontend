@@ -1,8 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useEnsureLocation } from '../../hooks/useEnsureLocation';
 import {
-  resetHeroDraft,
   seedHeroDraft,
   selectHeroDraft,
   setHeroDraftField,
@@ -18,11 +17,7 @@ import { useAppDispatch, useAppSelector } from '../../store/hooks';
 import { todayIso } from '../../Components';
 import { DEFAULT_GUESTS } from '../Pickers/constants';
 import { useSavedPackageIds } from './hooks';
-import {
-  useHomeFeed,
-  useRequestQuotes,
-  useRequestQuoteFromOrganizer,
-} from './hooks';
+import { useHomeFeed } from './hooks';
 import { absoluteFileUrl } from '../../services/urls';
 import { initialsOf, mapHomeFeed } from './utils';
 import type { HeroDraft, HomeHeaderViewModel, HomeViewModel } from './types';
@@ -61,22 +56,8 @@ export interface HomeContainerResult extends HomeViewModel {
   shareBudget: boolean;
   toggleShareBudget: (enabled: boolean) => void;
   setHeroField: (field: HeroDraftTextField, value: string) => void;
-  /** Sends the brief; resolves with the new request's id (null if the server sent none). */
-  submitHeroDraft: () => Promise<string | null>;
   /** Where the customer is, for the header: the city, its state, and whether it is still being found. */
   location: { title: string; subtitle: string; locating: boolean };
-  isRequestingQuotes: boolean;
-  quotesRequested: boolean;
-  quotesErrorMessage: string | null;
-  resetQuotesRequest: () => void;
-
-  // --- organizer section ---
-  /** Organizers a quote request has gone to this session. */
-  organizerRequestedIds: string[];
-  /** The organizer a request is in flight for, if any. */
-  organizerRequestingId: string | null;
-  organizerRequestError: string | null;
-  requestQuoteFrom: (organizerId: string) => void;
 
   // --- saved packages ---
   /** Ids of the packages this account has kept, so the heart shows its state. */
@@ -138,8 +119,6 @@ export function useHomeContainer(): HomeContainerResult {
   const coordinates = useAppSelector(selectLocationCoordinates);
   const place = useAppSelector(selectLocationPlace);
   const locationStatus = useAppSelector(selectLocationStatus);
-  const [quotesRequested, setQuotesRequested] = useState(false);
-  const requestQuotesCall = useRequestQuotes();
 
   /*
    * Seeded once, from the feed where it has one and from the app's own
@@ -182,7 +161,6 @@ export function useHomeContainer(): HomeContainerResult {
   const setHeroField = useCallback(
     (field: HeroDraftTextField, value: string) => {
       dispatch(setHeroDraftField({ field, value }));
-      setQuotesRequested(false);
     },
     [dispatch],
   );
@@ -190,107 +168,8 @@ export function useHomeContainer(): HomeContainerResult {
   const toggleShareBudget = useCallback(
     (enabled: boolean) => {
       dispatch(setShareBudget(enabled));
-      setQuotesRequested(false);
     },
     [dispatch],
-  );
-
-  const submitHeroDraft = useCallback(() => {
-    return (
-      requestQuotesCall
-        /* The budget rides along only while sharing is on — the slice clears it
-         when the switch goes off, so this cannot send a withdrawn value. */
-        .execute({ ...heroDraft, budget: storedDraft.budget || undefined })
-        .then(requestId => {
-          /*
-           * With the request's id, the screen opens it (see HomeScreen) and the
-           * form stays a form. The inline "sent" card is only the fallback for a
-           * server that returned no id — there is nothing to open then.
-           */
-          if (!requestId) {
-            setQuotesRequested(true);
-          } else {
-            /*
-             * Sent and confirmed: the form starts over, so coming back to Home
-             * offers a fresh brief rather than the one already sent (budget
-             * switch off, today's date, default guests). Only after the server
-             * has said yes — a failed send keeps everything the customer typed.
-             */
-            dispatch(resetHeroDraft());
-            seedDefaults();
-          }
-          /*
-           * Re-read the feed, so the brief the customer just sent replaces the
-           * hero they sent it from.
-           *
-           * Without this the request exists on the server and nothing on screen
-           * says so until Home happens to lose and regain focus — which, since
-           * Home is the tab they are already on, may not happen for a long time.
-           * The single-organizer path below has always done this; the broadcast
-           * path had not, which is why a brief sent from the hero appeared to
-           * vanish.
-           */
-          refetch();
-          return requestId;
-        })
-        .catch(() => {
-          // error already captured in requestQuotesCall.error
-          return null;
-        })
-    );
-  }, [
-    heroDraft,
-    storedDraft.budget,
-    refetch,
-    requestQuotesCall,
-    dispatch,
-    seedDefaults,
-  ]);
-
-  const resetQuotesRequest = useCallback(() => setQuotesRequested(false), []);
-
-  // --- organizer section --------------------------------------------------
-  const organizerQuoteCall = useRequestQuoteFromOrganizer();
-  const [organizerRequestedIds, setOrganizerRequestedIds] = useState<string[]>(
-    [],
-  );
-  const [organizerRequestingId, setOrganizerRequestingId] = useState<
-    string | null
-  >(null);
-
-  /*
-   * Sends the customer's current draft to one named organizer. The draft is
-   * what they have actually chosen in the hero; nothing is defaulted in here,
-   * so an organizer never receives an occasion the customer did not pick.
-   */
-  const requestQuoteFrom = useCallback(
-    (organizerId: string) => {
-      if (organizerRequestingId) return;
-      setOrganizerRequestingId(organizerId);
-      organizerQuoteCall
-        .execute({
-          // A list of one: "Get quote" on a card is still a brief the
-          // customer addressed themselves, recorded the same way as a
-          // shortlist of four.
-          organizerIds: [organizerId],
-          occasion: heroDraft.occasion,
-          when: heroDraft.when,
-          where: heroDraft.where,
-          guests: heroDraft.guests,
-        })
-        .then(() => {
-          setOrganizerRequestedIds(prev =>
-            prev.includes(organizerId) ? prev : [...prev, organizerId],
-          );
-          // The feed's current-event card should reflect the new request.
-          refetch();
-        })
-        .catch(() => {
-          // error surfaces through organizerQuoteCall.error
-        })
-        .finally(() => setOrganizerRequestingId(null));
-    },
-    [heroDraft, organizerRequestingId, organizerQuoteCall, refetch],
   );
 
   const { savedPackageIds, toggleSavedPackage } = useSavedPackageIds();
@@ -325,20 +204,11 @@ export function useHomeContainer(): HomeContainerResult {
     shareBudget: storedDraft.shareBudget,
     toggleShareBudget,
     setHeroField,
-    submitHeroDraft,
     location: {
       title: place?.locality ?? place?.label ?? '',
       subtitle: place?.locality ? place?.region ?? '' : '',
       locating: locationStatus === 'loading' && !place,
     },
-    isRequestingQuotes: requestQuotesCall.loading,
-    quotesRequested,
-    quotesErrorMessage: requestQuotesCall.error?.message ?? null,
-    resetQuotesRequest,
-    organizerRequestedIds,
-    organizerRequestingId,
-    organizerRequestError: organizerQuoteCall.error?.message ?? null,
-    requestQuoteFrom,
     savedPackageIds,
     toggleSavedPackage,
     coordinates,

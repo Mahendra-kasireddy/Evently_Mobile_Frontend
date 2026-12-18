@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
+import { OrgScreenHeader } from '../Shared/ui';
 import { COUPONS_COPY as COPY } from './constants';
 import { useCouponFormContainer, useCouponsContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
@@ -27,13 +28,17 @@ import { createStyles, styles as s } from './styles';
  * them comes last, and only once somebody has.
  */
 export function CouponsScreen() {
+  const navigation = useNavigation();
   const c = useCouponsContainer();
   const form = useCouponFormContainer(c.reloadCoupons);
 
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.title} />
+      <OrgScreenHeader
+        title={COPY.title}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
       {body}
       <CouponFormSheet f={form} />
     </SafeAreaView>

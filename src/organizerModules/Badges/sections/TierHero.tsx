@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { BADGES_COPY as COPY } from '../constants';
 import { tierLook } from '../design';
 import { heroStyles as s } from '../styles';
@@ -14,7 +15,7 @@ export function TierHero({ hero }: { hero: HeroModel }) {
       accessible
       accessibilityLabel={`${hero.title}. ${hero.subtitle}. ${hero.rate}`}
     >
-      <GradientFill colors={look.gradient} direction="diagonal" />
+      <OrgFill colors={look.gradient} />
       <View style={s.shine} pointerEvents="none" />
       <View style={s.medal}>
         <EventlyIcon name="medal" size={40} color="#ffffff" />

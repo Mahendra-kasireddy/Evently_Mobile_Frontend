@@ -1,12 +1,7 @@
 import { ActivityIndicator, Image, View } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
 import { EVENT_COPY } from '../constants';
-import { ORG_ACTION_GRADIENT, ORG_INK, WHITE } from '../design';
+import { ORG_INK, WHITE } from '../design';
 import { taskStyles as s } from '../styles';
 import type { TaskCardModel } from '../types';
 import { StatusChip } from './StatusChip';
@@ -113,9 +108,6 @@ export function TaskCard({
               accessibilityLabel={`${task.next.label}: ${task.title}`}
               accessibilityState={{ busy: moving }}
             >
-              {primaryMove ? (
-                <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-              ) : null}
               {moving ? (
                 <ActivityIndicator size="small" color={moveInk} />
               ) : (

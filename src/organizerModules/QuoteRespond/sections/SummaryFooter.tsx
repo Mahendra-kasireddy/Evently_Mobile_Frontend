@@ -5,7 +5,8 @@ import { useKeyboardVisible } from '../../../hooks/useKeyboardVisible';
 import { formatInr } from '../../Shared';
 import type { SavingKind } from '../container';
 import { QUOTE_COPY as COPY } from '../constants';
-import { ORG_ACCENT, SUCCESS } from '../design';
+import { SUCCESS } from '../design';
+import { OUI } from '../../Shared/ui';
 import { footerStyles as s } from '../styles';
 import type { QuoteMode, QuoteTotals } from '../types';
 
@@ -98,7 +99,7 @@ export function SummaryFooter({
               onPress={onDraft}
               loading={saving === 'draft'}
               disabled={busy}
-              accentColor={ORG_ACCENT.saffron}
+              accentColor={OUI.accent}
               style={s.secondary}
             />
           ) : null}
@@ -115,7 +116,7 @@ export function SummaryFooter({
             onPress={onSend}
             loading={saving === 'send'}
             disabled={busy}
-            accentColor={ORG_ACCENT.saffron}
+            accentColor={OUI.accent}
             style={s.primary}
           />
         </View>

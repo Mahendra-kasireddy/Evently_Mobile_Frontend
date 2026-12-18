@@ -1,9 +1,17 @@
 import { View } from 'react-native';
 import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { OUI, OrgDateTile, OrgPill, type OuiTone } from '../../Shared/ui';
 import { CALENDAR_COPY as COPY } from '../constants';
-import { ORG_INK } from '../design';
-import { bookingStyles as s, statusToneStyles } from '../styles';
-import type { DayBooking } from '../types';
+import { bookingStyles as s } from '../styles';
+import type { DayBooking, StatusTone } from '../types';
+
+const TONE_OF: Record<StatusTone, OuiTone> = {
+  amber: 'amber',
+  green: 'green',
+  blue: 'blue',
+  grey: 'neutral',
+  red: 'red',
+};
 
 /** One booking on the open day: who, where, how much — opens the event. */
 export function BookingCard({
@@ -13,7 +21,6 @@ export function BookingCard({
   item: DayBooking;
   onOpen: () => void;
 }) {
-  const tone = statusToneStyles[item.status.tone];
   const meta = [item.customerName, item.location].filter(Boolean).join(' · ');
 
   return (
@@ -24,16 +31,9 @@ export function BookingCard({
       accessibilityLabel={`${item.title}. ${item.status.label}. ${COPY.open}`}
     >
       <View style={s.head}>
-        <View style={s.date}>
-          <AppText variant="h2" style={s.day}>
-            {item.day}
-          </AppText>
-          <AppText variant="label" style={s.month}>
-            {item.month}
-          </AppText>
-        </View>
+        <OrgDateTile day={item.day} sub={item.month} />
         <View style={s.body}>
-          <AppText variant="h3" style={s.title} numberOfLines={2}>
+          <AppText variant="body" style={s.title} numberOfLines={2}>
             {item.title}
           </AppText>
           {meta ? (
@@ -41,22 +41,18 @@ export function BookingCard({
               {meta}
             </AppText>
           ) : null}
-          <View style={[s.chip, tone.box]}>
-            <AppText variant="label" style={[s.chipText, tone.text]}>
-              {item.status.label}
-            </AppText>
-          </View>
         </View>
+        <OrgPill label={item.status.label} tone={TONE_OF[item.status.tone]} />
       </View>
       <View style={s.foot}>
-        <AppText variant="h3" style={s.amount}>
+        <AppText variant="body" style={s.amount}>
           {item.amount}
         </AppText>
-        <View style={s.button}>
-          <AppText variant="bodySmall" style={s.buttonText}>
+        <View style={s.open}>
+          <AppText variant="bodySmall" style={s.openText}>
             {COPY.open}
           </AppText>
-          <EventlyIcon name="arrow-right" size={16} color={ORG_INK.ink} />
+          <EventlyIcon name="chevron-right" size={18} color={OUI.accent} />
         </View>
       </View>
     </PressableScale>

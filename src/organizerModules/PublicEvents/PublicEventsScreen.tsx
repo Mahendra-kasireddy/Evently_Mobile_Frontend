@@ -4,17 +4,16 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
+import { OUI, OrgRoundButton, OrgScreenHeader } from '../Shared/ui';
 import { LIST_FILTERS, PUBLIC_EVENTS_COPY as COPY } from './constants';
 import { useEventFormSheet, usePublicEventsContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
-import { ActionButton } from './sections/ActionButton';
 import { EmptyState } from './sections/EmptyState';
 import { EventCard } from './sections/EventCard';
 import { EventFormSheet } from './sections/EventFormSheet';
@@ -53,7 +52,19 @@ export function PublicEventsScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.title} />
+      <OrgScreenHeader
+        title={COPY.title}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+        right={
+          <OrgRoundButton
+            icon="plus"
+            label={COPY.newEvent}
+            onPress={form.openCreate}
+            color={OUI.accent}
+            testID="public-events-new"
+          />
+        }
+      />
       {body}
       <EventFormSheet f={form} />
     </SafeAreaView>
@@ -127,18 +138,7 @@ export function PublicEventsScreen() {
         />
       }
     >
-      <FadeInUp style={s.createWrap}>
-        <ActionButton
-          title={COPY.newEvent}
-          icon="plus"
-          onPress={form.openCreate}
-        />
-        <AppText variant="caption" style={s.createNote}>
-          {COPY.newEventNote}
-        </AppText>
-      </FadeInUp>
-
-      <FadeInUp delay={60} style={s.section}>
+      <FadeInUp style={s.section}>
         <FilterChips
           options={FILTER_OPTIONS}
           value={c.filter}

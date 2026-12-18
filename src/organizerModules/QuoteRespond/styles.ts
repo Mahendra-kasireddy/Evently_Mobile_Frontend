@@ -1,4 +1,5 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { OUI } from '../Shared/ui';
 import {
   fontWeights,
   inputTypography,
@@ -6,33 +7,15 @@ import {
   typography,
   sectionTitle,
 } from '../../theme';
-import {
-  AMBER_INK,
-  DANGER,
-  ORG_ACCENT,
-  ORG_INK,
-  ORG_PAPER,
-  SUCCESS,
-} from './design';
+import { AMBER_INK, DANGER, ORG_INK, ORG_PAPER, SUCCESS } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
-
+/* The app's card: white, a hairline, no shadow. */
 const card = {
-  backgroundColor: ORG_PAPER.card,
-  borderRadius: 20,
+  backgroundColor: OUI.page,
+  borderRadius: 18,
   borderWidth: 1,
-  borderColor: ORG_PAPER.hairline,
+  borderColor: OUI.hairline,
   padding: spacing.md,
-  ...cardShadow,
 };
 
 const chip = {
@@ -66,29 +49,15 @@ export const styles = StyleSheet.create({
   muted: { color: ORG_INK.inkSoft, ...typography.body, textAlign: 'center' },
   section: { gap: spacing.s12 },
   sectionHead: { gap: 2 },
-  sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
+  sectionTitle: { color: OUI.ink, ...sectionTitle },
   sectionHint: { color: ORG_INK.inkSoft, ...typography.caption },
-  headerAction: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  headerActionText: {
-    color: AMBER_INK,
-    ...typography.label,
-    ...fontWeights.semibold,
-  },
   banner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.sm,
     padding: spacing.s12,
     borderRadius: 14,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
+    backgroundColor: OUI.accentSoft,
   },
   bannerText: { flex: 1, color: AMBER_INK, ...typography.bodySmall },
   withdraw: {
@@ -104,30 +73,24 @@ export const styles = StyleSheet.create({
 
 export const enquiryStyles = StyleSheet.create({
   card: { ...card, padding: 0, overflow: 'hidden' },
-  head: { padding: spacing.md, gap: 4 },
-  eyebrow: { color: 'rgba(255,255,255,0.85)', ...typography.overline },
+  head: {
+    padding: spacing.md,
+    gap: 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: OUI.hairline,
+  },
+  eyebrow: { color: OUI.muted, ...typography.caption },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  title: { color: '#ffffff', ...typography.h2 },
-  occasion: {
-    paddingVertical: 2,
-    paddingHorizontal: 10,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-  },
-  occasionText: {
-    color: '#ffffff',
-    ...typography.label,
-    ...fontWeights.semibold,
-  },
+  title: { color: OUI.ink, ...typography.h3 },
   body: { padding: spacing.md, gap: spacing.s12 },
   facts: { gap: spacing.sm },
   fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  factText: { flex: 1, color: ORG_INK.ink, ...typography.body },
+  factText: { flex: 1, color: ORG_INK.ink, ...typography.bodySmall },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   tag: {
     paddingVertical: 4,
@@ -147,7 +110,7 @@ export const enquiryStyles = StyleSheet.create({
     ...typography.label,
     ...fontWeights.semibold,
   },
-  ideasText: { color: ORG_INK.ink, ...typography.body },
+  ideasText: { color: ORG_INK.ink, ...typography.bodySmall },
   more: { color: AMBER_INK, ...typography.bodySmall, ...fontWeights.semibold },
 });
 
@@ -169,7 +132,7 @@ export const fieldStyles = StyleSheet.create({
     paddingHorizontal: spacing.s12,
   },
   boxMulti: { minHeight: 96, alignItems: 'flex-start' },
-  boxError: { borderColor: ORG_ACCENT.sindoor },
+  boxError: { borderColor: OUI.red },
   affix: { color: ORG_INK.inkSoft, ...typography.body },
   input: {
     flex: 1,
@@ -184,7 +147,7 @@ export const fieldStyles = StyleSheet.create({
 
 export const lineStyles = StyleSheet.create({
   card: { ...card, gap: spacing.s12 },
-  cardError: { borderColor: ORG_ACCENT.sindoor },
+  cardError: { borderColor: OUI.red },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
   icon: {
     width: 40,
@@ -192,7 +155,7 @@ export const lineStyles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
+    backgroundColor: OUI.accentSoft,
   },
   titleInput: {
     flex: 1,
@@ -232,10 +195,7 @@ export const lineStyles = StyleSheet.create({
   totalEmpty: { color: ORG_INK.inkFaint, ...typography.bodySmall },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   option: chip,
-  optionOn: {
-    borderColor: ORG_ACCENT.saffron,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
+  optionOn: { borderColor: OUI.accent },
   optionText: { color: ORG_INK.ink, ...typography.bodySmall },
   optionTextOn: { color: AMBER_INK, ...fontWeights.semibold },
   error: { color: DANGER, ...typography.caption },
@@ -251,7 +211,7 @@ export const addStyles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: ORG_ACCENT.marigold,
+    borderColor: OUI.accent,
     backgroundColor: ORG_PAPER.card,
   },
   buttonText: {
@@ -281,10 +241,7 @@ export const termsStyles = StyleSheet.create({
   card: { ...card, gap: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { ...chip, minWidth: 64, justifyContent: 'center' },
-  chipOn: {
-    borderColor: ORG_ACCENT.saffron,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
+  chipOn: { borderColor: OUI.accent },
   chipText: { color: ORG_INK.ink, ...typography.bodySmall },
   chipTextOn: { color: AMBER_INK, ...fontWeights.semibold },
   narrow: { maxWidth: 160 },
@@ -338,7 +295,7 @@ export const footerStyles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: 52,
     borderRadius: 16,
-    backgroundColor: '#dff2ea',
+    backgroundColor: '#e7f6ee',
   },
   doneText: { color: SUCCESS, ...typography.body, ...fontWeights.semibold },
 });
@@ -371,7 +328,7 @@ export const previewStyles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
+    backgroundColor: OUI.accentSoft,
   },
   lineBody: { flex: 1, gap: 2 },
   lineHead: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
@@ -403,6 +360,7 @@ export const previewStyles = StyleSheet.create({
   grandValue: { color: ORG_INK.ink, ...typography.h2 },
   advance: {
     overflow: 'hidden',
+    backgroundColor: OUI.accent,
     borderRadius: 14,
     padding: spacing.s12,
     flexDirection: 'row',
@@ -433,10 +391,7 @@ export const previewStyles = StyleSheet.create({
 export const chipStyles = StyleSheet.create({
   row: { gap: spacing.sm, paddingBottom: spacing.sm, paddingRight: spacing.md },
   chip: { ...chip, gap: 6, maxWidth: 240 },
-  chipOn: {
-    borderColor: ORG_ACCENT.saffron,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
+  chipOn: { borderColor: OUI.accent },
   chipError: { borderColor: DANGER },
   text: { color: ORG_INK.ink, ...typography.bodySmall, flexShrink: 1 },
   textOn: { color: AMBER_INK, ...fontWeights.semibold },

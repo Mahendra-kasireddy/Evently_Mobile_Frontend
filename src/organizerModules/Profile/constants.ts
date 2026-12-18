@@ -1,3 +1,4 @@
+import type { OuiTone } from '../Shared/ui';
 import type { MenuGroupSpec, ProfileAction } from './types';
 
 export const PROFILE_ENDPOINT = '/organizer/profile';
@@ -20,22 +21,22 @@ export const GALLERY_MAX = 8;
 /** Go-live setup opened at one step. */
 export const setupStepPath = (step: string) => `/organizer/setup?step=${step}`;
 
-/** Each menu row's icon tile — the customer Profile's gradients. Log out is the one red. */
-export const ROW_GRADIENT: Record<ProfileAction, [string, string]> = {
-  editProfile: ['#ff8a5c', '#7c5cdb'],
-  setup: ['#ff8a5c', '#e8433a'],
-  services: ['#a084ff', '#5a35e0'],
-  bank: ['#3cc9a1', '#0e8a68'],
-  coupons: ['#ff6f9f', '#c2416b'],
-  badges: ['#ffc65c', '#e8902a'],
-  academy: ['#5b9bff', '#2554b8'],
-  subvendors: ['#2fb894', '#0e7358'],
-  calendar: ['#ff8a5c', '#e2552f'],
-  tickets: ['#a084ff', '#6d4df2'],
-  notifications: ['#f472b6', '#be185d'],
-  switchCustomer: ['#5b9bff', '#7c5cdb'],
-  help: ['#38bdf8', '#0369a1'],
-  signOut: ['#ff7a7a', '#d93b3b'],
+/** Each menu row's mark tone. Log out is the one red. */
+export const ROW_TONE: Record<ProfileAction, OuiTone> = {
+  editProfile: 'accent',
+  setup: 'accent',
+  services: 'blue',
+  bank: 'green',
+  coupons: 'accent',
+  badges: 'amber',
+  academy: 'blue',
+  subvendors: 'green',
+  calendar: 'accent',
+  tickets: 'blue',
+  notifications: 'amber',
+  switchCustomer: 'neutral',
+  help: 'neutral',
+  signOut: 'red',
 };
 
 export const MENU: MenuGroupSpec[] = [
@@ -136,6 +137,15 @@ export const PROFILE_COPY = {
   cancel: 'Cancel',
 
   switching: 'Opening…',
+  switchConfirm: {
+    title: 'Switch to the customer app?',
+    as: (name: string) => `Continue as ${name}`,
+    body: 'This name and photo will be on your customer profile. You can change them any time in Settings.',
+    bodyIncomplete:
+      'We’ll ask for your name and a photo on the customer side before you start.',
+    cancel: 'Cancel',
+    confirm: 'Continue',
+  },
   signingOut: 'Signing out…',
   uploadFailed: 'We couldn’t upload that photo. Please try another one.',
   removeFailed: 'We couldn’t remove that photo. Please try again.',

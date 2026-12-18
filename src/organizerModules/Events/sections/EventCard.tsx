@@ -131,7 +131,7 @@ export function EventCard({
                 <EventlyIcon
                   name="timer-sand"
                   size={15}
-                  color={item.respondUrgent ? '#c2361f' : '#8a5410'}
+                  color={item.respondUrgent ? '#e0533d' : '#b7790a'}
                 />
                 <AppText
                   variant="caption"

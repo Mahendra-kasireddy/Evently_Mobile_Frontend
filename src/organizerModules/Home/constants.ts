@@ -43,6 +43,20 @@ export const HOME_COPY = {
   },
 
   needsTitle: 'Needs you now',
+  needsQuote: 'Send quotes',
+  needsConfirm: 'Confirm now',
+  nextEvent: {
+    label: 'Next event',
+    open: 'Open event',
+    tasksLeft: (n: number) => (n === 1 ? '1 task left' : `${n} tasks left`),
+    tasksDone: 'All tasks done',
+  },
+  comingUp: { title: 'Coming up', seeAll: 'Calendar' },
+  promo: {
+    title: 'Host your own event',
+    body: 'Sell tickets to a party, workshop or show — and get discovered nearby.',
+    action: 'Create an event',
+  },
 
   quickTitle: 'Quick actions',
   quick: {
@@ -64,11 +78,6 @@ export const HOME_COPY = {
 
   tasksTitle: 'Today’s tasks',
   tasksDone: (done: number, total: number) => `${done}/${total} done`,
-
-  weekTitle: 'This week',
-  weekCalendar: 'Calendar',
-  weekEmpty: 'No events this week',
-  weekEmptyHint: 'Confirmed bookings show up here.',
 
   tierTitle: 'Your tier',
   tierTop: (tier: string) => `You’re at ${tier}, the top tier.`,

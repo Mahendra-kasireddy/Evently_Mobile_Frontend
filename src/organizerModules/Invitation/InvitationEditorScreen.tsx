@@ -16,7 +16,6 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
@@ -24,6 +23,7 @@ import {
   ThinkingOrbs,
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
+import { OrgScreenHeader } from '../Shared/ui';
 import { INVITATION_COPY as COPY, SECTION_META } from './constants';
 import { useInvitationEditor } from './container';
 import { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS, ORG_PAPER } from './design';
@@ -118,7 +118,7 @@ export function InvitationEditorScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={title} subtitle={subtitle} onBackPress={onBack} />
+      <OrgScreenHeader title={title} subtitle={subtitle} onBack={onBack} />
       {body}
     </SafeAreaView>
   );

@@ -1,5 +1,8 @@
 import { Platform, StyleSheet } from 'react-native';
-import { HOME_ACCENT, HOME_INK } from '../../modules/Home/design';
+import {
+  ORG_ACCENT as HOME_ACCENT,
+  ORG_INK as HOME_INK,
+} from '../Shared/palette';
 import { ORG_WHITE_PAPER as HOME_PAPER } from '../Shared/paper';
 import { textColor, typography } from '../../theme';
 

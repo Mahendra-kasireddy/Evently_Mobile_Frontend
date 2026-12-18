@@ -227,7 +227,7 @@ export function ChoiceField({
                 accessibilityState={multi ? { checked: on } : { selected: on }}
               >
                 {on ? (
-                  <EventlyIcon name="check" size={14} color="#a8560f" />
+                  <EventlyIcon name="check" size={14} color="#b7790a" />
                 ) : null}
                 <AppText
                   variant="bodySmall"

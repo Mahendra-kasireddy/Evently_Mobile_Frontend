@@ -1,18 +1,7 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fontWeights, spacing, typography } from '../../theme';
-import { CHIP_TONE, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
-import type { ChipTone } from './types';
-
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+import { ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
+import { OUI } from '../Shared/ui';
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ORG_PAPER.canvas },
@@ -35,15 +24,8 @@ export const styles = StyleSheet.create({
 });
 
 /** The one main action: a gradient pill, in the footer or the empty state. */
+/** The one main action: a solid orange pill, in the invite sheet. */
 export const actionStyles = StyleSheet.create({
-  footer: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.s12,
-    paddingBottom: spacing.s12,
-    borderTopWidth: 1,
-    borderTopColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.canvas,
-  },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -52,50 +34,33 @@ export const actionStyles = StyleSheet.create({
     height: 52,
     paddingHorizontal: spacing.lg,
     borderRadius: 26,
-    overflow: 'hidden',
+    backgroundColor: OUI.accent,
   },
   buttonDisabled: { opacity: 0.6 },
-  text: { color: '#ffffff', ...typography.button, ...fontWeights.bold },
+  text: { color: '#ffffff', ...typography.button, fontWeight: '700' },
 });
 
 export const toolbarStyles = StyleSheet.create({
   wrap: { gap: spacing.s12, paddingBottom: spacing.xs },
   summary: {
     marginHorizontal: spacing.md,
-    color: ORG_INK.inkSoft,
-    ...typography.bodySmall,
+    color: OUI.muted,
+    ...typography.caption,
   },
   chips: { paddingHorizontal: spacing.md, gap: spacing.sm },
+  /* The chosen category shows by its orange border only. */
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
     height: 36,
     paddingHorizontal: 14,
     borderRadius: 18,
-    borderWidth: 1,
-    borderColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.card,
-  },
-  chipOn: { backgroundColor: ORG_INK.ink, borderColor: ORG_INK.ink },
-  chipText: {
-    color: ORG_INK.ink,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  chipTextOn: { color: '#ffffff' },
-  count: {
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 5,
-    borderRadius: 10,
-    alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ORG_PAPER.well,
+    borderWidth: 1,
+    borderColor: OUI.hairline,
+    backgroundColor: OUI.page,
   },
-  countOn: { backgroundColor: 'rgba(255,255,255,0.2)' },
-  countText: { color: ORG_INK.inkSoft, ...typography.label },
-  countTextOn: { color: '#ffffff' },
+  chipOn: { borderColor: OUI.accent },
+  chipText: { color: OUI.muted, ...typography.bodySmall, fontWeight: '600' },
+  chipTextOn: { color: OUI.accent },
   notice: {
     marginHorizontal: spacing.md,
     flexDirection: 'row',
@@ -104,159 +69,75 @@ export const toolbarStyles = StyleSheet.create({
     paddingVertical: 10,
     paddingHorizontal: spacing.s12,
     borderRadius: 12,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
+    backgroundColor: OUI.accentSoft,
   },
-  noticeText: { flex: 1, color: '#8a5410', ...typography.caption },
+  noticeText: { flex: 1, color: OUI.ink, ...typography.caption },
 });
 
 export const cardStyles = StyleSheet.create({
   card: {
-    backgroundColor: ORG_PAPER.card,
+    backgroundColor: OUI.page,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: ORG_PAPER.hairline,
+    borderColor: OUI.hairline,
     padding: spacing.md,
     gap: spacing.s12,
-    ...cardShadow,
   },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  initials: { color: '#ffffff', ...typography.body, ...fontWeights.bold },
-  headText: { flex: 1, minWidth: 0, gap: 2 },
-  name: { color: ORG_INK.ink, ...typography.h3 },
-  category: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  categoryText: { color: ORG_INK.inkSoft, ...typography.bodySmall },
-  chip: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 8,
-  },
-  chipText: { ...typography.label, ...fontWeights.semibold },
-  facts: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    columnGap: spacing.md,
-    rowGap: 6,
-  },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  factText: { color: ORG_INK.ink, ...typography.bodySmall },
-  factMuted: { color: ORG_INK.inkFaint },
-  perf: { gap: 6 },
-  perfRow: { flexDirection: 'row', alignItems: 'center' },
-  perfLabel: { flex: 1, color: ORG_INK.inkSoft, ...typography.label },
-  perfValue: { color: ORG_INK.ink, ...typography.label, ...fontWeights.bold },
-  track: {
-    height: 8,
-    borderRadius: 4,
-    overflow: 'hidden',
-    backgroundColor: ORG_PAPER.well,
-  },
-  fill: { height: 8, borderRadius: 4 },
-  foot: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    paddingTop: spacing.s12,
-    borderTopWidth: 1,
-    borderTopColor: ORG_PAPER.hairline,
-  },
-  events: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
-  eventsText: {
-    color: ORG_INK.ink,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  ghost: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 38,
-    paddingHorizontal: spacing.md,
-    borderRadius: 19,
-    borderWidth: 1.5,
-    borderColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.card,
-  },
-  ghostText: {
-    color: ORG_ACCENT.sindoor,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-});
-
-export const pendingStyles = StyleSheet.create({
-  wrap: { gap: spacing.s12, marginTop: spacing.sm },
-  heading: { color: ORG_INK.ink, ...typography.h3 },
-  hint: { color: ORG_INK.inkSoft, ...typography.caption, marginTop: -6 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.s12,
-    padding: spacing.md,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: '#e8cfa6',
-    backgroundColor: ORG_PAPER.card,
-  },
-  icon: {
     width: 44,
     height: 44,
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
   },
-  text: { flex: 1, minWidth: 0, gap: 2 },
-  phone: {
-    color: ORG_INK.ink,
-    ...typography.body,
-    ...fontWeights.semibold,
+  initials: { color: '#ffffff', ...typography.body, fontWeight: '700' },
+  headText: { flex: 1, minWidth: 0, gap: 2 },
+  name: { color: OUI.ink, ...typography.body, fontWeight: '600' },
+  category: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  categoryText: { color: OUI.muted, ...typography.caption },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  factText: { flex: 1, color: OUI.ink, ...typography.caption },
+  factMuted: { color: OUI.muted },
+  perf: { gap: 6 },
+  perfRow: { flexDirection: 'row', alignItems: 'center' },
+  perfLabel: { flex: 1, color: OUI.muted, ...typography.caption },
+  perfValue: { color: OUI.ink, ...typography.caption, fontWeight: '700' },
+  track: {
+    height: 6,
+    borderRadius: 3,
+    overflow: 'hidden',
+    backgroundColor: OUI.well,
   },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  ago: { color: ORG_INK.inkFaint, ...typography.label },
-  cancel: { paddingVertical: 6, paddingHorizontal: 4 },
-  cancelText: {
-    color: ORG_ACCENT.sindoor,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
+  fill: { height: 6, borderRadius: 3 },
+  foot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingTop: spacing.s12,
+    borderTopWidth: 1,
+    borderTopColor: OUI.hairline,
   },
+  eventsText: {
+    flex: 1,
+    color: OUI.ink,
+    ...typography.caption,
+    fontWeight: '600',
+  },
+  remove: { paddingVertical: 4 },
+  removeText: { color: OUI.red, ...typography.bodySmall, fontWeight: '600' },
 });
 
-export const emptyStyles = StyleSheet.create({
-  wrap: {
-    marginTop: spacing.lg,
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.s12,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: ORG_PAPER.hairline,
-    backgroundColor: ORG_PAPER.card,
-    ...cardShadow,
+export const pendingStyles = StyleSheet.create({
+  /* The kit's head and list bring their own side padding. */
+  wrap: { marginTop: spacing.lg, marginHorizontal: -spacing.md },
+  hint: {
+    color: OUI.muted,
+    ...typography.caption,
+    paddingHorizontal: spacing.md,
+    marginTop: -6,
   },
-  icon: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  button: { alignSelf: 'stretch', marginTop: spacing.sm },
-  link: {
-    color: ORG_ACCENT.saffron,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
+  cancelText: { color: OUI.red, ...typography.bodySmall, fontWeight: '600' },
 });
 
 export const sheetStyles = StyleSheet.create({
@@ -340,14 +221,3 @@ export const sheetStyles = StyleSheet.create({
     ...fontWeights.semibold,
   },
 });
-
-/** The status chip's colours, one pair per tone. */
-export const chipToneStyles = Object.fromEntries(
-  (Object.keys(CHIP_TONE) as ChipTone[]).map(tone => [
-    tone,
-    StyleSheet.create({
-      box: { backgroundColor: CHIP_TONE[tone].soft },
-      text: { color: CHIP_TONE[tone].ink },
-    }),
-  ]),
-) as Record<ChipTone, { box: object; text: object }>;

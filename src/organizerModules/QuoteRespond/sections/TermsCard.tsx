@@ -6,7 +6,8 @@ import {
   QUOTE_COPY as COPY,
   SITE_VISIT_THRESHOLD,
 } from '../constants';
-import { ORG_ACCENT, ORG_PAPER } from '../design';
+import { ORG_PAPER } from '../design';
+import { OUI } from '../../Shared/ui';
 import { fieldStyles as f, termsStyles as s } from '../styles';
 import type { AdvanceChoice, QuoteErrors, QuoteForm } from '../types';
 import { Field } from './Field';
@@ -115,7 +116,7 @@ export function TermsCard({
         <Switch
           value={form.siteVisit}
           onValueChange={onSiteVisit}
-          trackColor={{ false: ORG_PAPER.hairline, true: ORG_ACCENT.marigold }}
+          trackColor={{ false: ORG_PAPER.hairline, true: OUI.accent }}
           thumbColor="#ffffff"
           accessibilityLabel={COPY.siteVisitTitle}
         />

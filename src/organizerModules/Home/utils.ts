@@ -1,9 +1,4 @@
-import {
-  cleanTitle,
-  dateParts,
-  formatInrCompact,
-  relativeDay,
-} from '../Shared';
+import { formatInrCompact } from '../Shared';
 import { AWAITING_STATUSES, HOME_COPY as COPY } from './constants';
 import type {
   BadgeStatusDTO,
@@ -14,8 +9,6 @@ import type {
   OnboardingStatusDTO,
   OrganizerBookingDTO,
   TierModel,
-  UpcomingEvent,
-  WeekDay,
 } from './types';
 
 /**
@@ -81,33 +74,14 @@ export function mapTasks(dashboard: DashboardDTO): HomeTask[] {
   }));
 }
 
-export function mapWeek(
-  dashboard: DashboardDTO,
-  now = new Date(),
-): UpcomingEvent[] {
-  return (dashboard.next7Days ?? []).flatMap(item => {
-    const parts = dateParts(item.eventDate);
-    if (!parts) return [];
-    return [
-      {
-        id: item.id,
-        iso: item.eventDate,
-        title: cleanTitle(item.title) || 'Event',
-        customerName: item.customerName,
-        day: parts.day,
-        month: parts.month,
-        when: relativeDay(item.eventDate, now),
-      },
-    ];
-  });
-}
-
 /** Enquiries with no quote from this organizer yet. */
 export function countToQuote(dashboard: DashboardDTO): number {
   return (dashboard.pendingEnquiries ?? []).filter(e => !e.myQuotation).length;
 }
 
-export function countToConfirm(bookings: OrganizerBookingDTO[] | null): number {
+export function countToConfirm(
+  bookings: ReadonlyArray<Pick<OrganizerBookingDTO, 'id' | 'status'>> | null,
+): number {
   return (bookings ?? []).filter(b => AWAITING_STATUSES.includes(b.status))
     .length;
 }
@@ -128,32 +102,4 @@ export function mapTier(badges: BadgeStatusDTO | null): TierModel | null {
     line: COPY.tierNext(left, badges.nextTier),
     progress: need > 0 ? Math.min(1, (badges.events ?? 0) / need) : 1,
   };
-}
-
-const dayStart = (d: Date) =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-
-/** Today and the six days after it, each with how many events fall on it. */
-export function weekStrip(
-  events: UpcomingEvent[],
-  now = new Date(),
-): WeekDay[] {
-  const counts = new Map<number, number>();
-  events.forEach(e => {
-    const d = new Date(e.iso);
-    if (Number.isNaN(d.getTime())) return;
-    const k = dayStart(d);
-    counts.set(k, (counts.get(k) ?? 0) + 1);
-  });
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    const k = d.getTime();
-    return {
-      key: String(k),
-      weekday: d.toLocaleDateString('en-GB', { weekday: 'short' }),
-      day: String(d.getDate()),
-      isToday: i === 0,
-      count: counts.get(k) ?? 0,
-    };
-  });
 }

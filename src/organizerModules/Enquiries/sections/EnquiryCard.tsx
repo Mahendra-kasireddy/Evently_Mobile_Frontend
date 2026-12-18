@@ -1,34 +1,29 @@
-import { Image, View } from 'react-native';
-import {
-  AppText,
-  EventlyIcon,
-  GradientFill,
-  PressableScale,
-} from '../../../Components';
-import { EVENT_PHOTO, PHOTO_SCRIM } from '../../Events/design';
+import { Image, StyleSheet, View } from 'react-native';
+import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { spacing, typography } from '../../../theme';
+import { EVENT_PHOTO } from '../../Events/design';
+import { OUI, OrgPill, type OuiTone } from '../../Shared/ui';
 import { ENQUIRIES_COPY as COPY } from '../constants';
-import {
-  AVATAR_TINTS,
-  FACT_TINT,
-  ORG_ACTION_GRADIENT,
-  ORG_INK,
-} from '../design';
-import { cardStyles as s, chipToneStyles } from '../styles';
-import type { EnquiryItem } from '../types';
+import type { ChipTone, EnquiryItem } from '../types';
 
-const MAX_TAGS = 3;
+const MAX_TAGS = 2;
 
-function tintFor(id: string): [string, string] {
-  let sum = 0;
-  for (let i = 0; i < id.length; i += 1) sum += id.charCodeAt(i);
-  return AVATAR_TINTS[sum % AVATAR_TINTS.length];
-}
+/** The enquiry's status chip, on the app's one set of status colours. */
+const TONE_OF: Record<ChipTone, OuiTone> = {
+  violet: 'accent',
+  amber: 'amber',
+  red: 'red',
+  green: 'green',
+  grey: 'neutral',
+  blue: 'blue',
+};
 
 /**
- * One enquiry, in the same family as the event cards: the occasion's photo
- * on top with the occasion, the reply chip, and who is asking; then the
- * brief's three facts — date, guests, budget — side by side, the services
- * wanted, and the one thing to do. The whole card opens the quote.
+ * One enquiry, in the customer app's card language: a white card with a
+ * hairline, the occasion's photo as a small rounded thumb, who and where,
+ * a soft status pill; then when · guests · budget on one icon line, the
+ * services asked for, and the one action — solid orange while a quote is
+ * owed, outlined once it has been sent.
  */
 export function EnquiryCard({
   item,
@@ -37,37 +32,20 @@ export function EnquiryCard({
   item: EnquiryItem;
   onOpen: () => void;
 }) {
-  const tone = chipToneStyles[item.chip.tone];
   const primary = item.stage === 'new' || item.stage === 'draft';
-  const extraTags = item.categories.length - MAX_TAGS;
-
-  const facts: Array<{
-    key: keyof typeof FACT_TINT;
-    icon: string;
-    label: string;
-    value: string;
-  }> = [
-    {
-      key: 'date',
-      icon: 'calendar-blank-outline',
-      label: COPY.factDate,
-      value: item.when,
-    },
-    {
-      key: 'guests',
-      icon: 'account-group-outline',
-      label: COPY.factGuests,
-      value: item.guests ? COPY.guests(item.guests) : '',
-    },
-    {
-      key: 'budget',
-      icon: 'wallet-outline',
-      label: COPY.factBudget,
-      value: item.budget,
-    },
-  ];
-
-  const shownFacts = facts.filter(f => f.value);
+  const facts = [
+    item.when ? { icon: 'calendar-blank-outline', text: item.when } : null,
+    item.guests
+      ? { icon: 'account-group-outline', text: COPY.guests(item.guests) }
+      : null,
+    item.budget ? { icon: 'wallet-outline', text: item.budget } : null,
+    // The specifics the customer added — venue first, it changes the price most.
+    ...item.specs,
+  ].filter((f): f is { icon: string; text: string } => f !== null);
+  const extra = item.categories.length - MAX_TAGS;
+  const services =
+    item.categories.slice(0, MAX_TAGS).join(', ') +
+    (extra > 0 ? ` +${extra}` : '');
 
   return (
     <PressableScale
@@ -77,139 +55,131 @@ export function EnquiryCard({
       accessibilityLabel={`${item.title}${
         item.occasion ? `, ${item.occasion}` : ''
       }. ${item.chip.label}. ${item.action}`}
+      testID={`enquiry-${item.id}`}
     >
-      <View style={s.media}>
+      <View style={s.head}>
         <Image
           source={
             item.photoUri ? { uri: item.photoUri } : EVENT_PHOTO[item.art]
           }
-          style={s.photo}
+          style={s.thumb}
           resizeMode="cover"
         />
-        <GradientFill
-          colors={PHOTO_SCRIM}
-          opacities={[0.15, 0.8]}
-          direction="down"
-        />
-
-        <View style={s.topRow}>
-          {item.occasion ? (
-            <View style={s.occasion}>
-              <AppText variant="label" style={s.occasionText} numberOfLines={1}>
-                {item.occasion}
-              </AppText>
-            </View>
-          ) : (
-            <View />
-          )}
-          <View style={[s.chip, tone.box]}>
-            <AppText variant="label" style={[s.chipText, tone.text]}>
-              {item.chip.label}
-            </AppText>
-          </View>
-        </View>
-
         <View style={s.who}>
-          <View style={s.avatar}>
-            <GradientFill colors={tintFor(item.id)} direction="diagonal" />
-            <AppText variant="bodySmall" style={s.initials}>
-              {item.initials}
+          <AppText variant="body" style={s.title} numberOfLines={1}>
+            {item.title}
+          </AppText>
+          <AppText variant="caption" style={s.meta} numberOfLines={1}>
+            {[item.occasion, item.where].filter(Boolean).join(' · ')}
+          </AppText>
+          {item.receivedAgo ? (
+            <AppText variant="caption" style={s.faint} numberOfLines={1}>
+              {item.receivedAgo}
             </AppText>
-          </View>
-          <View style={s.whoText}>
-            <AppText variant="h3" style={s.title} numberOfLines={1}>
-              {item.title}
-            </AppText>
-            <AppText variant="caption" style={s.where} numberOfLines={1}>
-              {[item.where, item.receivedAgo].filter(Boolean).join('  •  ')}
-            </AppText>
-          </View>
+          ) : null}
         </View>
+        <OrgPill label={item.chip.label} tone={TONE_OF[item.chip.tone]} />
       </View>
 
-      <View style={s.body}>
-        {shownFacts.length ? (
-          <View style={s.facts}>
-            {shownFacts.map(f => (
-              <View
-                key={f.key}
-                style={s.fact}
-                accessible
-                accessibilityLabel={`${f.label}: ${f.value}`}
-              >
-                <EventlyIcon
-                  name={f.icon}
-                  size={16}
-                  color={FACT_TINT[f.key].ink}
-                />
-                <AppText
-                  variant="bodySmall"
-                  style={s.factValue}
-                  numberOfLines={1}
-                >
-                  {f.value}
-                </AppText>
-              </View>
-            ))}
-          </View>
-        ) : null}
-
-        {item.categories.length ? (
-          <View style={s.tags}>
-            {item.categories.slice(0, MAX_TAGS).map(c => (
-              <View key={c} style={s.tag}>
-                <AppText variant="label" style={s.tagText}>
-                  {c}
-                </AppText>
-              </View>
-            ))}
-            {extraTags > 0 ? (
-              <View style={s.tag}>
-                <AppText variant="label" style={s.tagText}>
-                  {`+${extraTags}`}
-                </AppText>
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-
-        <View style={s.foot}>
-          {item.quoteTotal ? (
-            <View style={s.quote}>
-              <AppText variant="label" style={s.quoteLabel}>
-                {COPY.yourQuote}
-              </AppText>
-              <AppText variant="h3" style={s.quoteValue}>
-                {item.quoteTotal}
+      {facts.length ? (
+        <View style={s.facts}>
+          {facts.map(f => (
+            <View key={`${f.icon}-${f.text}`} style={s.fact}>
+              <EventlyIcon name={f.icon} size={15} color={OUI.muted} />
+              <AppText variant="caption" style={s.factText} numberOfLines={1}>
+                {f.text}
               </AppText>
             </View>
-          ) : null}
-          <View
-            style={[
-              s.button,
-              !primary && s.buttonGhost,
-              !item.quoteTotal && s.buttonWide,
-            ]}
-          >
-            {primary ? (
-              <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-            ) : null}
-            <AppText
-              variant="bodySmall"
-              style={[s.buttonText, !primary && s.buttonTextGhost]}
-            >
-              {item.action}
+          ))}
+        </View>
+      ) : null}
+
+      {services ? (
+        <AppText variant="caption" style={s.services} numberOfLines={1}>
+          {services}
+        </AppText>
+      ) : null}
+
+      <View style={s.foot}>
+        {item.quoteTotal ? (
+          <View style={s.quote}>
+            <AppText variant="caption" style={s.faint}>
+              {COPY.yourQuote}
             </AppText>
-            <EventlyIcon
-              name="arrow-right"
-              size={16}
-              color={primary ? '#ffffff' : ORG_INK.ink}
-            />
+            <AppText variant="body" style={s.quoteValue}>
+              {item.quoteTotal}
+            </AppText>
           </View>
+        ) : (
+          <View style={s.quote} />
+        )}
+        <View style={[s.button, primary ? s.buttonSolid : s.buttonGhost]}>
+          <AppText
+            variant="caption"
+            style={[s.buttonText, primary ? s.onSolid : s.onGhost]}
+          >
+            {item.action}
+          </AppText>
+          <EventlyIcon
+            name="arrow-right"
+            size={14}
+            color={primary ? '#ffffff' : OUI.accent}
+          />
         </View>
       </View>
     </PressableScale>
   );
 }
+
+const s = StyleSheet.create({
+  card: {
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.s12,
+    padding: spacing.s12,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: OUI.hairline,
+    backgroundColor: OUI.page,
+    gap: spacing.s12,
+  },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.s12 },
+  thumb: { width: 52, height: 52, borderRadius: 14, backgroundColor: OUI.well },
+  who: { flex: 1, gap: 1 },
+  title: { color: OUI.ink, ...typography.body, fontWeight: '600' },
+  meta: { color: OUI.muted, ...typography.caption },
+  faint: { color: OUI.faint, ...typography.caption },
+  facts: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: spacing.md,
+    rowGap: 4,
+  },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  factText: { color: OUI.ink, ...typography.caption },
+  services: { color: OUI.muted, ...typography.caption, marginTop: -4 },
+  foot: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: spacing.s12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: '#e4e2ea',
+  },
+  quote: { flex: 1 },
+  quoteValue: { color: OUI.ink, ...typography.body, fontWeight: '700' },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 34,
+    paddingHorizontal: 14,
+    borderRadius: 17,
+  },
+  buttonSolid: { backgroundColor: OUI.accent },
+  buttonGhost: { borderWidth: 1.5, borderColor: OUI.accent },
+  buttonText: { ...typography.caption, fontWeight: '600' },
+  onSolid: { color: '#ffffff' },
+  onGhost: { color: OUI.accent },
+});
 
 export default EnquiryCard;

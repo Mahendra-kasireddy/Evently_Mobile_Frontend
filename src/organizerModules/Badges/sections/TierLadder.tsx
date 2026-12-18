@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { BADGES_COPY as COPY } from '../constants';
 import { ORG_INK, tierLook } from '../design';
 import { ladderStyles as s, styles as base } from '../styles';
@@ -29,9 +30,7 @@ export function TierLadder({ steps }: { steps: LadderStep[] }) {
                 )}${current ? `, ${COPY.you}` : ''}`}
               >
                 <View style={[s.dot, current && s.dotCurrent]}>
-                  {reached ? (
-                    <GradientFill colors={look.gradient} direction="diagonal" />
-                  ) : null}
+                  {reached ? <OrgFill colors={look.gradient} /> : null}
                   <EventlyIcon
                     name={
                       step.state === 'ahead'

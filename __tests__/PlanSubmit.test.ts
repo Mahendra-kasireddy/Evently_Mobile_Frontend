@@ -30,6 +30,13 @@ const draft = (over: Partial<PlanDraft> = {}): PlanDraft => ({
   ideas: 'Live dosa counter for the cousins',
   categories: ['photography', 'music'],
   selectedOrganizerIds: ['org1'],
+  specs: {
+    venue: 'booked',
+    venueName: 'Taj Krishna',
+    setting: 'outdoor',
+    timeOfDay: 'evening',
+    style: 'Traditional',
+  },
   step: 3,
   ...over,
 });

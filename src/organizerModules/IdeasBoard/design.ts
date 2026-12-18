@@ -3,12 +3,7 @@
  * boardStyles) so both sides feel like one app; the organizer palette is used
  * for loading, sheets and the "do this" accent.
  */
-export {
-  HOME_ACCENT as ORG_ACCENT,
-  HOME_ACTION_GRADIENT as ORG_ACTION_GRADIENT,
-  HOME_INK as ORG_INK,
-  HOME_ORB_COLORS as ORG_ORB_COLORS,
-} from '../../modules/Home/design';
+export { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS } from '../Shared/palette';
 /** The organizer app's white page (the customer side keeps its ivory). */
 export { ORG_WHITE_PAPER as ORG_PAPER } from '../Shared/paper';
 export {
@@ -18,13 +13,17 @@ export {
   WORKSPACE_GREEN as BOARD_GREEN,
   WORKSPACE_GREEN_SOFT as BOARD_GREEN_SOFT,
   WORKSPACE_NAVY as BOARD_NAVY,
-  WORKSPACE_VIOLET as BOARD_VIOLET,
-  WORKSPACE_VIOLET_SOFT as BOARD_VIOLET_SOFT,
 } from '../../modules/Workspace/constants';
 
-export const DANGER = '#c2361f';
-export const DANGER_SOFT = '#fde4df';
-export const OK_INK = '#0f7a5c';
+import { OUI } from '../Shared/ui';
+
+/** The customer board's violet, on the organizer side the one orange. */
+export const BOARD_VIOLET = OUI.accent;
+export const BOARD_VIOLET_SOFT = OUI.accentSoft;
+
+export const DANGER = '#e0533d';
+export const DANGER_SOFT = '#fdecea';
+export const OK_INK = '#1f9d6b';
 export const OVERLAY = 'rgba(28,19,38,0.45)';
 export const VIEWER_BG = '#000000';
 export const WHITE = '#ffffff';

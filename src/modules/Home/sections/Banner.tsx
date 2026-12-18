@@ -1,11 +1,9 @@
-import { Pressable, TouchableOpacity, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import {
   BorderBeam,
   EventlyIcon,
   AppText,
   GradientFill,
-  PopIn,
-  ThinkingOrbs,
 } from '../../../Components';
 import { GET_QUOTES_CTA, HERO_FIELD_ORDER } from '../constants';
 import {
@@ -27,16 +25,14 @@ interface BannerProps {
   budget: string;
   onToggleBudget: (enabled: boolean) => void;
   onPressBudgetRange: () => void;
-  onSubmit: () => void | Promise<unknown>;
-  isSubmitting: boolean;
-  quotesRequested: boolean;
-  quotesErrorMessage: string | null;
-  onEditAgain: () => void;
+  /** Opens the plan with these answers — nothing is sent from here. */
+  onSubmit: () => void;
 }
 
 /**
  * The brief composer: four questions, an optional budget, and the button that
- * sends them to organizers.
+ * carries them into the plan, where the customer adds details and picks who
+ * the brief goes to.
  *
  * One card, lifted over the hero's foot. Its edge is a quiet hairline while
  * the brief is incomplete; the moment all four are answered a beam of
@@ -53,48 +49,15 @@ export function Banner({
   onToggleBudget,
   onPressBudgetRange,
   onSubmit,
-  isSubmitting,
-  quotesRequested,
-  quotesErrorMessage,
-  onEditAgain,
 }: BannerProps) {
   const answered = answeredCount(heroDraft);
   const total = HERO_FIELD_ORDER.length;
   const ready = answered === total;
 
-  if (quotesRequested) {
-    return (
-      <View style={s.wrap}>
-        <View style={s.successCard}>
-          <PopIn>
-            <View style={s.successMark}>
-              <EventlyIcon name="check" size={22} color="#ffffff" />
-            </View>
-          </PopIn>
-          <AppText variant="h2" style={s.successTitle}>
-            Your brief is out.
-          </AppText>
-          <AppText variant="bodySmall" style={s.successText}>
-            Quote request sent — organizers will reach out within a day.
-          </AppText>
-          <TouchableOpacity
-            onPress={onEditAgain}
-            accessibilityRole="button"
-            hitSlop={8}
-          >
-            <AppText variant="bodySmall" style={s.successEdit}>
-              Edit and send again
-            </AppText>
-          </TouchableOpacity>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={s.wrap}>
       <BorderBeam
-        active={ready && !isSubmitting}
+        active={ready}
         radius={26}
         width={1.6}
         colors={HOME_BEAM_COLORS}
@@ -146,55 +109,31 @@ export function Banner({
               pressed && ready && s.ctaPressed,
             ]}
             onPress={onSubmit}
-            disabled={!ready || isSubmitting}
+            disabled={!ready}
             accessibilityRole="button"
             accessibilityLabel={GET_QUOTES_CTA}
-            accessibilityState={{
-              disabled: !ready || isSubmitting,
-              busy: isSubmitting,
-            }}
+            accessibilityState={{ disabled: !ready }}
             testID="get-quotes"
           >
             <GradientFill colors={HOME_ACTION_GRADIENT} direction="across" />
-            {isSubmitting ? (
-              <>
-                <ThinkingOrbs
-                  size={28}
-                  colors={['#ffe2a8', '#ffffff', '#ffc2d4']}
-                  label="Sending your brief"
-                />
-                <AppText variant="button" style={s.ctaText}>
-                  Sending your brief…
-                </AppText>
-              </>
-            ) : (
-              <>
-                <AppText variant="button" style={s.ctaText}>
-                  {GET_QUOTES_CTA}
-                </AppText>
-                <View style={s.ctaArrow}>
-                  <EventlyIcon
-                    name="arrow-right"
-                    size={16}
-                    color={HOME_ACCENT.sindoor}
-                  />
-                </View>
-              </>
-            )}
+            <AppText variant="button" style={s.ctaText}>
+              {GET_QUOTES_CTA}
+            </AppText>
+            <View style={s.ctaArrow}>
+              <EventlyIcon
+                name="arrow-right"
+                size={16}
+                color={HOME_ACCENT.sindoor}
+              />
+            </View>
           </Pressable>
           <AppText variant="buttonSmall" style={s.ctaNote}>
             {ready
-              ? 'Free · verified organizers reply within a day'
+              ? 'Next: add details and choose your organizers'
               : `Answer ${total - answered} more to get quotes`}
           </AppText>
         </View>
       </BorderBeam>
-
-      {quotesErrorMessage ? (
-        <AppText variant="caption" style={s.errorText}>
-          {quotesErrorMessage}
-        </AppText>
-      ) : null}
     </View>
   );
 }

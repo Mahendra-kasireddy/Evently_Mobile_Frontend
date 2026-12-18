@@ -1,38 +1,55 @@
-import { View } from 'react-native';
-import { AppText, EventlyIcon, PressableScale } from '../../../Components';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText, EventlyIcon } from '../../../Components';
+import { spacing } from '../../../theme';
+import { OUI, TONE, type OuiTone, ui } from '../../Shared/ui';
 import { HOME_COPY as COPY } from '../constants';
-import { QUICK_LOOK } from '../design';
-import { quickStyles as s } from '../styles';
 
-export type QuickKey = keyof typeof QUICK_LOOK;
-const ORDER: QuickKey[] = ['calendar', 'subvendors', 'tickets', 'coupons'];
+export type QuickKey = 'calendar' | 'subvendors' | 'tickets' | 'coupons';
+const ITEMS: Array<{ key: QuickKey; icon: string; tone: OuiTone }> = [
+  { key: 'calendar', icon: 'calendar-month-outline', tone: 'blue' },
+  { key: 'subvendors', icon: 'account-group-outline', tone: 'green' },
+  { key: 'tickets', icon: 'ticket-confirmation-outline', tone: 'accent' },
+  { key: 'coupons', icon: 'ticket-percent-outline', tone: 'amber' },
+];
 
-/** Four round shortcuts: calendar, team, tickets, coupons. */
+/** Four shortcuts, each on its own colour, with a word under each. */
 export function QuickActions({ onOpen }: { onOpen: (key: QuickKey) => void }) {
   return (
-    <View style={s.row}>
-      {ORDER.map(key => {
-        const look = QUICK_LOOK[key];
-        return (
-          <PressableScale
-            key={key}
-            style={s.item}
-            containerStyle={s.wrap}
-            onPress={() => onOpen(key)}
-            accessibilityRole="button"
-            accessibilityLabel={COPY.quick[key]}
-          >
-            <View style={[s.circle, { backgroundColor: look.soft }]}>
-              <EventlyIcon name={look.icon} size={24} color={look.ink} />
-            </View>
-            <AppText variant="caption" style={s.label} numberOfLines={1}>
-              {COPY.quick[key]}
-            </AppText>
-          </PressableScale>
-        );
-      })}
+    <View style={ui.stats}>
+      {ITEMS.map(item => (
+        <Pressable
+          key={item.key}
+          style={({ pressed }) => [ui.stat, pressed && ui.pressed]}
+          onPress={() => onOpen(item.key)}
+          accessibilityRole="button"
+          accessibilityLabel={COPY.quick[item.key]}
+          testID={`org-quick-${item.key}`}
+        >
+          <View style={[s.mark, { backgroundColor: TONE[item.tone].soft }]}>
+            <EventlyIcon
+              name={item.icon}
+              size={24}
+              color={TONE[item.tone].ink}
+            />
+          </View>
+          <AppText variant="caption" style={s.label} numberOfLines={1}>
+            {COPY.quick[item.key]}
+          </AppText>
+        </Pressable>
+      ))}
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  mark: {
+    width: 58,
+    height: 58,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { color: OUI.ink, fontSize: 12, marginTop: spacing.sm },
+});
 
 export default QuickActions;

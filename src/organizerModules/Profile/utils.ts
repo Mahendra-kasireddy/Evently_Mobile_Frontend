@@ -13,6 +13,7 @@ import type {
   PortfolioImage,
   ProfilePreviewDTO,
   ServicesConfigDTO,
+  SwitchIdentity,
 } from './types';
 
 export function initialsOf(text: string): string {
@@ -141,4 +142,44 @@ export function changedSections(
 
 export function isDirty(before: EditForm, after: EditForm): boolean {
   return Object.keys(changedSections(before, after)).length > 0;
+}
+
+/**
+ * Who this account will be on the customer side, for the "Switch to customer
+ * app" confirmation.
+ *
+ * The customer app asks every account for a name and a photo before Home
+ * opens. An organizer usually has both already — on the organizer profile —
+ * so rather than send them to an empty form, the switch offers those: the
+ * person's own name (not the business name; customers book as people) and the
+ * profile photo. What the account record already has always wins; only the
+ * missing piece is filled in. `save` is what to write before switching, or
+ * null when nothing needs writing — or when we cannot fill both, in which case
+ * the customer app's own step asks for what is still missing.
+ */
+export function customerIdentityFor(
+  user: { id?: string; name?: string; photoUrl?: string } | null,
+  organizer: OrganizerProfileDTO | null,
+): SwitchIdentity {
+  const userName = user?.name?.trim() ?? '';
+  const userPhoto = user?.photoUrl?.trim() ?? '';
+  const personName = organizer
+    ? [organizer.firstName, organizer.lastName]
+        .map(x => x?.trim())
+        .filter(Boolean)
+        .join(' ')
+    : '';
+  const orgPhoto = organizer?.profilePhoto?.url?.trim() ?? '';
+  const name =
+    userName || personName || (organizer ? publicName(organizer) : '');
+  const photoUrl = userPhoto || orgPhoto;
+  // The record could not be read: show what we have, write nothing.
+  const complete = name.length >= 2 && photoUrl !== '';
+  const missing = !userName || !userPhoto;
+  return {
+    name,
+    photoUri: photoUrl ? absoluteFileUrl(photoUrl) : '',
+    initials: initialsOf(name || '?'),
+    save: user && missing && complete ? { name, photoUrl } : null,
+  };
 }

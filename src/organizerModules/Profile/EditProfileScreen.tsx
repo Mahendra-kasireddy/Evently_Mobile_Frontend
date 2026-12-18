@@ -4,13 +4,13 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
   KeyboardAvoider,
   ThinkingOrbs,
 } from '../../Components';
+import { OrgScreenHeader } from '../Shared/ui';
 import type { RootStackParamList } from '../../navigation/types';
 import {
   BIO_MAX,
@@ -138,7 +138,7 @@ export function EditProfileScreen() {
                     accessibilityState={{ checked: on }}
                   >
                     {on ? (
-                      <EventlyIcon name="check" size={14} color="#a8560f" />
+                      <EventlyIcon name="check" size={14} color="#b7790a" />
                     ) : null}
                     <AppText
                       variant="bodySmall"
@@ -173,7 +173,10 @@ export function EditProfileScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.editTitle} />
+      <OrgScreenHeader
+        title={COPY.editTitle}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
       {body}
     </SafeAreaView>
   );

@@ -1,9 +1,9 @@
 import { StatusBar } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader } from '../../Components';
 import { ORG_WHITE_PAPER as HOME_PAPER } from '../Shared/paper';
 import type { RootStackParamList } from '../../navigation/types';
+import { OrganizerTopBar } from './sections/OrganizerTopBar';
 import { EmbeddedWebPage } from './sections/EmbeddedWebPage';
 import { shellStyles as s } from './styles';
 
@@ -18,7 +18,7 @@ export function OrganizerWebPageScreen() {
   return (
     <SafeAreaView style={s.screen} edges={['top', 'bottom']}>
       <StatusBar barStyle="dark-content" backgroundColor={HOME_PAPER.canvas} />
-      <AppHeader title={title} />
+      <OrganizerTopBar title={title} />
       <EmbeddedWebPage path={path} mode="page" />
     </SafeAreaView>
   );

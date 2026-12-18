@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Alert, Modal, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   CalendarSheet,
   EventlyIcon,
   KeyboardAvoider,
   todayIso,
 } from '../../../Components';
+import { OrgRoundButton, OrgScreenHeader } from '../../Shared/ui';
 import type { CouponFormContainerResult } from '../container';
 import {
   CODE_MAX,
@@ -133,18 +133,14 @@ export function CouponFormSheet({ f }: { f: CouponFormContainerResult }) {
     >
       <SafeAreaProvider>
         <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
-          <AppHeader
+          <OrgScreenHeader
             title={COPY.formTitle}
-            showBackButton={false}
-            rightElement={
-              <Pressable
-                style={s.close}
+            right={
+              <OrgRoundButton
+                icon="close"
+                label={COPY.close}
                 onPress={requestClose}
-                accessibilityRole="button"
-                accessibilityLabel={COPY.close}
-              >
-                <EventlyIcon name="close" size={22} color={ORG_INK.ink} />
-              </Pressable>
+              />
             }
           />
           <KeyboardAvoider style={s.flex}>

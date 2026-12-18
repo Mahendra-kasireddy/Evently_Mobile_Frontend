@@ -3,12 +3,12 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
+import { OrgScreenHeader } from '../Shared/ui';
 import type { RootStackParamList } from '../../navigation/types';
 import { BADGES_COPY as COPY } from './constants';
 import { useBadgesContainer } from './container';
@@ -114,7 +114,10 @@ export function BadgesScreen() {
   return (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.title} />
+      <OrgScreenHeader
+        title={COPY.title}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+      />
       {content}
     </SafeAreaView>
   );

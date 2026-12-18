@@ -7,11 +7,11 @@ export const PERIODS: EarningsPeriod[] = ['month', 'quarter', 'all'];
 /** The event-mix colours, in order. */
 export const MIX_COLORS = [
   '#e8633a',
-  '#6d4df2',
-  '#0f8a68',
-  '#2b5aa8',
-  '#d35d7e',
-  '#c7741a',
+  '#2b6fd6',
+  '#1f9d6b',
+  '#e8a317',
+  '#d6457a',
+  '#6b7385',
 ];
 
 export const EARNINGS_COPY = {
@@ -31,7 +31,7 @@ export const EARNINGS_COPY = {
   paidOut: 'Paid out',
   pending: 'Pending',
   gross: 'Total booked',
-  commission: (rate: string) => `Commission · ${rate}`,
+  commissionShort: (rate: string) => `Fee · ${rate}`,
 
   monthly: 'Last 6 months',
   monthlyEmpty: 'No earnings recorded yet.',

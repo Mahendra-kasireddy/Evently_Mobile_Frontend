@@ -1,3 +1,4 @@
+import type { EventSpecsDTO } from '../Shared';
 /*
  * The quote form: `GET /quote/incoming` (the enquiry and any quotation this
  * organizer already wrote for it), the body `POST /quote/respond/:requestId`
@@ -66,6 +67,8 @@ export interface QuoteRequestDTO {
   budget: string;
   categories: string[];
   ideas: string;
+  /** Venue, setting, time of day, style — absent on older briefs. */
+  specs?: EventSpecsDTO;
   status: QuoteRequestStatus;
   createdAt?: string;
   myQuotation: QuotationDTO | null;

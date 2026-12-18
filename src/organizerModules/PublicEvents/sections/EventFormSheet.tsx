@@ -9,13 +9,13 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyIcon,
   EventlyImage,
   KeyboardAvoider,
 } from '../../../Components';
 import type { EventFormSheetResult } from '../container';
+import { OrgRoundButton, OrgScreenHeader } from '../../Shared/ui';
 import {
   ADDRESS_MAX,
   CITY_MAX,
@@ -181,18 +181,14 @@ export function EventFormSheet({ f }: { f: EventFormSheetResult }) {
     >
       <SafeAreaProvider>
         <SafeAreaView style={s.safe} edges={['top', 'bottom']}>
-          <AppHeader
+          <OrgScreenHeader
             title={f.isEdit ? COPY.editTitle : COPY.createTitle}
-            showBackButton={false}
-            rightElement={
-              <Pressable
-                style={s.close}
+            right={
+              <OrgRoundButton
+                icon="close"
+                label={PUBLIC_EVENTS_COPY.close}
                 onPress={requestClose}
-                accessibilityRole="button"
-                accessibilityLabel={PUBLIC_EVENTS_COPY.close}
-              >
-                <EventlyIcon name="close" size={22} color={ORG_INK.ink} />
-              </Pressable>
+              />
             }
           />
           <KeyboardAvoider style={s.flex}>

@@ -94,3 +94,13 @@ export interface EditForm {
 }
 
 export type EditErrors = Partial<Record<keyof EditForm, string>>;
+
+/** Who the account becomes on the customer side, shown before switching. */
+export interface SwitchIdentity {
+  name: string;
+  /** Absolute, for the avatar — '' for none. */
+  photoUri: string;
+  initials: string;
+  /** The name and photo to save to the account first, or null for nothing. */
+  save: { name: string; photoUrl: string } | null;
+}

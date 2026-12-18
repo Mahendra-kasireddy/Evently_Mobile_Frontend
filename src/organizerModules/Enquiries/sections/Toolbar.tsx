@@ -56,12 +56,15 @@ export function Toolbar({
         </View>
       )}
 
-      <FilterPills
-        items={chips.map(chip => ({ key: chip.key, label: chip.label }))}
-        value={filter}
-        onChange={onFilter}
-        testIDPrefix="enquiries-filter"
-      />
+      {/* In the Events tab the header's filter sheet carries these. */}
+      {hideSearch ? null : (
+        <FilterPills
+          items={chips.map(chip => ({ key: chip.key, label: chip.label }))}
+          value={filter}
+          onChange={onFilter}
+          testIDPrefix="enquiries-filter"
+        />
+      )}
 
       {showNotice ? (
         <View style={s.notice}>

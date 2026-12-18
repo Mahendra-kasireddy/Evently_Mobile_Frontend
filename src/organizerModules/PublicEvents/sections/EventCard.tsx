@@ -6,7 +6,7 @@ import {
   PressableScale,
 } from '../../../Components';
 import { PUBLIC_EVENTS_COPY as COPY } from '../constants';
-import { ORG_ACCENT, ORG_INK } from '../design';
+import { OUI, OrgDateTile, ui } from '../../Shared/ui';
 import { cardStyles as s, fillWidth } from '../styles';
 import type { EventCardModel } from '../types';
 import { StatusChip } from './StatusChip';
@@ -40,33 +40,22 @@ export function EventCard({
           <EventlyIcon
             name="ticket-confirmation-outline"
             size={40}
-            color={ORG_ACCENT.saffron}
+            color={OUI.accent}
           />
           <StatusChip status={item.status} style={s.chipOnCover} />
         </View>
       )}
 
       <View style={s.body}>
-        <View style={s.date}>
-          {item.day ? (
-            <>
-              <AppText variant="h2" style={s.day}>
-                {item.day}
-              </AppText>
-              <AppText variant="label" style={s.month}>
-                {item.month}
-              </AppText>
-            </>
-          ) : (
-            <EventlyIcon
-              name="calendar-question"
-              size={22}
-              color={ORG_INK.inkSoft}
-            />
-          )}
-        </View>
+        {item.day ? (
+          <OrgDateTile day={item.day} sub={item.month} />
+        ) : (
+          <View style={ui.rowMark}>
+            <EventlyIcon name="calendar-question" size={20} color={OUI.muted} />
+          </View>
+        )}
         <View style={s.text}>
-          <AppText variant="h3" style={s.title} numberOfLines={2}>
+          <AppText variant="body" style={s.title} numberOfLines={2}>
             {item.title}
           </AppText>
           <AppText variant="caption" style={s.meta} numberOfLines={1}>
@@ -98,7 +87,7 @@ export function EventCard({
           <AppText variant="bodySmall" style={s.openText}>
             {COPY.open}
           </AppText>
-          <EventlyIcon name="arrow-right" size={16} color={ORG_INK.ink} />
+          <EventlyIcon name="chevron-right" size={18} color={OUI.accent} />
         </View>
       </View>
     </PressableScale>

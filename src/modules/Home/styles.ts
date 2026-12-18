@@ -404,45 +404,6 @@ export const basicsStyles = StyleSheet.create({
     color: textColor.textSecondary,
     ...typography.buttonSmall,
   },
-
-  errorText: {
-    color: textColor.textError,
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    ...typography.caption,
-  },
-  successCard: {
-    backgroundColor: HOME_PAPER.card,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: HOME_PAPER.hairline,
-    padding: spacing.lg,
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  successMark: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: HOME_ACCENT.jade,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  successTitle: {
-    ...typography.h2,
-    color: textColor.textPrimary,
-    textAlign: 'center',
-  },
-  successText: {
-    color: textColor.textSecondary,
-    textAlign: 'center',
-    ...typography.bodySmall,
-  },
-  successEdit: {
-    color: HOME_ACCENT.sindoor,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
 });
 
 export const bannerStyles = StyleSheet.create({

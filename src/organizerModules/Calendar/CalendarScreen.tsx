@@ -11,13 +11,13 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   FadeInUp,
   ThinkingOrbs,
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
+import { OrgRoundButton, OrgScreenHeader } from '../Shared/ui';
 import { CALENDAR_COPY as COPY } from './constants';
 import { useCalendarContainer } from './container';
 import { ORG_ACCENT, ORG_ORB_COLORS, ORG_PAPER } from './design';
@@ -64,7 +64,20 @@ export function CalendarScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader title={COPY.title} />
+      <OrgScreenHeader
+        title={COPY.title}
+        onBack={navigation.canGoBack() ? navigation.goBack : undefined}
+        right={
+          c.isLoading || c.errorMessage || c.selecting ? undefined : (
+            <OrgRoundButton
+              icon="calendar-remove-outline"
+              label={COPY.blockSeveral}
+              onPress={c.startSelecting}
+              testID="calendar-block-several"
+            />
+          )
+        }
+      />
       {body}
     </SafeAreaView>
   );
@@ -144,13 +157,6 @@ export function CalendarScreen() {
         />
       ) : (
         <>
-          <EventlyButton
-            title={COPY.blockSeveral}
-            variant="outline"
-            accentColor={ORG_ACCENT.saffron}
-            disabled={c.busy}
-            onPress={c.startSelecting}
-          />
           <View onLayout={onPanelLayout}>
             <FadeInUp key={c.selected.iso} distance={8}>
               <DayPanel

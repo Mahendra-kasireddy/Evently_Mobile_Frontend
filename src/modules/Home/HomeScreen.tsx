@@ -112,12 +112,7 @@ export function HomeScreen() {
     budget,
     toggleShareBudget,
     setHeroField,
-    submitHeroDraft,
     location,
-    isRequestingQuotes,
-    quotesRequested,
-    quotesErrorMessage,
-    resetQuotesRequest,
     topOrganizers,
     header,
     isLoading,
@@ -376,23 +371,17 @@ export function HomeScreen() {
               budget={budget}
               onToggleBudget={toggleShareBudget}
               onPressBudgetRange={() => setOpenSheet('budget')}
-              /* Sent → straight to the request: the brief, and the quotes
-                 as they arrive. Not a banner that leaves the customer on a
-                 form they have already filled in. */
+              /* "Get quotes" starts the plan, it does not send it: the
+                 answers carry into the wizard, where the customer adds the
+                 event's details and picks which organizers it goes to. */
               onSubmit={() =>
-                submitHeroDraft().then(requestId => {
-                  if (!requestId) return;
-                  navigation.navigate('CompareQuotes', {
-                    requestId,
-                    title: heroDraft.occasion || undefined,
-                    justSent: true,
-                  });
+                navigation.navigate('Plan', {
+                  fromHome: {
+                    ...heroDraft,
+                    budget: shareBudget ? budget || undefined : undefined,
+                  },
                 })
               }
-              isSubmitting={isRequestingQuotes}
-              quotesRequested={quotesRequested}
-              quotesErrorMessage={quotesErrorMessage}
-              onEditAgain={resetQuotesRequest}
             />
           ) : null}
           {/*

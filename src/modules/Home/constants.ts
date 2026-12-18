@@ -13,7 +13,6 @@ import type {
 } from './types';
 
 export const HOME_FEED_ENDPOINT = '/home/getHomeFeed';
-export const REQUEST_QUOTES_ENDPOINT = '/quote/requestQuotes';
 export const ORGANIZER_BY_ID_ENDPOINT = '/organizer/getOrganizerById';
 
 // Field order/icons for the hero "your event so far" draft bar — mirrors

@@ -17,6 +17,7 @@ import { PLAN_ACCENT, PLAN_BG, PLAN_GREEN, PLAN_TEXT_MUTED } from './constants';
 import { usePlanContainer } from './container';
 import { CategoriesStep } from './sections/CategoriesStep';
 import { EventDetailsForm } from './sections/EventDetailsForm';
+import { EventSpecsForm } from './sections/EventSpecsForm';
 import { FindOrganizers } from './sections/FindOrganizers';
 import { IdeasRequests } from './sections/IdeasRequests';
 import { OccasionPicker } from './sections/OccasionPicker';
@@ -24,7 +25,7 @@ import { PlanHero } from './sections/PlanHero';
 import { ReviewStep } from './sections/ReviewStep';
 import { StepPills } from './sections/StepPills';
 import { eventDetailsStyles, styles } from './styles';
-import { splitBannerSentence } from './utils';
+import { entryFromHome, splitBannerSentence } from './utils';
 import { useScrollTopOnBlur } from '../../hooks/useScrollTopOnBlur';
 
 /**
@@ -77,8 +78,21 @@ export function PlanScreen() {
    * hands over a fresh params object; apply it, then clear it so a plain tap
    * on the Plan tab later does not re-apply a stale choice.
    */
-  const { applyEntry } = container;
+  const { applyEntry, occasions } = container;
   const entryParams = route.params;
+
+  /*
+   * Arrived from Home's quick form: carry its answers in. Waits for the
+   * occasion list, since Home speaks in labels ("Wedding") and the wizard in
+   * ids — applying before the list loads would drop the occasion.
+   */
+  useEffect(() => {
+    const home = entryParams?.fromHome;
+    if (!home || occasions.length === 0) return;
+    applyEntry(entryFromHome(home, occasions));
+    navigation.setParams({ fromHome: undefined } as never);
+  }, [entryParams, occasions, applyEntry, navigation]);
+
   useEffect(() => {
     const occasionId = entryParams?.occasionId;
     const organizerId = entryParams?.organizerId;
@@ -218,6 +232,7 @@ export function PlanScreen() {
               searchOrganizers={container.searchOrganizers}
               selectedOrganizerIds={container.draft.selectedOrganizerIds}
               onToggleOrganizer={container.toggleOrganizer}
+              onPreselect={container.preselectOrganizers}
               canAddOrganizer={container.canAddOrganizer}
               onReviewShortlist={container.reviewShortlist}
             />
@@ -262,6 +277,10 @@ export function PlanScreen() {
                 onSetField={container.setField}
                 onSelectGuests={container.selectGuests}
                 onSelectBudget={container.selectBudget}
+              />
+              <EventSpecsForm
+                specs={container.draft.specs}
+                onSet={container.setSpec}
               />
               <IdeasRequests
                 config={data.ideas}

@@ -140,6 +140,7 @@ export interface PlanSubmissionDTO {
   budget: string;
   ideas: string;
   categories: string[];
+  specs?: Partial<EventSpecs>;
   status: PlanStatus;
   createdAt?: string;
   updatedAt?: string;
@@ -155,6 +156,7 @@ export interface PlanUpsertDTO {
   budget?: string;
   ideas?: string;
   categories?: string[];
+  specs?: EventSpecs;
 }
 
 /** Query args for GET /plan/getOrganizers. */
@@ -207,6 +209,7 @@ export interface RequestQuoteFromOrganizerDTO {
   categories?: string[];
   /** The customer's own words, from "Your ideas & special requests". */
   ideas?: string;
+  specs?: EventSpecs;
 }
 
 // ---- Client-only wizard draft (not a DTO — local state, persisted via PlanUpsertDTO) ----
@@ -229,6 +232,8 @@ export interface PlanDraft {
    * server's own ceiling.
    */
   selectedOrganizerIds: string[];
+  /** Venue, setting, time of day and style. */
+  specs: EventSpecs;
   step: number;
 }
 
@@ -247,6 +252,7 @@ export interface UpdateRequestBody {
   budget?: string;
   categories?: string[];
   ideas?: string;
+  specs?: EventSpecs;
 }
 
 /** What the server says it did with the revision. */
@@ -267,5 +273,30 @@ export interface EditableBriefDTO {
   budget?: string;
   categories?: string[];
   ideas?: string;
+  specs?: Partial<EventSpecs>;
   status: string;
+}
+
+// ---- Event specifics: what an organizer needs beyond date, place and headcount ----
+
+export type VenueStatus = 'booked' | 'need' | 'home' | 'unsure';
+export type EventSetting = 'indoor' | 'outdoor' | 'both';
+export type TimeOfDay =
+  | 'morning'
+  | 'afternoon'
+  | 'evening'
+  | 'night'
+  | 'full_day';
+
+/**
+ * Venue, setting, time of day and style. '' is "not said" — every field is
+ * optional, and the server stores the same shape on the plan and the request.
+ */
+export interface EventSpecs {
+  venue: VenueStatus | '';
+  /** Only kept when `venue` is 'booked'. */
+  venueName: string;
+  setting: EventSetting | '';
+  timeOfDay: TimeOfDay | '';
+  style: string;
 }

@@ -61,10 +61,8 @@ export interface OnboardingStatusDTO {
 }
 
 /** `GET /booking/organizer/mine` — what Home counts. */
-export interface OrganizerBookingDTO {
-  id: string;
-  status: string;
-}
+/** The organizer's bookings — the same list the Events tab reads. */
+export type { OrganizerBookingDTO } from '../Events/types';
 
 // ---- view models ----
 
@@ -93,17 +91,6 @@ export interface HomeTask {
   done: boolean;
 }
 
-export interface UpcomingEvent {
-  id: string;
-  /** The event date as the server sent it — for the week strip. */
-  iso: string;
-  title: string;
-  customerName: string;
-  day: string;
-  month: string;
-  when: string;
-}
-
 export interface TierModel {
   tier: string;
   /** "2 more events to Gold", or the top-tier line. */
@@ -123,16 +110,4 @@ export interface HomeStats {
   /** Nothing earned yet this month. */
   earningsZero: boolean;
   rating: string;
-}
-
-/** One day in the week strip. */
-export interface WeekDay {
-  key: string;
-  /** "Mon" */
-  weekday: string;
-  /** "9" */
-  day: string;
-  isToday: boolean;
-  /** Events that day. */
-  count: number;
 }

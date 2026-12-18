@@ -1,17 +1,9 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fontWeights, headingWeights, spacing, typography } from '../../theme';
 import { CHANGES_TONE, DANGER, ORG_ACCENT, ORG_INK, ORG_PAPER } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 const card = {
   backgroundColor: ORG_PAPER.card,
@@ -163,10 +155,11 @@ export const stepCardStyles = StyleSheet.create({
   iconTile: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 22,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#f3f3f6',
   },
   doneTile: { backgroundColor: ORG_ACCENT.jadeSoft },
   text: { flex: 1, minWidth: 0, gap: 2 },
@@ -234,9 +227,13 @@ export const stepViewStyles = StyleSheet.create({
     flexDirection: 'row',
     gap: 4,
   },
-  tabOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
+  tabOn: {
+    backgroundColor: ORG_PAPER.card,
+    borderWidth: 1,
+    borderColor: ORG_ACCENT.saffron,
+  },
   tabText: { color: ORG_INK.inkSoft, ...typography.bodySmall },
-  tabTextOn: { color: ORG_INK.ink, ...fontWeights.semibold },
+  tabTextOn: { color: ORG_ACCENT.saffron, ...fontWeights.semibold },
   tabDot: {
     width: 6,
     height: 6,
@@ -321,7 +318,7 @@ export const fieldStyles = StyleSheet.create({
   inputError: { borderColor: DANGER.border },
   inputLocked: { color: ORG_INK.inkSoft, backgroundColor: ORG_PAPER.well },
   hint: { color: ORG_INK.inkSoft, ...typography.caption },
-  error: { color: '#c2361f', ...typography.caption },
+  error: { color: '#e0533d', ...typography.caption },
   row: { flexDirection: 'row', gap: spacing.s12 },
   half: { flex: 1 },
   // Choices
@@ -337,12 +334,9 @@ export const fieldStyles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  chipOn: {
-    borderColor: ORG_ACCENT.saffron,
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
+  chipOn: { borderColor: ORG_ACCENT.saffron },
   chipText: { color: ORG_INK.ink, ...typography.bodySmall },
-  chipTextOn: { color: '#a8560f', ...fontWeights.semibold },
+  chipTextOn: { color: ORG_ACCENT.saffron, ...fontWeights.semibold },
   segment: {
     flexDirection: 'row',
     padding: 4,
@@ -355,13 +349,17 @@ export const fieldStyles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
   },
-  segmentOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
+  segmentOn: {
+    backgroundColor: ORG_PAPER.card,
+    borderWidth: 1,
+    borderColor: ORG_ACCENT.saffron,
+  },
   segmentText: {
     color: ORG_INK.inkSoft,
     ...typography.bodySmall,
     textAlign: 'center',
   },
-  segmentTextOn: { color: ORG_INK.ink, ...fontWeights.semibold },
+  segmentTextOn: { color: ORG_ACCENT.saffron, ...fontWeights.semibold },
   // Switch
   switchRow: {
     flexDirection: 'row',

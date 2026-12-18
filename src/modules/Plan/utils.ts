@@ -7,6 +7,7 @@ import {
 } from './constants';
 import type { NormalizedApiError } from '../../services/errors';
 import type {
+  EventSpecs,
   PlanCategoryDTO,
   PlanDraft,
   PlanOccasionDTO,
@@ -89,6 +90,7 @@ export function draftToUpsert(draft: PlanDraft): PlanUpsertDTO {
     budget: draft.budget,
     ideas: draft.ideas,
     categories: draft.categories,
+    specs: cleanSpecs(draft.specs),
   };
 }
 
@@ -100,7 +102,8 @@ export function isMeaningful(draft: PlanDraft): boolean {
       draft.guests ||
       draft.budget ||
       draft.ideas ||
-      draft.categories.length,
+      draft.categories.length ||
+      hasSpecs(draft.specs),
   );
 }
 
@@ -178,4 +181,72 @@ export function detailOf(err: NormalizedApiError | null): string {
   if (err.message) parts.push(err.message);
   if (err.status) parts.push(`(${err.status})`);
   return parts.join(' ');
+}
+
+export const EMPTY_SPECS: EventSpecs = {
+  venue: '',
+  venueName: '',
+  setting: '',
+  timeOfDay: '',
+  style: '',
+};
+
+/** A saved or server value, or the empty set — older plans have none. */
+export function specsFrom(
+  value: Partial<EventSpecs> | null | undefined,
+): EventSpecs {
+  return {
+    venue: value?.venue ?? '',
+    venueName: value?.venueName ?? '',
+    setting: value?.setting ?? '',
+    timeOfDay: value?.timeOfDay ?? '',
+    style: value?.style ?? '',
+  };
+}
+
+/** What is sent: trimmed, and a venue name only with a booked venue. */
+export function cleanSpecs(specs: EventSpecs): EventSpecs {
+  return {
+    ...specs,
+    venueName: specs.venue === 'booked' ? specs.venueName.trim() : '',
+    style: specs.style.trim(),
+  };
+}
+
+export function hasSpecs(specs: EventSpecs): boolean {
+  return Boolean(
+    specs.venue || specs.setting || specs.timeOfDay || specs.style.trim(),
+  );
+}
+
+/**
+ * Home's quick answers as a wizard entry: the occasion label matched to its
+ * id, "Area, City" split back into its two fields.
+ */
+export function entryFromHome(
+  home: { occasion: string; when: string; where: string; guests: string; budget?: string },
+  occasions: Array<{ id: string; label: string }>,
+): {
+  occasionId?: string;
+  eventDate?: string;
+  guests?: string;
+  budget?: string;
+  city?: string;
+  area?: string;
+} {
+  const wanted = home.occasion.trim().toLowerCase();
+  const match = occasions.find(
+    o => o.label.trim().toLowerCase() === wanted || o.id.toLowerCase() === wanted,
+  );
+  const where = home.where.trim();
+  const comma = where.lastIndexOf(',');
+  const date = /^\d{4}-\d{2}-\d{2}/.test(home.when) ? home.when.slice(0, 10) : '';
+  return {
+    occasionId: match?.id,
+    eventDate: date || undefined,
+    guests: home.guests || undefined,
+    budget: home.budget || undefined,
+    city: (comma > -1 ? where.slice(comma + 1) : where).trim() || undefined,
+    area: comma > -1 ? where.slice(0, comma).trim() : '',
+  };
 }

@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { fontWeights, spacing, typography } from '../../theme';
 import {
   CHANGES_TONE,
@@ -10,23 +10,11 @@ import {
   WHITE,
 } from './design';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
-
 const card = {
   backgroundColor: ORG_PAPER.card,
   borderRadius: 20,
   borderWidth: 1,
   borderColor: ORG_PAPER.hairline,
-  ...cardShadow,
 };
 
 export const styles = StyleSheet.create({
@@ -99,14 +87,15 @@ export const styles = StyleSheet.create({
 export const buttonStyles = StyleSheet.create({
   button: {
     height: 52,
-    borderRadius: 16,
+    borderRadius: 26,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
+    backgroundColor: ORG_ACCENT.saffron,
   },
-  disabled: { backgroundColor: '#e7dfd3' },
+  disabled: { backgroundColor: '#e6e7eb' },
   text: { color: WHITE, ...typography.button, ...fontWeights.semibold },
   textDisabled: { color: ORG_INK.inkFaint },
   secondary: {
@@ -184,7 +173,7 @@ export const statusStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: ORG_PAPER.hairline,
   },
-  dotDone: { borderColor: ORG_ACCENT.jade },
+  dotDone: { borderColor: ORG_ACCENT.jade, backgroundColor: ORG_ACCENT.jade },
   dotText: { color: ORG_INK.inkSoft, ...typography.label },
   stepLabel: {
     color: ORG_INK.inkSoft,
@@ -250,10 +239,11 @@ export const sectionCardStyles = StyleSheet.create({
   iconTile: {
     width: 44,
     height: 44,
-    borderRadius: 14,
+    borderRadius: 22,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: '#f3f3f6',
   },
   doneTile: { backgroundColor: ORG_ACCENT.jadeSoft },
   text: { flex: 1, minWidth: 0, gap: 2 },

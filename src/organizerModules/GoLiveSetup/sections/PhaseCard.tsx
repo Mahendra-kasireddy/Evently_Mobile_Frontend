@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { AppText, EventlyIcon, GradientFill } from '../../../Components';
+import { AppText, EventlyIcon } from '../../../Components';
+import { OrgFill } from '../../Shared/ui';
 import { SETUP_COPY as COPY } from '../constants';
 import { CHANGES_TONE, PHASE_TONE } from '../design';
 import { phaseStyles as s } from '../styles';
@@ -29,7 +30,7 @@ export function PhaseCard({ hub }: { hub: HubModel }) {
       accessibilityLabel={`${text.title}. ${text.body}`}
     >
       <View style={s.badge}>
-        <GradientFill colors={tone.gradient} direction="diagonal" />
+        <OrgFill colors={tone.gradient} />
         <EventlyIcon name={tone.icon} size={22} color="#ffffff" />
       </View>
       <View style={s.text}>

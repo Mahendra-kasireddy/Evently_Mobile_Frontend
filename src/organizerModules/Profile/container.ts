@@ -3,6 +3,10 @@ import { useFocusEffect } from '@react-navigation/native';
 import { saveDefaultRole } from '../../services/defaultRole';
 import { clearSession, setActiveView } from '../../store/authSlice';
 import { useAppDispatch } from '../../store/hooks';
+import {
+  fetchNameStatus,
+  updateProfileBasics,
+} from '../../modules/NameCapture/services';
 import { chooseImageSource, pickImage, uploadImage } from '../Shared';
 import {
   GALLERY_MAX,
@@ -26,9 +30,11 @@ import type {
   EditForm,
   IdentityModel,
   PortfolioImage,
+  SwitchIdentity,
 } from './types';
 import {
   changedSections,
+  customerIdentityFor,
   formFrom,
   isDirty,
   mapGallery,
@@ -64,7 +70,12 @@ export interface ProfileContainerResult {
   changePhoto: () => void;
   addWorkPhoto: () => void;
   removeWorkPhoto: (index: number) => void;
+  /** Reads who they'll be on the customer side, then asks to confirm. */
   switchToCustomer: () => void;
+  /** Set while the confirmation is open. */
+  switchPrompt: SwitchIdentity | null;
+  confirmSwitch: () => void;
+  cancelSwitch: () => void;
   signOut: () => void;
 }
 
@@ -147,14 +158,48 @@ export function useProfileContainer(): ProfileContainerResult {
     [data, profile],
   );
 
+  const [switchPrompt, setSwitchPrompt] = useState<SwitchIdentity | null>(null);
+
+  /*
+   * Step one: find out who they will be on the customer side and ask. The
+   * account record is read fresh — the organizer profile is not the account,
+   * and the customer app gates Home on the account's own name and photo.
+   */
   const switchToCustomer = useCallback(() => {
     if (switching) return;
     setSwitching(true);
-    // Saving the default is best-effort; the switch happens either way.
-    saveDefaultRole('customer')
+    fetchNameStatus()
+      .then(user => customerIdentityFor(user, data ?? null))
+      // Unreadable record: still ask, but write nothing — the customer app
+      // will ask for whatever is missing itself.
+      .catch(() => customerIdentityFor(null, data ?? null))
+      .then(identity => {
+        setSwitchPrompt(identity);
+        setSwitching(false);
+      });
+  }, [switching, data]);
+
+  const cancelSwitch = useCallback(() => setSwitchPrompt(null), []);
+
+  /*
+   * Step two, once they confirm: save the missing name or photo to the
+   * account, remember the customer side as the default, then switch. Neither
+   * write may block the switch — if one fails, the customer app's own step
+   * asks for what is missing, and the default is a convenience.
+   */
+  const confirmSwitch = useCallback(() => {
+    if (!switchPrompt || switching) return;
+    const save = switchPrompt.save;
+    setSwitching(true);
+    (save ? updateProfileBasics(save).then(() => undefined) : Promise.resolve())
       .catch(() => undefined)
-      .finally(() => dispatch(setActiveView('customer')));
-  }, [switching, dispatch]);
+      .then(() => saveDefaultRole('customer'))
+      .catch(() => undefined)
+      .finally(() => {
+        setSwitchPrompt(null);
+        dispatch(setActiveView('customer'));
+      });
+  }, [switchPrompt, switching, dispatch]);
 
   const signOut = useCallback(() => {
     if (signingOut) return;
@@ -185,6 +230,9 @@ export function useProfileContainer(): ProfileContainerResult {
     addWorkPhoto,
     removeWorkPhoto,
     switchToCustomer,
+    switchPrompt,
+    confirmSwitch,
+    cancelSwitch,
     signOut,
   };
 }

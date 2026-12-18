@@ -45,9 +45,9 @@ export function ServiceChips({
             onPress={() => onSelect(line.uid)}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={`${name}${amount > 0 ? `, ${formatInr(amount)}` : ''}${
-              hasError ? ', needs attention' : ''
-            }`}
+            accessibilityLabel={`${name}${
+              amount > 0 ? `, ${formatInr(amount)}` : ''
+            }${hasError ? ', needs attention' : ''}`}
           >
             <EventlyIcon
               name={templateForLine(line).icon}

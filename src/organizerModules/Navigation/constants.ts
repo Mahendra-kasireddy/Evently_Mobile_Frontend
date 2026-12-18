@@ -40,8 +40,8 @@ export const ORGANIZER_TABS: Array<{
     name: 'OrgHome',
     route: 'home',
     look: {
-      gradient: ['#ff8a5c', '#e8433a'],
-      ink: '#e2552f',
+      gradient: ['#e8633a', '#e8633a'],
+      ink: '#e8633a',
       on: 'home-variant',
       off: 'home-variant-outline',
       label: 'Home',
@@ -51,7 +51,7 @@ export const ORGANIZER_TABS: Array<{
     name: 'OrgVendors',
     route: 'subvendors',
     look: {
-      gradient: ['#3cc9a1', '#0e8a68'],
+      gradient: ['#3cc9a1', '#1f9d6b'],
       ink: '#0f8a68',
       on: 'account-group',
       off: 'account-group-outline',
@@ -73,8 +73,8 @@ export const ORGANIZER_TABS: Array<{
     name: 'OrgEarnings',
     route: 'earnings',
     look: {
-      gradient: ['#ffc65c', '#e8902a'],
-      ink: '#c7741a',
+      gradient: ['#e8a317', '#e8a317'],
+      ink: '#b7790a',
       on: 'wallet',
       off: 'wallet-outline',
       label: 'Earnings',
@@ -84,8 +84,8 @@ export const ORGANIZER_TABS: Array<{
     name: 'OrgProfile',
     route: 'profile',
     look: {
-      gradient: ['#5b9bff', '#2554b8'],
-      ink: '#2b5aa8',
+      gradient: ['#5b9bff', '#2b6fd6'],
+      ink: '#2b6fd6',
       on: 'account-circle',
       off: 'account-circle-outline',
       label: 'Profile',

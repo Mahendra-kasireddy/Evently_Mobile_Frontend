@@ -1,3 +1,5 @@
+import { groupEvents } from '../Events/utils';
+import type { EventItem } from '../Events/types';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
@@ -7,13 +9,7 @@ import {
   useOnboardingStatus,
   useSetTaskStatus,
 } from './hooks';
-import type {
-  GoLiveCardModel,
-  HomeStats,
-  HomeTask,
-  TierModel,
-  UpcomingEvent,
-} from './types';
+import type { GoLiveCardModel, HomeStats, HomeTask, TierModel } from './types';
 import {
   countToConfirm,
   countToQuote,
@@ -21,8 +17,10 @@ import {
   mapStats,
   mapTasks,
   mapTier,
-  mapWeek,
 } from './utils';
+
+/** The spotlight plus a short carousel. */
+const MAX_UPCOMING = 6;
 
 export interface OrganizerHomeContainerResult {
   goLive: GoLiveCardModel;
@@ -30,7 +28,6 @@ export interface OrganizerHomeContainerResult {
   toConfirm: number;
   stats: HomeStats | null;
   tasks: HomeTask[];
-  week: UpcomingEvent[];
   tier: TierModel | null;
   isLoading: boolean;
   isRefreshing: boolean;
@@ -38,6 +35,8 @@ export interface OrganizerHomeContainerResult {
   errorMessage: string | null;
   refresh: () => void;
   toggleTask: (task: HomeTask) => void;
+  /** Confirmed bookings still ahead, soonest first — with their photos. */
+  upcoming: EventItem[];
 }
 
 /**
@@ -129,7 +128,10 @@ export function useOrganizerHomeContainer(): OrganizerHomeContainerResult {
     toConfirm: countToConfirm(bookings.data),
     stats: useMemo(() => (data ? mapStats(data) : null), [data]),
     tasks,
-    week: useMemo(() => (data ? mapWeek(data) : []), [data]),
+    upcoming: useMemo(
+      () => groupEvents(bookings.data).upcoming.slice(0, MAX_UPCOMING),
+      [bookings.data],
+    ),
     tier: useMemo(() => mapTier(badges.data), [badges.data]),
     isLoading: dashboard.loading && !data,
     isRefreshing: pullRefreshing,

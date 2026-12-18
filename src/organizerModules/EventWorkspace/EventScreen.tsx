@@ -14,7 +14,6 @@ import {
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
-  AppHeader,
   AppText,
   EventlyButton,
   EventlyIcon,
@@ -23,6 +22,7 @@ import {
 } from '../../Components';
 import type { RootStackParamList } from '../../navigation/types';
 import { cleanTitle } from '../Shared';
+import { OrgScreenHeader } from '../Shared/ui';
 import { EVENT_COPY as COPY } from './constants';
 import { useDeclineSheet, useEventContainer, useTaskSheet } from './container';
 import { ORG_ACCENT, ORG_INK, ORG_ORB_COLORS, ORG_PAPER } from './design';
@@ -60,10 +60,13 @@ export function EventScreen() {
   const frame = (body: ReactNode) => (
     <SafeAreaView style={s.container} edges={['top']}>
       <StatusBar barStyle="dark-content" backgroundColor={ORG_PAPER.canvas} />
-      <AppHeader
+      <OrgScreenHeader
         title={
           e.header?.title || cleanTitle(params.title) || COPY.fallbackTitle
         }
+        onBack={() => {
+          if (navigation.canGoBack()) navigation.goBack();
+        }}
       />
       {body}
     </SafeAreaView>
@@ -193,7 +196,12 @@ export function EventScreen() {
           />
         }
       >
-        <EventHero header={header} muted={can.closed} onBack={goBack} />
+        <EventHero
+          header={header}
+          progress={e.progress}
+          muted={can.closed}
+          onBack={goBack}
+        />
 
         {e.notice ? (
           <NoticeBar notice={e.notice} onDismiss={e.dismissNotice} />
@@ -223,7 +231,6 @@ export function EventScreen() {
           <TaskBoard
             progress={e.progress}
             column={e.column}
-            counts={e.counts}
             cards={e.cards}
             moving={e.moving}
             editable={can.canEditTasks}

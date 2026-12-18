@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, type ViewStyle } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 import {
   fontWeights,
   headingWeights,
@@ -17,18 +17,12 @@ import {
   WARN_INK,
   WHITE,
 } from './design';
+import { TAB_BLUE } from '../EventsHub/styles';
+import { OUI } from '../Shared/ui';
 import type { Tone } from './types';
 
-const cardShadow = Platform.select({
-  ios: {
-    shadowColor: ORG_INK.night,
-    shadowOpacity: 0.07,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
-  },
-  android: { elevation: 2 },
-  default: {},
-}) as object;
+/* Flat, like the rest of the organizer side: hairlines, no shadows. */
+const cardShadow = {};
 
 const card = {
   backgroundColor: ORG_PAPER.card,
@@ -62,12 +56,6 @@ export const styles = StyleSheet.create({
   },
   sectionTitle: { color: ORG_INK.ink, ...sectionTitle },
   countLine: { color: ORG_INK.inkSoft, ...typography.caption },
-  createWrap: { paddingHorizontal: spacing.md, marginTop: spacing.sm, gap: 6 },
-  createNote: {
-    color: ORG_INK.inkSoft,
-    ...typography.caption,
-    textAlign: 'center',
-  },
   moreError: { color: DANGER, ...typography.caption, textAlign: 'center' },
 });
 
@@ -81,6 +69,7 @@ export const buttonStyles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: 26,
     overflow: 'hidden',
+    backgroundColor: OUI.accent,
   },
   small: { height: 40, paddingHorizontal: spacing.md, borderRadius: 20 },
   ghost: {
@@ -150,19 +139,19 @@ export const filterStyles = StyleSheet.create({
     height: 38,
     paddingHorizontal: spacing.md,
     borderRadius: 19,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: ORG_PAPER.hairline,
     backgroundColor: ORG_PAPER.card,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: ORG_INK.night, borderColor: ORG_INK.night },
+  chipOn: { borderColor: OUI.accent },
   text: {
     color: ORG_INK.inkSoft,
     ...typography.bodySmall,
     ...fontWeights.semibold,
   },
-  textOn: { color: WHITE },
+  textOn: { color: OUI.accent },
 });
 
 export const cardStyles = StyleSheet.create({
@@ -183,17 +172,8 @@ export const cardStyles = StyleSheet.create({
     padding: spacing.md,
     alignItems: 'flex-start',
   },
-  date: {
-    width: 52,
-    paddingVertical: 6,
-    borderRadius: 14,
-    alignItems: 'center',
-    backgroundColor: ORG_ACCENT.marigoldSoft,
-  },
-  day: { color: WARN_INK, ...typography.h2, ...headingWeights.bold },
-  month: { color: WARN_INK, ...typography.label, ...fontWeights.semibold },
   text: { flex: 1, minWidth: 0, gap: 2 },
-  title: { color: ORG_INK.ink, ...typography.h3 },
+  title: { color: ORG_INK.ink, ...typography.body, fontWeight: '600' },
   meta: { color: ORG_INK.inkSoft, ...typography.caption },
   foot: {
     flexDirection: 'row',
@@ -219,22 +199,9 @@ export const cardStyles = StyleSheet.create({
     backgroundColor: ORG_PAPER.well,
     overflow: 'hidden',
   },
-  fill: { height: 6, borderRadius: 3, backgroundColor: ORG_ACCENT.marigold },
-  open: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    height: 36,
-    paddingHorizontal: spacing.s12,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: ORG_PAPER.hairline,
-  },
-  openText: {
-    color: ORG_INK.ink,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
+  fill: { height: 6, borderRadius: 3, backgroundColor: OUI.accent },
+  open: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  openText: { color: OUI.accent, ...typography.bodySmall, fontWeight: '600' },
 });
 
 export const emptyStyles = StyleSheet.create({
@@ -261,13 +228,6 @@ export const emptyStyles = StyleSheet.create({
 export const formStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: ORG_PAPER.canvas },
   flex: { flex: 1 },
-  close: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   content: {
     padding: spacing.md,
     paddingBottom: spacing.s40,
@@ -412,14 +372,18 @@ export const formStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
   },
-  segmentOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
+  segmentOn: {
+    backgroundColor: ORG_PAPER.card,
+    borderWidth: 1,
+    borderColor: OUI.accent,
+  },
   segmentText: {
     color: ORG_INK.inkSoft,
     ...typography.bodySmall,
     ...fontWeights.semibold,
     textAlign: 'center',
   },
-  segmentTextOn: { color: ORG_INK.ink },
+  segmentTextOn: { color: OUI.accent },
   footer: {
     paddingHorizontal: spacing.md,
     paddingTop: spacing.s12,
@@ -528,24 +492,24 @@ export const headerStyles = StyleSheet.create({
   readOnly: { color: ORG_INK.inkSoft, ...typography.caption },
 });
 
+/* Underline tabs, like the Enquiries | Events hub. */
 export const tabStyles = StyleSheet.create({
-  wrap: { marginTop: spacing.md },
-  row: { paddingHorizontal: spacing.md, gap: spacing.sm },
+  wrap: {
+    marginTop: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: OUI.hairline,
+  },
+  row: { paddingHorizontal: spacing.sm },
   tab: {
-    height: 40,
-    paddingHorizontal: spacing.md,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: ORG_PAPER.well,
+    paddingHorizontal: spacing.s12,
+    paddingVertical: spacing.s12,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
   },
-  tabOn: { backgroundColor: ORG_PAPER.card, ...cardShadow },
-  text: {
-    color: ORG_INK.inkSoft,
-    ...typography.bodySmall,
-    ...fontWeights.semibold,
-  },
-  textOn: { color: '#a8560f' },
+  tabOn: { borderBottomColor: TAB_BLUE },
+  text: { color: OUI.muted, ...typography.bodySmall, fontWeight: '600' },
+  textOn: { color: OUI.ink, fontWeight: '700' },
 });
 
 export const overviewStyles = StyleSheet.create({

@@ -136,7 +136,6 @@ export const PUBLIC_EVENTS_COPY = {
 
   // ---- List
   newEvent: 'New event',
-  newEventNote: 'Starts as a draft — nobody sees it until you publish.',
   filters: {
     all: 'All',
     draft: 'Drafts',

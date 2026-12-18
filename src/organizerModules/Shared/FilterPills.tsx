@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../../Components';
-import { HOME_ACCENT, HOME_INK } from '../../modules/Home/design';
+import { ORG_ACCENT as HOME_ACCENT, ORG_INK as HOME_INK } from './palette';
 import { ORG_WHITE_PAPER } from './paper';
 import { fontWeights, spacing, typography } from '../../theme';
 

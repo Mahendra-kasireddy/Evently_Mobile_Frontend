@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from 'react-native';
-import { AppText, GradientFill, PressableScale } from '../../../Components';
-import { ORG_ACTION_GRADIENT } from '../design';
+import { AppText, PressableScale } from '../../../Components';
+import { OUI, OrgFill } from '../../Shared/ui';
 import { buttonStyles as s } from '../styles';
 
 /** The one main action on a screen: marigold into sindoor, greyed when it can't be done yet. */
@@ -25,9 +25,7 @@ export function ActionButton({
       accessibilityState={{ disabled: off, busy: loading }}
     >
       <View style={[s.button, disabled && s.disabled]}>
-        {disabled ? null : (
-          <GradientFill colors={ORG_ACTION_GRADIENT} direction="across" />
-        )}
+        {disabled ? null : <OrgFill colors={[OUI.accent]} />}
         {loading ? <ActivityIndicator color="#ffffff" /> : null}
         <AppText variant="button" style={[s.text, disabled && s.textDisabled]}>
           {title}
